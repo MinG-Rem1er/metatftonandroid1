@@ -28,16 +28,8 @@ jobs:
             SRC_DIR="."
           fi
           cd "$SRC_DIR"
-          python3 -c '
-          import pathlib, re
-          target = "https://raw.githubusercontent.com/MinG-Rem1er/metatftandroid1/main/data/meta_data.json"
-          for p in pathlib.Path("app/src").rglob("*.kt"):
-              txt = p.read_text(encoding="utf-8")
-              new_txt = re.sub(r"https://raw\.githubusercontent\.com/[^\"\s]+/meta_data\.json", target, txt)
-              if new_txt != txt:
-                  p.write_text(new_txt, encoding="utf-8")
-                  print("Patched:", p)
-          '
+          python3 -c 'import pathlib, re; target = "https://raw.githubusercontent.com/MinG-Rem1er/metatftandroid1/main/data/meta_data.json"; [p.write_text(re.sub(r"https://raw\.githubusercontent\.com/[^\"\s]+/meta_data\.json", target, p.read_text(encoding="utf-8")), encoding="utf-8") for p in pathlib.Path("app/src").rglob("*.kt")]'
+          python3 -c 'import pathlib; [p.write_text(p.read_text(encoding="utf-8").replace("v0.3", "v0.3.1"), encoding="utf-8") for p in pathlib.Path("app/src").rglob("*.kt")]'
           gradle assembleDebug --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/out_apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out_apk/app-debug.apk"

@@ -1,0 +1,1719 @@
+{
+  "updatedAt": "2026-12-07T14:33:51.001808+00:00",
+  "setName": "Mùa 18 (Set10)",
+  "source": "CommunityDragon Live (Mùa 18 (Set10))",
+  "teamComps": [
+    {
+      "id": "auto_0_quái_rừng",
+      "name": "8 Quái Rừng - Rồng Ngàn Tuổi & Bụi Gai Đỏ",
+      "tier": "S",
+      "playstyle": "Fast 8 (Lên cấp 8 ở 4-2)",
+      "top4Rate": 57.2,
+      "winRate": 15.4,
+      "avgPlace": 3.88,
+      "coreTraits": [
+        "8 Quái Rừng"
+      ],
+      "augments": [
+        "Huy Hiệu Quái Rừng",
+        "Khảm Bảo Thạch",
+        "Túi Đồ Siêu Hùng"
+      ],
+      "carouselPriority": [
+        "Kiếm B.F.",
+        "Nước Mắt",
+        "Gậy Quá Khổ"
+      ],
+      "earlyGameNote": "Kích mốc Quái Rừng sớm để giữ máu và dồn đồ cho Rồng Ngàn Tuổi & Bụi Gai Đỏ.",
+      "board": [
+        {
+          "id": "DA_18_ElderDragon",
+          "name": "Rồng Ngàn Tuổi",
+          "cost": 5,
+          "traits": [
+            "Bá Chủ",
+            "Quái Rừng"
+          ],
+          "row": 3,
+          "col": 6,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_Brambleback18",
+          "name": "Bụi Gai Đỏ",
+          "cost": 4,
+          "traits": [
+            "Quái Rừng",
+            "Tàn Phá"
+          ],
+          "row": 3,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Ngọn Giáo Shojin",
+            "Găng Bảo Thạch",
+            "Mũ Phù Thủy"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_Sentinel18",
+          "name": "Người Đá",
+          "cost": 4,
+          "traits": [
+            "Quái Rừng",
+            "Tiên Phong",
+            "Thuật Sĩ"
+          ],
+          "row": 0,
+          "col": 3,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Giáp Máu Warmog",
+            "Thú Tượng Thạch Giáp",
+            "Vuốt Rồng"
+          ],
+          "flexItems": [
+            "Áo Choàng Lửa",
+            "Giáp Gai"
+          ]
+        },
+        {
+          "id": "DA_CrimsonRaptor18",
+          "name": "Chim Mẹ",
+          "cost": 3,
+          "traits": [
+            "Quái Rừng",
+            "Triệu Hồi",
+            "Liên Kích"
+          ],
+          "row": 3,
+          "col": 0,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_Krug18",
+          "name": "Quái Đá Krug",
+          "cost": 3,
+          "traits": [
+            "Quái Rừng",
+            "Đấu Sĩ"
+          ],
+          "row": 3,
+          "col": 1,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_Scuttlecrab18",
+          "name": "Cua Kỳ Cục",
+          "cost": 2,
+          "traits": [
+            "Quái Rừng",
+            "Dũng Sĩ"
+          ],
+          "row": 0,
+          "col": 2,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_Gromp18_AP",
+          "name": "Cóc Thành Tinh",
+          "cost": 2,
+          "traits": [
+            "Quái Rừng",
+            "Thích Ứng"
+          ],
+          "row": 0,
+          "col": 4,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_Murkwolf18",
+          "name": "Sói Hắc Ám",
+          "cost": 2,
+          "traits": [
+            "Quái Rừng",
+            "Tàn Phá"
+          ],
+          "row": 0,
+          "col": 1,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        }
+      ]
+    },
+    {
+      "id": "auto_1_thế_thần",
+      "name": "8 Thế Thần - Lux & Lux (Gai Đen)",
+      "tier": "S",
+      "playstyle": "Fast 8 (Lên cấp 8 ở 4-2)",
+      "top4Rate": 56.3,
+      "winRate": 14.8,
+      "avgPlace": 3.96,
+      "coreTraits": [
+        "8 Thế Thần"
+      ],
+      "augments": [
+        "Huy Hiệu Thế Thần",
+        "Khảm Bảo Thạch",
+        "Túi Đồ Siêu Hùng"
+      ],
+      "carouselPriority": [
+        "Kiếm B.F.",
+        "Nước Mắt",
+        "Gậy Quá Khổ"
+      ],
+      "earlyGameNote": "Kích mốc Thế Thần sớm để giữ máu và dồn đồ cho Lux & Lux (Gai Đen).",
+      "board": [
+        {
+          "id": "DA_Lux18_Base",
+          "name": "Lux",
+          "cost": 5,
+          "traits": [
+            "Thế Thần"
+          ],
+          "row": 3,
+          "col": 6,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_Lux18_Blackthorn",
+          "name": "Lux (Gai Đen)",
+          "cost": 5,
+          "traits": [
+            "Gai Đen",
+            "Thế Thần"
+          ],
+          "row": 3,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_Lux18_Blossom",
+          "name": "Lux (Hoa Linh)",
+          "cost": 5,
+          "traits": [
+            "Hoa Linh",
+            "Thế Thần"
+          ],
+          "row": 0,
+          "col": 3,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Giáp Máu Warmog",
+            "Thú Tượng Thạch Giáp",
+            "Vuốt Rồng"
+          ],
+          "flexItems": [
+            "Áo Choàng Lửa",
+            "Giáp Gai"
+          ]
+        },
+        {
+          "id": "DA_18_Lux_Inferno",
+          "name": "Lux (Hỏa Ngục)",
+          "cost": 5,
+          "traits": [
+            "Hỏa Ngục",
+            "Thế Thần"
+          ],
+          "row": 3,
+          "col": 0,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Lux_Moonbeam",
+          "name": "Lux (Mặt Trăng)",
+          "cost": 5,
+          "traits": [
+            "Mặt Trăng",
+            "Thế Thần"
+          ],
+          "row": 3,
+          "col": 1,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Lux_Sunbeam",
+          "name": "Lux (Mặt Trời)",
+          "cost": 5,
+          "traits": [
+            "Mặt Trời",
+            "Thế Thần"
+          ],
+          "row": 3,
+          "col": 4,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Lux_Primal",
+          "name": "Lux (Nguyên Sinh)",
+          "cost": 5,
+          "traits": [
+            "Nguyên Sinh",
+            "Thế Thần"
+          ],
+          "row": 3,
+          "col": 2,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Lux_Elderwood",
+          "name": "Lux (Thần Rừng)",
+          "cost": 5,
+          "traits": [
+            "Thần Rừng",
+            "Thế Thần"
+          ],
+          "row": 3,
+          "col": 3,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        }
+      ]
+    },
+    {
+      "id": "auto_2_thần_rừng",
+      "name": "8 Thần Rừng - Gnar & Lux (Thần Rừng)",
+      "tier": "A",
+      "playstyle": "Fast 8 (Lên cấp 8 ở 4-2)",
+      "top4Rate": 55.4,
+      "winRate": 14.2,
+      "avgPlace": 4.04,
+      "coreTraits": [
+        "8 Thần Rừng"
+      ],
+      "augments": [
+        "Huy Hiệu Thần Rừng",
+        "Khảm Bảo Thạch",
+        "Túi Đồ Siêu Hùng"
+      ],
+      "carouselPriority": [
+        "Kiếm B.F.",
+        "Nước Mắt",
+        "Gậy Quá Khổ"
+      ],
+      "earlyGameNote": "Kích mốc Thần Rừng sớm để giữ máu và dồn đồ cho Gnar & Lux (Thần Rừng).",
+      "board": [
+        {
+          "id": "DA_18_GnarSmall",
+          "name": "Gnar",
+          "cost": 5,
+          "traits": [
+            "Thần Rừng",
+            "Tinh Nghịch",
+            "Đấu Sĩ"
+          ],
+          "row": 3,
+          "col": 6,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_18_Lux_Elderwood",
+          "name": "Lux (Thần Rừng)",
+          "cost": 5,
+          "traits": [
+            "Thần Rừng",
+            "Thế Thần"
+          ],
+          "row": 3,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_18_Ezreal",
+          "name": "Ezreal",
+          "cost": 4,
+          "traits": [
+            "Thần Rừng",
+            "Đao Phủ"
+          ],
+          "row": 0,
+          "col": 3,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Giáp Máu Warmog",
+            "Thú Tượng Thạch Giáp",
+            "Vuốt Rồng"
+          ],
+          "flexItems": [
+            "Áo Choàng Lửa",
+            "Giáp Gai"
+          ]
+        },
+        {
+          "id": "DA_18_Hecarim",
+          "name": "Hecarim",
+          "cost": 3,
+          "traits": [
+            "Thần Rừng",
+            "Tiên Phong"
+          ],
+          "row": 3,
+          "col": 0,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Alistar",
+          "name": "Alistar",
+          "cost": 2,
+          "traits": [
+            "Thần Rừng",
+            "Đấu Sĩ"
+          ],
+          "row": 0,
+          "col": 2,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_LeBlanc",
+          "name": "LeBlanc",
+          "cost": 2,
+          "traits": [
+            "Thần Rừng",
+            "Thuật Sư"
+          ],
+          "row": 0,
+          "col": 4,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Ornn",
+          "name": "Ornn",
+          "cost": 1,
+          "traits": [
+            "Thần Rừng",
+            "Vệ Quân"
+          ],
+          "row": 0,
+          "col": 1,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Xayah",
+          "name": "Xayah",
+          "cost": 1,
+          "traits": [
+            "Thần Rừng",
+            "Tiên Linh",
+            "Liên Kích"
+          ],
+          "row": 0,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        }
+      ]
+    },
+    {
+      "id": "auto_3_hoa_linh",
+      "name": "8 Hoa Linh - Ashe & Lux (Hoa Linh)",
+      "tier": "A",
+      "playstyle": "Fast 8 (Lên cấp 8 ở 4-2)",
+      "top4Rate": 54.5,
+      "winRate": 13.6,
+      "avgPlace": 4.12,
+      "coreTraits": [
+        "8 Hoa Linh"
+      ],
+      "augments": [
+        "Huy Hiệu Hoa Linh",
+        "Khảm Bảo Thạch",
+        "Túi Đồ Siêu Hùng"
+      ],
+      "carouselPriority": [
+        "Kiếm B.F.",
+        "Nước Mắt",
+        "Gậy Quá Khổ"
+      ],
+      "earlyGameNote": "Kích mốc Hoa Linh sớm để giữ máu và dồn đồ cho Ashe & Lux (Hoa Linh).",
+      "board": [
+        {
+          "id": "DA_18_Ashe",
+          "name": "Ashe",
+          "cost": 5,
+          "traits": [
+            "Hoa Linh",
+            "Thợ Săn"
+          ],
+          "row": 3,
+          "col": 6,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_Lux18_Blossom",
+          "name": "Lux (Hoa Linh)",
+          "cost": 5,
+          "traits": [
+            "Hoa Linh",
+            "Thế Thần"
+          ],
+          "row": 3,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_18_Ahri",
+          "name": "Ahri",
+          "cost": 4,
+          "traits": [
+            "Hoa Linh",
+            "Thuật Sư"
+          ],
+          "row": 0,
+          "col": 3,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Giáp Máu Warmog",
+            "Thú Tượng Thạch Giáp",
+            "Vuốt Rồng"
+          ],
+          "flexItems": [
+            "Áo Choàng Lửa",
+            "Giáp Gai"
+          ]
+        },
+        {
+          "id": "DA_18_Sett",
+          "name": "Sett",
+          "cost": 4,
+          "traits": [
+            "Hoa Linh",
+            "Đấu Sĩ"
+          ],
+          "row": 3,
+          "col": 0,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_MasterYi_AD",
+          "name": "Master Yi",
+          "cost": 3,
+          "traits": [
+            "Hoa Linh",
+            "Thích Ứng"
+          ],
+          "row": 3,
+          "col": 1,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Yunara",
+          "name": "Yunara",
+          "cost": 2,
+          "traits": [
+            "Hoa Linh",
+            "Đao Phủ"
+          ],
+          "row": 0,
+          "col": 2,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_Karma18",
+          "name": "Karma",
+          "cost": 1,
+          "traits": [
+            "Hoa Linh",
+            "Thuật Sư"
+          ],
+          "row": 0,
+          "col": 4,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Yorick",
+          "name": "Yorick",
+          "cost": 1,
+          "traits": [
+            "Hoa Linh",
+            "Dũng Sĩ",
+            "Triệu Hồi"
+          ],
+          "row": 0,
+          "col": 1,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        }
+      ]
+    },
+    {
+      "id": "auto_4_dũng_sĩ",
+      "name": "7 Dũng Sĩ - Maokai & Amumu",
+      "tier": "A",
+      "playstyle": "Fast 8 (Lên cấp 8 ở 4-2)",
+      "top4Rate": 53.6,
+      "winRate": 13.0,
+      "avgPlace": 4.2,
+      "coreTraits": [
+        "7 Dũng Sĩ"
+      ],
+      "augments": [
+        "Huy Hiệu Dũng Sĩ",
+        "Khảm Bảo Thạch",
+        "Túi Đồ Siêu Hùng"
+      ],
+      "carouselPriority": [
+        "Kiếm B.F.",
+        "Nước Mắt",
+        "Gậy Quá Khổ"
+      ],
+      "earlyGameNote": "Kích mốc Dũng Sĩ sớm để giữ máu và dồn đồ cho Maokai & Amumu.",
+      "board": [
+        {
+          "id": "DA_18_Maokai",
+          "name": "Maokai",
+          "cost": 5,
+          "traits": [
+            "Cổ Thụ",
+            "Dũng Sĩ"
+          ],
+          "row": 3,
+          "col": 6,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_Amumu18",
+          "name": "Amumu",
+          "cost": 4,
+          "traits": [
+            "Hỏa Ngục",
+            "Dũng Sĩ"
+          ],
+          "row": 3,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Ngọn Giáo Shojin",
+            "Găng Bảo Thạch",
+            "Mũ Phù Thủy"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_Vi18",
+          "name": "Vi",
+          "cost": 3,
+          "traits": [
+            "Nguyên Sinh",
+            "Dũng Sĩ"
+          ],
+          "row": 0,
+          "col": 3,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Giáp Máu Warmog",
+            "Thú Tượng Thạch Giáp",
+            "Vuốt Rồng"
+          ],
+          "flexItems": [
+            "Áo Choàng Lửa",
+            "Giáp Gai"
+          ]
+        },
+        {
+          "id": "DA_Scuttlecrab18",
+          "name": "Cua Kỳ Cục",
+          "cost": 2,
+          "traits": [
+            "Quái Rừng",
+            "Dũng Sĩ"
+          ],
+          "row": 0,
+          "col": 2,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Sejuani",
+          "name": "Sejuani",
+          "cost": 2,
+          "traits": [
+            "Mặt Trời",
+            "Dũng Sĩ"
+          ],
+          "row": 0,
+          "col": 4,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Rakan",
+          "name": "Rakan",
+          "cost": 1,
+          "traits": [
+            "Tiên Linh",
+            "Dũng Sĩ",
+            "Tiên Phong"
+          ],
+          "row": 0,
+          "col": 1,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Yorick",
+          "name": "Yorick",
+          "cost": 1,
+          "traits": [
+            "Hoa Linh",
+            "Dũng Sĩ",
+            "Triệu Hồi"
+          ],
+          "row": 0,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        }
+      ]
+    },
+    {
+      "id": "auto_5_thuật_sư",
+      "name": "7 Thuật Sư - Alune & Ahri",
+      "tier": "B",
+      "playstyle": "Fast 8 (Lên cấp 8 ở 4-2)",
+      "top4Rate": 52.7,
+      "winRate": 12.4,
+      "avgPlace": 4.28,
+      "coreTraits": [
+        "7 Thuật Sư"
+      ],
+      "augments": [
+        "Huy Hiệu Thuật Sư",
+        "Khảm Bảo Thạch",
+        "Túi Đồ Siêu Hùng"
+      ],
+      "carouselPriority": [
+        "Kiếm B.F.",
+        "Nước Mắt",
+        "Gậy Quá Khổ"
+      ],
+      "earlyGameNote": "Kích mốc Thuật Sư sớm để giữ máu và dồn đồ cho Alune & Ahri.",
+      "board": [
+        {
+          "id": "DA_18_Alune",
+          "name": "Alune",
+          "cost": 5,
+          "traits": [
+            "Hòa Hợp",
+            "Mặt Trăng",
+            "Thuật Sư"
+          ],
+          "row": 3,
+          "col": 6,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_18_Ahri",
+          "name": "Ahri",
+          "cost": 4,
+          "traits": [
+            "Hoa Linh",
+            "Thuật Sư"
+          ],
+          "row": 3,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Ngọn Giáo Shojin",
+            "Găng Bảo Thạch",
+            "Mũ Phù Thủy"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_18_Cassiopeia",
+          "name": "Cassiopeia",
+          "cost": 3,
+          "traits": [
+            "Tiên Hắc Ám",
+            "Thuật Sư"
+          ],
+          "row": 0,
+          "col": 3,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Giáp Máu Warmog",
+            "Thú Tượng Thạch Giáp",
+            "Vuốt Rồng"
+          ],
+          "flexItems": [
+            "Áo Choàng Lửa",
+            "Giáp Gai"
+          ]
+        },
+        {
+          "id": "DA_Fiddlesticks18",
+          "name": "Fiddlesticks",
+          "cost": 3,
+          "traits": [
+            "Thực Vật",
+            "Vệ Quân",
+            "Thuật Sư"
+          ],
+          "row": 3,
+          "col": 0,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_LeBlanc",
+          "name": "LeBlanc",
+          "cost": 2,
+          "traits": [
+            "Thần Rừng",
+            "Thuật Sư"
+          ],
+          "row": 0,
+          "col": 2,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_Karma18",
+          "name": "Karma",
+          "cost": 1,
+          "traits": [
+            "Hoa Linh",
+            "Thuật Sư"
+          ],
+          "row": 0,
+          "col": 4,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Veigar",
+          "name": "Veigar",
+          "cost": 1,
+          "traits": [
+            "Gai Đen",
+            "Tinh Nghịch",
+            "Thuật Sư"
+          ],
+          "row": 0,
+          "col": 1,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        }
+      ]
+    },
+    {
+      "id": "auto_6_đấu_sĩ",
+      "name": "6 Đấu Sĩ - Gnar & Sett",
+      "tier": "B",
+      "playstyle": "Fast 8 (Lên cấp 8 ở 4-2)",
+      "top4Rate": 51.8,
+      "winRate": 11.8,
+      "avgPlace": 4.36,
+      "coreTraits": [
+        "6 Đấu Sĩ"
+      ],
+      "augments": [
+        "Huy Hiệu Đấu Sĩ",
+        "Khảm Bảo Thạch",
+        "Túi Đồ Siêu Hùng"
+      ],
+      "carouselPriority": [
+        "Kiếm B.F.",
+        "Nước Mắt",
+        "Gậy Quá Khổ"
+      ],
+      "earlyGameNote": "Kích mốc Đấu Sĩ sớm để giữ máu và dồn đồ cho Gnar & Sett.",
+      "board": [
+        {
+          "id": "DA_18_GnarSmall",
+          "name": "Gnar",
+          "cost": 5,
+          "traits": [
+            "Thần Rừng",
+            "Tinh Nghịch",
+            "Đấu Sĩ"
+          ],
+          "row": 3,
+          "col": 6,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_18_Sett",
+          "name": "Sett",
+          "cost": 4,
+          "traits": [
+            "Hoa Linh",
+            "Đấu Sĩ"
+          ],
+          "row": 3,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Ngọn Giáo Shojin",
+            "Găng Bảo Thạch",
+            "Mũ Phù Thủy"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_Krug18",
+          "name": "Quái Đá Krug",
+          "cost": 3,
+          "traits": [
+            "Quái Rừng",
+            "Đấu Sĩ"
+          ],
+          "row": 0,
+          "col": 3,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Giáp Máu Warmog",
+            "Thú Tượng Thạch Giáp",
+            "Vuốt Rồng"
+          ],
+          "flexItems": [
+            "Áo Choàng Lửa",
+            "Giáp Gai"
+          ]
+        },
+        {
+          "id": "DA_18_Alistar",
+          "name": "Alistar",
+          "cost": 2,
+          "traits": [
+            "Thần Rừng",
+            "Đấu Sĩ"
+          ],
+          "row": 0,
+          "col": 2,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Kobuko",
+          "name": "Kobuko",
+          "cost": 1,
+          "traits": [
+            "Tinh Nghịch",
+            "Đấu Sĩ"
+          ],
+          "row": 0,
+          "col": 4,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_RekSai",
+          "name": "Rek'Sai",
+          "cost": 1,
+          "traits": [
+            "Gai Đen",
+            "Đấu Sĩ"
+          ],
+          "row": 0,
+          "col": 1,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        }
+      ]
+    },
+    {
+      "id": "auto_7_tiên_phong",
+      "name": "6 Tiên Phong - Taric & Người Đá",
+      "tier": "B",
+      "playstyle": "Fast 8 (Lên cấp 8 ở 4-2)",
+      "top4Rate": 50.9,
+      "winRate": 11.2,
+      "avgPlace": 4.44,
+      "coreTraits": [
+        "6 Tiên Phong"
+      ],
+      "augments": [
+        "Huy Hiệu Tiên Phong",
+        "Khảm Bảo Thạch",
+        "Túi Đồ Siêu Hùng"
+      ],
+      "carouselPriority": [
+        "Kiếm B.F.",
+        "Nước Mắt",
+        "Gậy Quá Khổ"
+      ],
+      "earlyGameNote": "Kích mốc Tiên Phong sớm để giữ máu và dồn đồ cho Taric & Người Đá.",
+      "board": [
+        {
+          "id": "DA_Taric18",
+          "name": "Taric",
+          "cost": 5,
+          "traits": [
+            "Lục Bảo",
+            "Tiên Phong"
+          ],
+          "row": 3,
+          "col": 6,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Vô Cực Kiếm",
+            "Cung Xanh",
+            "Diệt Khổng Lồ"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_Sentinel18",
+          "name": "Người Đá",
+          "cost": 4,
+          "traits": [
+            "Quái Rừng",
+            "Tiên Phong",
+            "Thuật Sĩ"
+          ],
+          "row": 3,
+          "col": 5,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Ngọn Giáo Shojin",
+            "Găng Bảo Thạch",
+            "Mũ Phù Thủy"
+          ],
+          "flexItems": [
+            "Bùa Đỏ",
+            "Nanh Nashor"
+          ]
+        },
+        {
+          "id": "DA_18_Diana",
+          "name": "Diana",
+          "cost": 3,
+          "traits": [
+            "Mặt Trăng",
+            "Tàn Phá",
+            "Tiên Phong"
+          ],
+          "row": 0,
+          "col": 3,
+          "isThreeStar": false,
+          "isCarry": true,
+          "items": [
+            "Giáp Máu Warmog",
+            "Thú Tượng Thạch Giáp",
+            "Vuốt Rồng"
+          ],
+          "flexItems": [
+            "Áo Choàng Lửa",
+            "Giáp Gai"
+          ]
+        },
+        {
+          "id": "DA_18_Hecarim",
+          "name": "Hecarim",
+          "cost": 3,
+          "traits": [
+            "Thần Rừng",
+            "Tiên Phong"
+          ],
+          "row": 3,
+          "col": 0,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Elise",
+          "name": "Elise",
+          "cost": 2,
+          "traits": [
+            "Tiên Hắc Ám",
+            "Tiên Phong"
+          ],
+          "row": 0,
+          "col": 2,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        },
+        {
+          "id": "DA_18_Rakan",
+          "name": "Rakan",
+          "cost": 1,
+          "traits": [
+            "Tiên Linh",
+            "Dũng Sĩ",
+            "Tiên Phong"
+          ],
+          "row": 0,
+          "col": 4,
+          "isThreeStar": false,
+          "isCarry": false,
+          "items": [],
+          "flexItems": []
+        }
+      ]
+    }
+  ],
+  "championItemProfiles": [
+    {
+      "championId": "DA_18_ElderDragon",
+      "championName": "Rồng Ngàn Tuổi",
+      "cost": 5,
+      "traits": [
+        "Bá Chủ",
+        "Quái Rừng"
+      ],
+      "top4Rate": 56.5,
+      "bisItems": [
+        "Vô Cực Kiếm",
+        "Cung Xanh",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_Lux18_Base",
+      "championName": "Lux",
+      "cost": 5,
+      "traits": [
+        "Thế Thần"
+      ],
+      "top4Rate": 55.7,
+      "bisItems": [
+        "Vô Cực Kiếm",
+        "Cung Xanh",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_Lux18_Blackthorn",
+      "championName": "Lux (Gai Đen)",
+      "cost": 5,
+      "traits": [
+        "Gai Đen",
+        "Thế Thần"
+      ],
+      "top4Rate": 55.7,
+      "bisItems": [
+        "Vô Cực Kiếm",
+        "Cung Xanh",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_Lux18_Blossom",
+      "championName": "Lux (Hoa Linh)",
+      "cost": 5,
+      "traits": [
+        "Hoa Linh",
+        "Thế Thần"
+      ],
+      "top4Rate": 55.7,
+      "bisItems": [
+        "Giáp Máu Warmog",
+        "Thú Tượng Thạch Giáp",
+        "Vuốt Rồng"
+      ],
+      "flexItems": [
+        "Áo Choàng Lửa",
+        "Giáp Gai"
+      ]
+    },
+    {
+      "championId": "DA_18_Lux_Inferno",
+      "championName": "Lux (Hỏa Ngục)",
+      "cost": 5,
+      "traits": [
+        "Hỏa Ngục",
+        "Thế Thần"
+      ],
+      "top4Rate": 55.7,
+      "bisItems": [
+        "Ngọn Giáo Shojin",
+        "Găng Bảo Thạch",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Quyền Trượng Thiên Thần"
+      ]
+    },
+    {
+      "championId": "DA_18_Lux_Moonbeam",
+      "championName": "Lux (Mặt Trăng)",
+      "cost": 5,
+      "traits": [
+        "Mặt Trăng",
+        "Thế Thần"
+      ],
+      "top4Rate": 55.7,
+      "bisItems": [
+        "Ngọn Giáo Shojin",
+        "Găng Bảo Thạch",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Quyền Trượng Thiên Thần"
+      ]
+    },
+    {
+      "championId": "DA_18_Lux_Sunbeam",
+      "championName": "Lux (Mặt Trời)",
+      "cost": 5,
+      "traits": [
+        "Mặt Trời",
+        "Thế Thần"
+      ],
+      "top4Rate": 55.7,
+      "bisItems": [
+        "Ngọn Giáo Shojin",
+        "Găng Bảo Thạch",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Quyền Trượng Thiên Thần"
+      ]
+    },
+    {
+      "championId": "DA_18_Lux_Primal",
+      "championName": "Lux (Nguyên Sinh)",
+      "cost": 5,
+      "traits": [
+        "Nguyên Sinh",
+        "Thế Thần"
+      ],
+      "top4Rate": 55.7,
+      "bisItems": [
+        "Ngọn Giáo Shojin",
+        "Găng Bảo Thạch",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Quyền Trượng Thiên Thần"
+      ]
+    },
+    {
+      "championId": "DA_18_Lux_Elderwood",
+      "championName": "Lux (Thần Rừng)",
+      "cost": 5,
+      "traits": [
+        "Thần Rừng",
+        "Thế Thần"
+      ],
+      "top4Rate": 55.7,
+      "bisItems": [
+        "Ngọn Giáo Shojin",
+        "Găng Bảo Thạch",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Quyền Trượng Thiên Thần"
+      ]
+    },
+    {
+      "championId": "DA_18_GnarSmall",
+      "championName": "Gnar",
+      "cost": 5,
+      "traits": [
+        "Thần Rừng",
+        "Tinh Nghịch",
+        "Đấu Sĩ"
+      ],
+      "top4Rate": 54.9,
+      "bisItems": [
+        "Vô Cực Kiếm",
+        "Cung Xanh",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_18_Ashe",
+      "championName": "Ashe",
+      "cost": 5,
+      "traits": [
+        "Hoa Linh",
+        "Thợ Săn"
+      ],
+      "top4Rate": 54.1,
+      "bisItems": [
+        "Vô Cực Kiếm",
+        "Cung Xanh",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_18_Maokai",
+      "championName": "Maokai",
+      "cost": 5,
+      "traits": [
+        "Cổ Thụ",
+        "Dũng Sĩ"
+      ],
+      "top4Rate": 53.3,
+      "bisItems": [
+        "Vô Cực Kiếm",
+        "Cung Xanh",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_18_Alune",
+      "championName": "Alune",
+      "cost": 5,
+      "traits": [
+        "Hòa Hợp",
+        "Mặt Trăng",
+        "Thuật Sư"
+      ],
+      "top4Rate": 52.5,
+      "bisItems": [
+        "Vô Cực Kiếm",
+        "Cung Xanh",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_Taric18",
+      "championName": "Taric",
+      "cost": 5,
+      "traits": [
+        "Lục Bảo",
+        "Tiên Phong"
+      ],
+      "top4Rate": 50.9,
+      "bisItems": [
+        "Vô Cực Kiếm",
+        "Cung Xanh",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_Brambleback18",
+      "championName": "Bụi Gai Đỏ",
+      "cost": 4,
+      "traits": [
+        "Quái Rừng",
+        "Tàn Phá"
+      ],
+      "top4Rate": 56.5,
+      "bisItems": [
+        "Ngọn Giáo Shojin",
+        "Găng Bảo Thạch",
+        "Mũ Phù Thủy"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_Sentinel18",
+      "championName": "Người Đá",
+      "cost": 4,
+      "traits": [
+        "Quái Rừng",
+        "Tiên Phong",
+        "Thuật Sĩ"
+      ],
+      "top4Rate": 56.5,
+      "bisItems": [
+        "Giáp Máu Warmog",
+        "Thú Tượng Thạch Giáp",
+        "Vuốt Rồng"
+      ],
+      "flexItems": [
+        "Áo Choàng Lửa",
+        "Giáp Gai"
+      ]
+    },
+    {
+      "championId": "DA_18_Ezreal",
+      "championName": "Ezreal",
+      "cost": 4,
+      "traits": [
+        "Thần Rừng",
+        "Đao Phủ"
+      ],
+      "top4Rate": 54.9,
+      "bisItems": [
+        "Giáp Máu Warmog",
+        "Thú Tượng Thạch Giáp",
+        "Vuốt Rồng"
+      ],
+      "flexItems": [
+        "Áo Choàng Lửa",
+        "Giáp Gai"
+      ]
+    },
+    {
+      "championId": "DA_18_Ahri",
+      "championName": "Ahri",
+      "cost": 4,
+      "traits": [
+        "Hoa Linh",
+        "Thuật Sư"
+      ],
+      "top4Rate": 54.1,
+      "bisItems": [
+        "Giáp Máu Warmog",
+        "Thú Tượng Thạch Giáp",
+        "Vuốt Rồng"
+      ],
+      "flexItems": [
+        "Áo Choàng Lửa",
+        "Giáp Gai"
+      ]
+    },
+    {
+      "championId": "DA_18_Sett",
+      "championName": "Sett",
+      "cost": 4,
+      "traits": [
+        "Hoa Linh",
+        "Đấu Sĩ"
+      ],
+      "top4Rate": 54.1,
+      "bisItems": [
+        "Ngọn Giáo Shojin",
+        "Găng Bảo Thạch",
+        "Diệt Khổng Lồ"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Quyền Trượng Thiên Thần"
+      ]
+    },
+    {
+      "championId": "DA_Amumu18",
+      "championName": "Amumu",
+      "cost": 4,
+      "traits": [
+        "Hỏa Ngục",
+        "Dũng Sĩ"
+      ],
+      "top4Rate": 53.3,
+      "bisItems": [
+        "Ngọn Giáo Shojin",
+        "Găng Bảo Thạch",
+        "Mũ Phù Thủy"
+      ],
+      "flexItems": [
+        "Bùa Đỏ",
+        "Nanh Nashor"
+      ]
+    },
+    {
+      "championId": "DA_Vi18",
+      "championName": "Vi",
+      "cost": 3,
+      "traits": [
+        "Nguyên Sinh",
+        "Dũng Sĩ"
+      ],
+      "top4Rate": 53.3,
+      "bisItems": [
+        "Giáp Máu Warmog",
+        "Thú Tượng Thạch Giáp",
+        "Vuốt Rồng"
+      ],
+      "flexItems": [
+        "Áo Choàng Lửa",
+        "Giáp Gai"
+      ]
+    },
+    {
+      "championId": "DA_18_Cassiopeia",
+      "championName": "Cassiopeia",
+      "cost": 3,
+      "traits": [
+        "Tiên Hắc Ám",
+        "Thuật Sư"
+      ],
+      "top4Rate": 52.5,
+      "bisItems": [
+        "Giáp Máu Warmog",
+        "Thú Tượng Thạch Giáp",
+        "Vuốt Rồng"
+      ],
+      "flexItems": [
+        "Áo Choàng Lửa",
+        "Giáp Gai"
+      ]
+    },
+    {
+      "championId": "DA_Krug18",
+      "championName": "Quái Đá Krug",
+      "cost": 3,
+      "traits": [
+        "Quái Rừng",
+        "Đấu Sĩ"
+      ],
+      "top4Rate": 51.7,
+      "bisItems": [
+        "Giáp Máu Warmog",
+        "Thú Tượng Thạch Giáp",
+        "Vuốt Rồng"
+      ],
+      "flexItems": [
+        "Áo Choàng Lửa",
+        "Giáp Gai"
+      ]
+    },
+    {
+      "championId": "DA_18_Diana",
+      "championName": "Diana",
+      "cost": 3,
+      "traits": [
+        "Mặt Trăng",
+        "Tàn Phá",
+        "Tiên Phong"
+      ],
+      "top4Rate": 50.9,
+      "bisItems": [
+        "Giáp Máu Warmog",
+        "Thú Tượng Thạch Giáp",
+        "Vuốt Rồng"
+      ],
+      "flexItems": [
+        "Áo Choàng Lửa",
+        "Giáp Gai"
+      ]
+    }
+  ]
+}

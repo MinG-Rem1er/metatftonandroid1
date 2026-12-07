@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,11 +19,33 @@ jobs:
           gradle-version: '8.7'
       - name: Extract and Build
         run: |
+          ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Khong tim thay file .zip nao trong thu muc goc repo!"
+            exit 1
+          fi
+          echo "Found zip: $ZIP_FILE"
           mkdir -p build_work
-          unzip -o TFTMetaCompanion_Android_MVP.zip -d build_work
+          unzip -o "$ZIP_FILE" -d build_work
           cd build_work/TFTMetaCompanion
           gradle assembleDebug --no-daemon
+          mkdir -p ../../out_apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../../out_apk/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: TFTMetaCompanion-debug-apk
-          path: build_work/TFTMetaCompanion/app/build/outputs/apk/debug/app-debug.apk
+          name: TFTMetaCompanion-v0.3-debug-apk
+          path: out_apk/app-debug.apk
+      - name: Unpack Backend & Daily Workflow
+        continue-on-error: true
+        run: |
+          if [ -d "build_work/TFTMetaCompanion" ]; then
+            mkdir -p backend data .github/workflows
+            cp -f build_work/TFTMetaCompanion/backend/fetch_tft_meta.py backend/fetch_tft_meta.py
+            cp -n build_work/TFTMetaCompanion/data/meta_data.json data/meta_data.json 2>/dev/null || true
+            cp -f build_work/TFTMetaCompanion/.github/workflows/update-meta-data.yml .github/workflows/update-meta-data.yml
+            cp -f build_work/TFTMetaCompanion/README.md README.md
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add backend/fetch_tft_meta.py data/meta_data.json .github/workflows/update-meta-data.yml README.md
+            git commit -m "chore: unpack daily meta scraper & workflow [skip ci]" && git push || true
+          fi

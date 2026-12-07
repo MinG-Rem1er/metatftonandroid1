@@ -1,0 +1,31 @@
+name: Daily Update TFT Meta Data
+on:
+  schedule:
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+jobs:
+  update-meta:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install requests
+      - name: Fetch Riot API & CommunityDragon Meta
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+          RIOT_REGION: vn2
+          RIOT_ROUTING: sea
+        run: python backend/fetch_tft_meta.py
+      - name: Commit updated meta_data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/meta_data.json
+          git commit -m "chore: daily TFT meta update" || echo "No changes"
+          git push
+          

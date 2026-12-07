@@ -17,7 +17,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Extract, Patch Repo References and Build
+      - name: Extract, Inspect & Patch Source, Bundle Meta Data and Build
         run: |
           ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
@@ -27,12 +27,32 @@ jobs:
           else
             SRC_DIR="."
           fi
+          if [ -f "data/meta_data.json" ]; then
+            mkdir -p "$SRC_DIR/app/src/main/assets" "$SRC_DIR/data"
+            cp -f data/meta_data.json "$SRC_DIR/app/src/main/assets/meta_data.json"
+            cp -f data/meta_data.json "$SRC_DIR/data/meta_data.json"
+          fi
           cd "$SRC_DIR"
-          python3 -c 'import pathlib, re; target = "https://raw.githubusercontent.com/MinG-Rem1er/metatftandroid1/main/data/meta_data.json"; files = [p for ext in ("*.kt","*.kts","*.gradle","*.xml") for p in pathlib.Path("app").rglob(ext)]; [p.write_text(re.sub(r"\"https://raw\.githubusercontent\.com/\"[^;\n]+/meta_data\.json\"", f"\"{target}\"", re.sub(r"https://raw\.githubusercontent\.com/[^\"\n]+/meta_data\.json", target, p.read_text(encoding="utf-8"))).replace("TFTMetaCompanion", "metatftandroid1").replace("v0.3.1", "v0.3.2").replace("v0.3", "v0.3.2"), encoding="utf-8") for p in files]; [print(f"{p}:{i}: {l.strip()}") for p in files for i, l in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if any(k in l.lower() for k in ("github","meta_data","metatftandroid1"))]'
+          python3 -c '
+          import pathlib, re
+          target = "https://raw.githubusercontent.com/MinG-Rem1er/metatftandroid1/main/data/meta_data.json"
+          for p in pathlib.Path("app").rglob("*"):
+              if p.is_file() and p.suffix in {".kt", ".kts", ".gradle", ".xml", ".java"}:
+                  txt = p.read_text(encoding="utf-8", errors="ignore")
+                  if any(k in txt.lower() for k in ("github", "meta_data", "cdragon", "communitydragon", "v0.3")):
+                      print(f"=== FOUND IN {p} ===")
+                      for i, l in enumerate(txt.splitlines(), 1):
+                          if any(k in l.lower() for k in ("github", "meta_data", "cdragon", "communitydragon", "v0.3")):
+                              print(f"  L{i}: {l.strip()}")
+                  new_txt = re.sub(r"https://raw\.githubusercontent\.com/[^\s\"\x27]+", target, txt)
+                  new_txt = new_txt.replace("TFTMetaCompanion", "metatftandroid1").replace("v0.3.2", "v0.3.3").replace("v0.3.1", "v0.3.3").replace("v0.3", "v0.3.3")
+                  if new_txt != txt:
+                      p.write_text(new_txt, encoding="utf-8")
+          '
           gradle assembleDebug --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/out_apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out_apk/app-debug.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: TFTMetaCompanion-v0.3.2-debug-apk
+          name: TFTMetaCompanion-v0.3.3-debug-apk
           path: out_apk/app-debug.apk

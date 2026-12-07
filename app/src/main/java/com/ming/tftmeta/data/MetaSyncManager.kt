@@ -11,19 +11,11 @@ import java.net.URL
 
 object MetaSyncManager {
 
-    private const val PREFS_NAME = "tft_meta_cache_v3"
+    private const val PREFS_NAME = "tft_meta_cache_v4"
     private const val KEY_CACHED_JSON = "cached_meta_json"
-    private const val KEY_REMOTE_URL = "remote_meta_url"
 
     const val DEFAULT_META_URL =
         "https://raw.githubusercontent.com/MinG-Rem1er/metatftandroid1/main/data/meta_data.json"
-    private const val CDRAGON_LIVE_URL =
-        "https://raw.communitydragon.org/latest/cdragon/tft/vi_vn.json"
-
-    fun getMetaUrl(context: Context): String {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_REMOTE_URL, DEFAULT_META_URL) ?: DEFAULT_META_URL
-    }
 
     fun loadCachedMeta(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -33,9 +25,9 @@ object MetaSyncManager {
 
     suspend fun syncFromRemote(context: Context): Result<String> = withContext(Dispatchers.IO) {
         try {
-            val targetUrl = getMetaUrl(context)
-            val body = httpGet(targetUrl)
-            if (body != null) {
+            val freshUrl = "$DEFAULT_META_URL?t=${System.currentTimeMillis()}"
+            val (code, body) = httpGetWithStatus(freshUrl)
+            if (code == 200 && body != null) {
                 val root = JSONObject(body)
                 val hasComps = (root.optJSONArray("teamComps")?.length() ?: 0) > 0
                 val hasItems = (root.optJSONArray("championItemProfiles")?.length() ?: 0) > 0
@@ -47,31 +39,33 @@ object MetaSyncManager {
                 }
             }
 
-            // Fallback trực tiếp sang CommunityDragon để cập nhật mùa hiện tại nếu meta_data.json chưa có dữ liệu Riot
-            val cdragonBody = httpGet(CDRAGON_LIVE_URL)
-            if (cdragonBody != null) {
-                val summary = applyCommunityDragonFallback(cdragonBody)
-                return@withContext Result.success(summary)
-            }
-
-            Result.failure(Exception("Không thể kết nối máy chủ dữ liệu"))
+            val errMsg = "Lỗi tải GitHub (HTTP $code) - Dùng dữ liệu offline"
+            TftRepository.syncStatusText.value = errMsg
+            Result.failure(Exception(errMsg))
         } catch (e: Exception) {
+            val errMsg = "Lỗi kết nối: ${e.message ?: "Không xác định"}"
+            TftRepository.syncStatusText.value = errMsg
             Result.failure(e)
         }
     }
 
-    private fun httpGet(urlStr: String): String? {
+    private fun httpGetWithStatus(urlStr: String): Pair<Int, String?> {
         return try {
             val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 9000
-                readTimeout = 9000
+                connectTimeout = 12000
+                readTimeout = 12000
                 requestMethod = "GET"
+                useCaches = false
+                setRequestProperty("User-Agent", "TFTMetaCompanion-Android/0.3.5")
+                setRequestProperty("Cache-Control", "no-cache")
             }
-            if (conn.responseCode == 200) {
+            val code = conn.responseCode
+            val text = if (code == 200) {
                 conn.inputStream.bufferedReader().use { it.readText() }
             } else null
+            Pair(code, text)
         } catch (_: Exception) {
-            null
+            Pair(-1, null)
         }
     }
 
@@ -85,9 +79,8 @@ object MetaSyncManager {
     private fun applyMetaJson(rawJson: String): String {
         val root = JSONObject(rawJson)
         val setName = root.optString("setName", "TFT Set")
-        val source = root.optString("source", "Riot API")
+        val source = root.optString("source", "GitHub Sync")
 
-        // 1. Parse Team Comps nếu có
         val compsArr = root.optJSONArray("teamComps")
         if (compsArr != null && compsArr.length() > 0) {
             val parsedComps = mutableListOf<TeamComp>()
@@ -146,7 +139,6 @@ object MetaSyncManager {
             }
         }
 
-        // 2. Parse Champion Item Profiles nếu có
         val profilesArr = root.optJSONArray("championItemProfiles")
         if (profilesArr != null && profilesArr.length() > 0) {
             val parsedBuilds = mutableListOf<ChampionItemBuild>()
@@ -171,7 +163,7 @@ object MetaSyncManager {
                         flexItems = flexItems.ifEmpty { existing?.flexItems ?: emptyList() },
                         top4Rate = top4,
                         avgPlaceDelta = existing?.avgPlaceDelta ?: "-0.30",
-                        itemNote = existing?.itemNote ?: "Thống kê tự động từ trận đấu rank cao ($source).",
+                        itemNote = existing?.itemNote ?: "Thống kê tự động ($source).",
                         bestComps = existing?.bestComps ?: listOf(
                             TftRepository.teamComps.firstOrNull()?.name ?: "Đội hình Meta"
                         )
@@ -185,25 +177,6 @@ object MetaSyncManager {
         }
 
         val status = "Đã đồng bộ: $setName ($source)"
-        TftRepository.syncStatusText.value = status
-        return status
-    }
-
-    private fun applyCommunityDragonFallback(rawCdragon: String): String {
-        val root = JSONObject(rawCdragon)
-        val sets = root.optJSONArray("setData") ?: return "Đã kết nối CommunityDragon"
-        var latestSet: JSONObject? = null
-        var maxNum = -1
-        for (i in 0 until sets.length()) {
-            val s = sets.getJSONObject(i)
-            val num = s.optInt("number", 0)
-            if (num > maxNum) {
-                maxNum = num
-                latestSet = s
-            }
-        }
-        val setName = latestSet?.optString("name", "Set $maxNum") ?: "TFT Live"
-        val status = "Đã đồng bộ mùa mới: $setName (CommunityDragon Live)"
         TftRepository.syncStatusText.value = status
         return status
     }

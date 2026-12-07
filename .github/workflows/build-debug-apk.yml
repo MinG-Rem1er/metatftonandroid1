@@ -21,5 +21,5 @@ jobs:
           gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: TFTMetaCompanion-v0.3.5-debug-apk
+          name: TFTMetaCompanion-v0.3.6-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk

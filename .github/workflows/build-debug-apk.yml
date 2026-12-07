@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -30,8 +30,14 @@ jobs:
 
       - name: Extract ZIP and Build Debug APK
         run: |
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "LOI: Chua tim thay file .zip nao trong thu muc goc!"
+            exit 1
+          fi
+          echo "Dang giai nen: $ZIP_FILE"
           mkdir -p build_work
-          unzip -o TFTMetaCompanion_Android_MVP.zip -d build_work
+          unzip -o "$ZIP_FILE" -d build_work
           cd build_work/TFTMetaCompanion
           gradle assembleDebug --no-daemon
 

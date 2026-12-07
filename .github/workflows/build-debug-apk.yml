@@ -10,52 +10,16 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-      - name: Extract, Patch Source & Build v0.3.4
+      - name: Unpack Zip to Repo
         run: |
           ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
-            mkdir -p build_work
-            unzip -o "$ZIP_FILE" -d build_work
-            SRC_DIR="build_work/TFTMetaCompanion"
-          else
-            SRC_DIR="."
+            mkdir -p tmp_unzip
+            unzip -o "$ZIP_FILE" -d tmp_unzip
+            rm -rf tmp_unzip/TFTMetaCompanion/.github
+            cp -rn tmp_unzip/TFTMetaCompanion/* . || true
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add app build.gradle* settings.gradle* gradle*
+            git commit -m "chore: unpack android source code [skip ci]" && git push || true
           fi
-          if [ -f "data/meta_data.json" ]; then
-            mkdir -p "$SRC_DIR/app/src/main/assets" "$SRC_DIR/data"
-            cp -f data/meta_data.json "$SRC_DIR/app/src/main/assets/meta_data.json"
-            cp -f data/meta_data.json "$SRC_DIR/data/meta_data.json"
-          fi
-          cd "$SRC_DIR"
-          cat << 'EOF' > patch_repo.py
-          import pathlib, re
-
-          target = "https://raw.githubusercontent.com/MinG-Rem1er/metatftandroid1/main/data/meta_data.json"
-          for p in pathlib.Path("app").rglob("*"):
-              if p.is_file() and p.suffix in {".kt", ".kts", ".gradle", ".xml", ".java"}:
-                  txt = p.read_text(encoding="utf-8", errors="ignore")
-                  if any(k in txt.lower() for k in ("github", "meta_data", "cdragon", "communitydragon", "nổi loạn")):
-                      print(f"=== FILE: {p} ===")
-                      for i, l in enumerate(txt.splitlines(), 1):
-                          if any(k in l.lower() for k in ("github", "meta_data", "cdragon", "communitydragon", "nổi loạn", "v0.3")):
-                              print(f"  L{i}: {l.strip()}")
-                  new_txt = re.sub(r'https://raw\.githubusercontent\.com/[^\s"\x27]+', target, txt)
-                  new_txt = new_txt.replace("TFTMetaCompanion", "metatftandroid1")
-                  new_txt = re.sub(r'v0\.3(\.\d+)?', "v0.3.4", new_txt)
-                  if new_txt != txt:
-                      p.write_text(new_txt, encoding="utf-8")
-          EOF
-          python3 patch_repo.py
-          gradle assembleDebug --no-daemon
-          mkdir -p "$GITHUB_WORKSPACE/out_apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out_apk/app-debug.apk"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: TFTMetaCompanion-v0.3.4-debug-apk
-          path: out_apk/app-debug.apk

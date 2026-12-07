@@ -17,7 +17,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Extract, Patch Repo URL and Build
+      - name: Extract, Patch Repo References and Build
         run: |
           ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
@@ -28,12 +28,11 @@ jobs:
             SRC_DIR="."
           fi
           cd "$SRC_DIR"
-          python3 -c 'import pathlib, re; target = "https://raw.githubusercontent.com/MinG-Rem1er/metatftandroid1/main/data/meta_data.json"; [p.write_text(re.sub(r"https://raw\.githubusercontent\.com/[^\"\s]+/meta_data\.json", target, p.read_text(encoding="utf-8")), encoding="utf-8") for p in pathlib.Path("app/src").rglob("*.kt")]'
-          python3 -c 'import pathlib; [p.write_text(p.read_text(encoding="utf-8").replace("v0.3", "v0.3.1"), encoding="utf-8") for p in pathlib.Path("app/src").rglob("*.kt")]'
+          python3 -c 'import pathlib, re; target = "https://raw.githubusercontent.com/MinG-Rem1er/metatftandroid1/main/data/meta_data.json"; files = [p for ext in ("*.kt","*.kts","*.gradle","*.xml") for p in pathlib.Path("app").rglob(ext)]; [p.write_text(re.sub(r"\"https://raw\.githubusercontent\.com/\"[^;\n]+/meta_data\.json\"", f"\"{target}\"", re.sub(r"https://raw\.githubusercontent\.com/[^\"\n]+/meta_data\.json", target, p.read_text(encoding="utf-8"))).replace("TFTMetaCompanion", "metatftandroid1").replace("v0.3.1", "v0.3.2").replace("v0.3", "v0.3.2"), encoding="utf-8") for p in files]; [print(f"{p}:{i}: {l.strip()}") for p in files for i, l in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if any(k in l.lower() for k in ("github","meta_data","metatftandroid1"))]'
           gradle assembleDebug --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/out_apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out_apk/app-debug.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: TFTMetaCompanion-v0.3.1-debug-apk
+          name: TFTMetaCompanion-v0.3.2-debug-apk
           path: out_apk/app-debug.apk

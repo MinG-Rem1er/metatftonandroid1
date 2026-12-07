@@ -9,14 +9,30 @@ import requests
 CDRAGON_TFT_VI = "https://raw.communitydragon.org/latest/cdragon/tft/vi_vn.json"
 OUTPUT_PATH = os.path.join("data", "meta_data.json")
 
+PVE_KEYWORDS = ("quái rừng", "pve", "tutorial", "training", "dummy", "golem", "crab")
+
+
+def is_valid_ranked_set(s: dict) -> bool:
+    mutator = str(s.get("mutator", "")).lower()
+    if any(tag in mutator for tag in ("revival", "turbo", "pairs", "tutorial", "pve", "choncc", "set10")):
+        return False
+    champs = s.get("champions", [])
+    real_champs = [
+        c for c in champs
+        if c.get("traits")
+        and 1 <= c.get("cost", 0) <= 5
+        and not any(k in str(c.get("name", "")).lower() for k in PVE_KEYWORDS)
+        and not any(k in " ".join(c.get("traits", [])).lower() for k in PVE_KEYWORDS)
+    ]
+    return len(real_champs) >= 45
+
 
 def extract_set_number(s: dict) -> int:
     mutator = str(s.get("mutator", ""))
     m = re.search(r"TFTSet(\d+)", mutator, re.IGNORECASE)
-    base_num = int(m.group(1)) if m else int(s.get("number", 0) or 0)
-    if any(tag in mutator.lower() for tag in ["revival", "turbo", "pairs", "tutorial", "pve"]):
-        return base_num - 1
-    return base_num
+    if m:
+        return int(m.group(1))
+    return int(s.get("number", 0) or 0)
 
 
 def fetch_cdragon_catalog():
@@ -24,11 +40,14 @@ def fetch_cdragon_catalog():
     resp.raise_for_status()
     raw = resp.json()
 
-    sets = [s for s in raw.get("setData", []) if len(s.get("champions", [])) >= 30]
-    latest_set = max(sets, key=extract_set_number) if sets else {}
+    valid_sets = [s for s in raw.get("setData", []) if is_valid_ranked_set(s)]
+    if not valid_sets:
+        valid_sets = [s for s in raw.get("setData", []) if len(s.get("champions", [])) >= 40]
+
+    latest_set = max(valid_sets, key=extract_set_number) if valid_sets else {}
     set_num = extract_set_number(latest_set)
     raw_name = str(latest_set.get("name", "")).strip()
-    set_name = f"Mùa {set_num} ({raw_name})" if raw_name and raw_name != f"Set{set_num}" else f"Mùa {set_num}"
+    set_name = f"Mùa {set_num} ({raw_name})" if raw_name and raw_name.lower() != f"set{set_num}" else f"Mùa {set_num}"
 
     trait_vi_map = {}
     for tr in latest_set.get("traits", []):
@@ -40,11 +59,14 @@ def fetch_cdragon_catalog():
         api_name = c.get("apiName", "")
         cost = c.get("cost", 1)
         traits = c.get("traits", [])
+        name = str(c.get("name", api_name))
         if not api_name or cost < 1 or cost > 5 or not traits:
+            continue
+        if any(k in name.lower() for k in PVE_KEYWORDS) or any(k in " ".join(traits).lower() for k in PVE_KEYWORDS):
             continue
         champions[api_name] = {
             "id": api_name,
-            "name": c.get("name", api_name),
+            "name": name,
             "cost": cost,
             "traits": traits,
         }
@@ -441,4 +463,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-  

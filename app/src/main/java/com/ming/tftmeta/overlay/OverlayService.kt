@@ -165,30 +165,30 @@ class OverlayService : LifecycleService() {
     private fun renderPinned(content: LinearLayout, state: OverlayUiState) {
         val comp = state.pinned
         if (comp == null) {
-            content.addView(line("Chưa có đội hình nào. Ghim trong tab Đội hình Meta.", TextSecondary))
+            content.addView(line("Chưa có đội hình nào. Ghim trong tab Đội hình Meta.", TextSecondary.toArgb()))
             return
         }
         content.addView(line("[${comp.tier.label}] ${comp.name}", Color.parseColor("#00E5FF"), bold = true))
-        content.addView(line("Top 4 ${fmt(comp.top4Rate)}% • Win ${fmt(comp.winRate)}% • AVP ${fmt(comp.avgPlace)}", TextSecondary))
+        content.addView(line("Top 4 ${fmt(comp.top4Rate)}% • Win ${fmt(comp.winRate)}% • AVP ${fmt(comp.avgPlace)}", TextSecondary.toArgb()))
         content.addView(line("Tướng: ${comp.board.joinToString(", ") { it.champion.nameVi }}", Color.WHITE))
         content.addView(line("Trang bị chủ lực:", Color.parseColor("#F0B90B"), bold = true))
         comp.board.filter { it.items.isNotEmpty() }.forEach { unit ->
             content.addView(line("• ${unit.champion.nameVi}: ${unit.items.joinToString(", ") { MetaRepository.displayItem(it) }}", Color.WHITE))
         }
         content.addView(line("Lõi: ${comp.augments.joinToString(" • ")}", Color.parseColor("#4ADE80")))
-        content.addView(line("Trạng thái: ${state.status}", TextSecondary))
+        content.addView(line("Trạng thái: ${state.status}", TextSecondary.toArgb()))
     }
 
     private fun renderPivots(content: LinearLayout, state: OverlayUiState) {
         if (state.pivots.isEmpty()) {
-            content.addView(line("Bật quyền ghi màn hình để tự động đọc tướng/đồ đang có.", TextSecondary))
-            content.addView(line("Hoặc tích chọn thủ công trong tab Gợi ý bài của app.", TextSecondary))
+            content.addView(line("Bật quyền ghi màn hình để tự động đọc tướng/đồ đang có.", TextSecondary.toArgb()))
+            content.addView(line("Hoặc tích chọn thủ công trong tab Gợi ý bài của app.", TextSecondary.toArgb()))
             return
         }
         state.pivots.forEachIndexed { index, result ->
             content.addView(line("${index + 1}. [${result.comp.tier.label}] ${result.comp.name}", Color.parseColor("#00E5FF"), bold = true))
             content.addView(line("Khớp ${result.matchPercent}% • AVP ${fmt(result.comp.avgPlace)}", Color.parseColor("#F0B90B")))
-            content.addView(line("Cần bắt: ${result.missingChampions.take(5).joinToString(", ") { it.nameVi }}", TextSecondary))
+            content.addView(line("Cần bắt: ${result.missingChampions.take(5).joinToString(", ") { it.nameVi }}", TextSecondary.toArgb()))
             result.itemHolder?.let { holder ->
                 content.addView(line("Cầm đồ hộ: ${holder.nameVi}", Color.parseColor("#4ADE80")))
             }
@@ -203,8 +203,8 @@ class OverlayService : LifecycleService() {
             GameStateBus.setAugmentRead(!state.augmentRead)
         })
         content.addView(actionLine("⚡ Quét ngay") { GameStateBus.requestQuickScan() })
-        content.addView(line("Quét tự động mỗi 1.8s • ${state.status}", TextSecondary))
-        content.addView(line("Bong bóng kéo thả, bắn vào mép màn hình.", TextSecondary))
+        content.addView(line("Quét tự động mỗi 1.8s • ${state.status}", TextSecondary.toArgb()))
+        content.addView(line("Bong bóng kéo thả, bắn vào mép màn hình.", TextSecondary.toArgb()))
     }
 
     // ------------------------------------------------------------------ views

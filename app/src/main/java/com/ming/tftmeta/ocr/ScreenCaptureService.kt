@@ -185,7 +185,7 @@ class ScreenCaptureService : LifecycleService() {
         projection?.stop()
         handlerThread?.quitSafely()
         GameStateBus.setRunning(false)
-        GameStateBus.post(com.ming.tftmeta.model.GameSnapshot())
+        GameStateBus.post(GameSnapshot())
         super.onDestroy()
     }
 }

@@ -77,65 +77,77 @@ class OverlayService : LifecycleService() {
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun collectState() {
         lifecycleScope.launch {
-            combine(
+            val core = combine(
                 MetaRepository.pinnedComp,
                 GameStateBus.snapshot,
                 GameStateBus.shopReadEnabled,
-                GameStateBus.augmentReadEnabled,
-                GameStateBus.captureRunning,
-                tab
-            ) { pinned, snapshot, shopOn, augmentOn, captureOn, currentTab ->
-                val pinnedIds = pinned?.board?.map { it.champion.id }?.toSet().orEmpty()
-                val highlights = if (shopOn && snapshot.kind == ScreenKind.BOARD_OR_SHOP) {
-                    snapshot.shop.filter { it.championId != null && it.championId in pinnedIds }
-                        .map { slot ->
-                            ShopHighlight(
-                                bounds = slot.bounds,
-                                label = MetaRepository.champion(slot.championId!!)?.nameVi ?: slot.name,
-                                color = Color.parseColor("#F0B90B")
-                            )
-                        }
-                } else emptyList()
+                GameStateBus.augmentReadEnabled
+            ) { pinned, snapshot, shopOn, augmentOn -> CoreState(pinned, snapshot, shopOn, augmentOn) }
 
-                val badges = if (augmentOn && snapshot.kind == ScreenKind.AUGMENT_SELECTION) {
-                    snapshot.augments.mapNotNull { detected ->
-                        val info = MetaRepository.augment(detected.augmentId ?: detected.name) ?: return@mapNotNull null
-                        val color = Color.parseColor(info.tier.colorHex)
-                        AugmentBadge(
-                            bounds = detected.bounds,
-                            tier = info.tier.label,
-                            color = color,
-                            stats = "AVP ${fmt(info.avgPlace)} • Win ${fmt(info.winRate)}%"
-                        )
-                    }
-                } else emptyList()
-
-                val hasResources = snapshot.ownedChampionIds.isNotEmpty() || snapshot.ownedItems.isNotEmpty()
-                val pivots = if (hasResources) {
-                    MetaRepository.recommendComps(snapshot.ownedChampionIds.toSet(), snapshot.ownedItems.toSet()).take(3)
-                } else emptyList()
-
-                OverlayUiState(
-                    pinned = pinned,
-                    screenKind = snapshot.kind,
-                    highlights = highlights,
-                    badges = badges,
-                    pivots = pivots,
-                    tab = currentTab,
-                    shopRead = shopOn,
-                    augmentRead = augmentOn,
-                    captureRunning = captureOn,
-                    lastScan = snapshot.capturedAt,
-                    status = when (snapshot.kind) {
-                        ScreenKind.AUGMENT_SELECTION -> "Màn hình chọn lõi"
-                        ScreenKind.BOARD_OR_SHOP -> "Đang trong trận"
-                        else -> "Chưa nhận diện màn hình"
-                    }
-                )
-            }.collect { state ->
-                withContext(Dispatchers.Main) { applyState(state) }
-            }
+            core.combine(GameStateBus.captureRunning) { state, running -> state.copy(captureOn = running) }
+                .combine(tab) { state, currentTab -> buildState(state, currentTab) }
+                .collect { state ->
+                    withContext(Dispatchers.Main) { applyState(state) }
+                }
         }
+    }
+
+    private data class CoreState(
+        val pinned: com.ming.tftmeta.model.TeamComp?,
+        val snapshot: com.ming.tftmeta.ocr.GameSnapshot,
+        val shopOn: Boolean,
+        val augmentOn: Boolean,
+        val captureOn: Boolean = false
+    )
+
+    private fun buildState(core: CoreState, currentTab: QuickTab): OverlayUiState {
+        val snapshot = core.snapshot
+        val pinnedIds = core.pinned?.board?.map { it.champion.id }?.toSet().orEmpty()
+        val highlights = if (core.shopOn && snapshot.kind == ScreenKind.BOARD_OR_SHOP) {
+            snapshot.shop.filter { it.championId != null && it.championId in pinnedIds }
+                .map { slot ->
+                    ShopHighlight(
+                        bounds = slot.bounds,
+                        label = MetaRepository.champion(slot.championId!!)?.nameVi ?: slot.name,
+                        color = Color.parseColor("#F0B90B")
+                    )
+                }
+        } else emptyList()
+
+        val badges = if (core.augmentOn && snapshot.kind == ScreenKind.AUGMENT_SELECTION) {
+            snapshot.augments.mapNotNull { detected ->
+                val info = MetaRepository.augment(detected.augmentId ?: detected.name) ?: return@mapNotNull null
+                AugmentBadge(
+                    bounds = detected.bounds,
+                    tier = info.tier.label,
+                    color = Color.parseColor(info.tier.colorHex),
+                    stats = "AVP ${fmt(info.avgPlace)} • Win ${fmt(info.winRate)}%"
+                )
+            }
+        } else emptyList()
+
+        val hasResources = snapshot.ownedChampionIds.isNotEmpty() || snapshot.ownedItems.isNotEmpty()
+        val pivots = if (hasResources) {
+            MetaRepository.recommendComps(snapshot.ownedChampionIds.toSet(), snapshot.ownedItems.toSet()).take(3)
+        } else emptyList()
+
+        return OverlayUiState(
+            pinned = core.pinned,
+            screenKind = snapshot.kind,
+            highlights = highlights,
+            badges = badges,
+            pivots = pivots,
+            tab = currentTab,
+            shopRead = core.shopOn,
+            augmentRead = core.augmentOn,
+            captureRunning = core.captureOn,
+            lastScan = snapshot.capturedAt,
+            status = when (snapshot.kind) {
+                ScreenKind.AUGMENT_SELECTION -> "Màn hình chọn lõi"
+                ScreenKind.BOARD_OR_SHOP -> "Đang trong trận"
+                else -> "Chưa nhận diện màn hình"
+            }
+        )
     }
 
     private fun applyState(state: OverlayUiState) {

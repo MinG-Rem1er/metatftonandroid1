@@ -269,7 +269,19 @@ private fun MainApp(
             modifier = Modifier.fillMaxSize().padding(16.dp),
             contentAlignment = Alignment.BottomCenter
         ) {
-            Snackbar { Text("Đang chọn lõi • huy badge Tier đã hiển thị trên màn hình game", color = BgDark) }
+            Surface(
+                color = GoldAccent,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+                shadowElevation = 6.dp
+            ) {
+                Text(
+                    "Đang chọn lõi • huy badge Tier đã hiển thị trên màn hình game",
+                    color = BgDark,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                )
+            }
         }
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -148,7 +149,7 @@ fun ChampionDetailScreen(vm: AppViewModel, championId: String, onBack: () -> Uni
         }
         if (comps.isEmpty()) {
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = SurfaceCard), shape = RoundedCornerShape(12.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(16.dp), modifier = Modifier.glassPanel(16)) {
                     Text(
                         "Chưa có đội hình mẫu cho tướng này. Hãy thử tab Xoay bài và tích chọn tướng đang có.",
                         color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(12.dp)
@@ -159,7 +160,7 @@ fun ChampionDetailScreen(vm: AppViewModel, championId: String, onBack: () -> Uni
         itemsIndexed(comps, key = { _, c -> c.id }) { index, comp ->
             var expanded by remember(comp.id) { mutableStateOf(index == 0) }
             val exact = MetaRepository.isExactCompForChampion(comp, championId)
-            Card(colors = CardDefaults.cardColors(containerColor = SurfaceCard), shape = RoundedCornerShape(14.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(16.dp), modifier = Modifier.glassPanel(16, goldEdge = true)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
@@ -174,6 +175,9 @@ fun ChampionDetailScreen(vm: AppViewModel, championId: String, onBack: () -> Uni
                                 "${comp.playstyle} • ${if (exact) "Trực tiếp" else "Cùng hệ"}",
                                 color = TextSecondary, fontSize = 10.5.sp
                             )
+                        }
+                        IconButton(onClick = { copyTeamCode(context, MetaRepository.teamCodeFor(comp)) }) {
+                            Icon(Icons.Default.ContentCopy, "Copy code đội hình", tint = CyanAccent, modifier = Modifier.size(19.dp))
                         }
                         IconButton(onClick = {
                             vm.pin(comp)
@@ -218,7 +222,7 @@ fun ChampionDetailScreen(vm: AppViewModel, championId: String, onBack: () -> Uni
         }
         items(topItems, key = { it }) { name ->
             val info = MetaRepository.item(name)
-            Card(colors = CardDefaults.cardColors(containerColor = SurfaceCard), shape = RoundedCornerShape(12.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(16.dp), modifier = Modifier.glassPanel(16)) {
                 Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     ItemIcon(info, MetaRepository.displayItem(name, locale), catalog.patch, locale = locale)
                     Spacer(Modifier.width(12.dp))
@@ -247,7 +251,7 @@ fun ChampionDetailScreen(vm: AppViewModel, championId: String, onBack: () -> Uni
             }
         }
         items(bestCombos, key = { it.items.joinToString("+") }) { combo ->
-            Card(colors = CardDefaults.cardColors(containerColor = SurfaceCard), shape = RoundedCornerShape(12.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(16.dp), modifier = Modifier.glassPanel(16)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         combo.items.forEach { name ->

@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.GridView
@@ -213,10 +214,10 @@ private fun MainApp(
     }
 
     Scaffold(
-        containerColor = BgDark,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceCard),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceCard.copy(alpha = 0.82f)),
                 title = {
                     Column {
                         Text("TFT Meta Companion", color = GoldAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
@@ -241,7 +242,7 @@ private fun MainApp(
             )
         },
         bottomBar = {
-            Surface(color = SurfaceCard, shadowElevation = 6.dp) {
+            Surface(color = SurfaceCard.copy(alpha = 0.88f), shadowElevation = 10.dp) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly
@@ -254,7 +255,7 @@ private fun MainApp(
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
+        Box(modifier = Modifier.padding(padding).background(PageGradient)) {
             if (detailChampion != null) {
                 ChampionDetailScreen(
                     vm = vm,
@@ -306,12 +307,17 @@ private fun NavTab(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+            .then(if (active) Modifier.background(
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(GoldAccent.copy(alpha = 0.28f), CyanAccent.copy(alpha = 0.14f))
+                ), androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+            ) else Modifier)
             .clickable { onClick(index) }
-            .background(if (active) SurfaceElevated else androidx.compose.ui.graphics.Color.Transparent,
-                androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-            .padding(horizontal = 14.dp, vertical = 4.dp)
+            .padding(horizontal = 16.dp, vertical = 6.dp)
     ) {
         Icon(icon, null, tint = if (active) GoldAccent else TextSecondary)
-        Text(label, color = if (active) GoldAccent else TextSecondary, fontSize = 10.sp)
+        Text(label, color = if (active) GoldAccent else TextSecondary, fontSize = 10.sp,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
     }
 }

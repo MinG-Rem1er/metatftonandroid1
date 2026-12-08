@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-08T17:24:19.560180+00:00",
+  "updatedAt": "2026-12-08T17:52:30.885297+00:00",
   "patch": "16.23.1",
   "tftPatch": "19.1",
   "setNumber": 19,
@@ -24,14 +24,24 @@
       "detail": "patch 16.23.1; champions=94, traits=50, items=171"
     },
     {
+      "name": "Team planner mapping",
+      "status": "skipped",
+      "detail": "Riot chưa công bố mapping cho TFTSet19 (code sẽ tự có khi Riot phát hành)"
+    },
+    {
+      "name": "Team planner mapping (Blitz code)",
+      "status": "ok",
+      "detail": "101 champions từ field code"
+    },
+    {
       "name": "Blitz analyzed comps",
       "status": "ok",
       "detail": "patch 16.24, 41 comps, 1,361,757 boards Platinum+ WORLD"
     },
     {
       "name": "Riot API",
-      "status": "failed",
-      "detail": "HTTP 401 - key hết hạn/sai (dev key hết hạn sau 24h), hãy tạo key mới"
+      "status": "skipped",
+      "detail": "RIOT_API_KEY chưa được cấu hình (dùng Blitz stats)"
     },
     {
       "name": "META_STATS_URL",
@@ -53,6 +63,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_19_Ahri_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_19_Ahri.png",
+      "plannerCode": 1001,
       "role": "CASTER",
       "top4Rate": 58.0,
       "winRate": 17.2,
@@ -71,6 +82,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_AkaliKDA19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_AkaliKDA19.png",
+      "plannerCode": 1004,
       "role": "Flexible",
       "top4Rate": 61.4,
       "winRate": 19.6,
@@ -90,6 +102,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Akali_TrueDamage19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Akali_TrueDamage19.png",
+      "plannerCode": 1002,
       "role": "CARRY",
       "top4Rate": 64.6,
       "winRate": 19.0,
@@ -108,6 +121,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alistar19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alistar19.png",
+      "plannerCode": 1005,
       "role": "TANK",
       "top4Rate": 50.8,
       "winRate": 12.4,
@@ -128,6 +142,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alune19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alune19.png",
+      "plannerCode": 1006,
       "role": "CASTER",
       "top4Rate": 56.5,
       "winRate": 15.2,
@@ -146,6 +161,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Amumu19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Amumu19.png",
+      "plannerCode": 1007,
       "role": "TANK",
       "top4Rate": 56.0,
       "winRate": 15.1,
@@ -166,6 +182,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Annie19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Annie19.png",
+      "plannerCode": 1008,
       "role": "TANK",
       "top4Rate": 53.5,
       "winRate": 12.1,
@@ -184,6 +201,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aphelios19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aphelios19.png",
+      "plannerCode": 1009,
       "role": "CARRY",
       "top4Rate": 60.3,
       "winRate": 13.3,
@@ -203,6 +221,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ashe19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ashe19.png",
+      "plannerCode": 1010,
       "role": "CARRY",
       "top4Rate": 55.0,
       "winRate": 9.5,
@@ -222,6 +241,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aurora19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aurora19.png",
+      "plannerCode": 1011,
       "role": "CASTER",
       "top4Rate": 53.9,
       "winRate": 12.7,
@@ -241,6 +261,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Bard19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Bard19.png",
+      "plannerCode": 1012,
       "role": "CARRY",
       "top4Rate": 46.7,
       "winRate": 14.8,
@@ -259,6 +280,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_BaronNashor19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_BaronNashor19.png",
+      "plannerCode": 1013,
       "role": "CARRY",
       "top4Rate": 86.7,
       "winRate": 32.7,
@@ -278,6 +300,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Braum19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Braum19.png",
+      "plannerCode": 1014,
       "role": "TANK",
       "top4Rate": 56.1,
       "winRate": 14.4,
@@ -297,6 +320,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Briar19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Briar19.png",
+      "plannerCode": 1015,
       "role": "Flexible",
       "top4Rate": 51.7,
       "winRate": 12.0,
@@ -316,6 +340,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Camille19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Camille19.png",
+      "plannerCode": 1016,
       "role": "CARRY",
       "top4Rate": 53.8,
       "winRate": 10.9,
@@ -335,6 +360,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_DrMundo19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_DrMundo19.png",
+      "plannerCode": 1019,
       "role": "TANK",
       "top4Rate": 60.4,
       "winRate": 21.8,
@@ -354,6 +380,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Draven19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Draven19.png",
+      "plannerCode": 1018,
       "role": "CASTER",
       "top4Rate": 56.9,
       "winRate": 15.4,
@@ -374,6 +401,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ekko19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ekko19.png",
+      "plannerCode": 1020,
       "role": "TANK",
       "top4Rate": 52.3,
       "winRate": 15.2,
@@ -393,6 +421,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Elise19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Elise19.png",
+      "plannerCode": 1021,
       "role": "TANK",
       "top4Rate": 48.8,
       "winRate": 10.7,
@@ -412,6 +441,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Evelynn19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Evelynn19.png",
+      "plannerCode": 1022,
       "role": "CARRY",
       "top4Rate": 49.8,
       "winRate": 14.5,
@@ -431,6 +461,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ezreal19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ezreal19.png",
+      "plannerCode": 1023,
       "role": "CASTER",
       "top4Rate": 41.3,
       "winRate": 7.2,
@@ -450,6 +481,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Galio19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Galio19.png",
+      "plannerCode": 1024,
       "role": "TANK",
       "top4Rate": 53.6,
       "winRate": 16.6,
@@ -469,6 +501,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Garen19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Garen19.png",
+      "plannerCode": 1025,
       "role": "TANK",
       "top4Rate": 63.1,
       "winRate": 20.8,
@@ -488,6 +521,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gnar19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gnar19.png",
+      "plannerCode": 1026,
       "role": "Flexible",
       "top4Rate": 57.3,
       "winRate": 12.9,
@@ -507,6 +541,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gragas19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gragas19.png",
+      "plannerCode": 1027,
       "role": "TANK",
       "top4Rate": 47.0,
       "winRate": 13.9,
@@ -526,6 +561,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Graves19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Graves19.png",
+      "plannerCode": 1097,
       "role": "CARRY",
       "top4Rate": 58.9,
       "winRate": 13.3,
@@ -545,6 +581,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gwen19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gwen19.png",
+      "plannerCode": 1028,
       "role": "CARRY",
       "top4Rate": 58.7,
       "winRate": 13.4,
@@ -564,6 +601,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Illaoi19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Illaoi19.png",
+      "plannerCode": 1029,
       "role": "TANK",
       "top4Rate": 51.2,
       "winRate": 13.5,
@@ -584,6 +622,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Janna19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Janna19.png",
+      "plannerCode": 1030,
       "role": "CASTER",
       "top4Rate": 55.0,
       "winRate": 19.3,
@@ -604,6 +643,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jax19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jax19.png",
+      "plannerCode": 1031,
       "role": "CARRY",
       "top4Rate": 49.6,
       "winRate": 16.0,
@@ -623,6 +663,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jhin19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jhin19.png",
+      "plannerCode": 1032,
       "role": "Flexible",
       "top4Rate": 57.9,
       "winRate": 18.1,
@@ -642,6 +683,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jinx19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jinx19.png",
+      "plannerCode": 1033,
       "role": "CARRY",
       "top4Rate": 55.0,
       "winRate": 13.3,
@@ -661,6 +703,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_KSante19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_KSante19.png",
+      "plannerCode": 1041,
       "role": "TANK",
       "top4Rate": 55.2,
       "winRate": 16.3,
@@ -680,6 +723,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kaisa19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kaisa19.png",
+      "plannerCode": 1034,
       "role": "CARRY",
       "top4Rate": 48.7,
       "winRate": 12.6,
@@ -699,6 +743,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Karthus19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Karthus19.png",
+      "plannerCode": 1035,
       "role": "CASTER",
       "top4Rate": 51.7,
       "winRate": 9.9,
@@ -718,6 +763,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Katarina19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Katarina19.png",
+      "plannerCode": 1036,
       "role": "CARRY",
       "top4Rate": 39.3,
       "winRate": 7.6,
@@ -737,6 +783,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayle19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayle19.png",
+      "plannerCode": 1037,
       "role": "CARRY",
       "top4Rate": 56.2,
       "winRate": 11.5,
@@ -756,6 +803,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayn19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayn19.png",
+      "plannerCode": 1038,
       "role": "CARRY",
       "top4Rate": 48.6,
       "winRate": 10.0,
@@ -775,6 +823,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kennen19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kennen19.png",
+      "plannerCode": 1039,
       "role": "TANK",
       "top4Rate": 43.6,
       "winRate": 10.5,
@@ -794,6 +843,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kobuko19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kobuko19.png",
+      "plannerCode": 1040,
       "role": "TANK",
       "top4Rate": 55.9,
       "winRate": 20.3,
@@ -812,6 +862,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_LeeSin19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_LeeSin19.png",
+      "plannerCode": 1103,
       "role": "CARRY",
       "top4Rate": 65.6,
       "winRate": 23.7,
@@ -832,6 +883,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Leona19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Leona19.png",
+      "plannerCode": 1042,
       "role": "TANK",
       "top4Rate": 55.9,
       "winRate": 17.8,
@@ -851,6 +903,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lillia19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lillia19.png",
+      "plannerCode": 1043,
       "role": "TANK",
       "top4Rate": 49.0,
       "winRate": 14.3,
@@ -870,6 +923,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Locke19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Locke19.png",
+      "plannerCode": 1044,
       "role": "Flexible",
       "top4Rate": 56.4,
       "winRate": 11.7,
@@ -890,6 +944,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lucian19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lucian19.png",
+      "plannerCode": 1045,
       "role": "CASTER",
       "top4Rate": 54.7,
       "winRate": 16.2,
@@ -909,6 +964,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lulu19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lulu19.png",
+      "plannerCode": 1046,
       "role": "CASTER",
       "top4Rate": 57.3,
       "winRate": 20.5,
@@ -928,6 +984,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lux19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lux19.png",
+      "plannerCode": 1047,
       "role": "CASTER",
       "top4Rate": 51.2,
       "winRate": 12.0,
@@ -947,6 +1004,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Malzahar19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Malzahar19.png",
+      "plannerCode": 1048,
       "role": "CASTER",
       "top4Rate": 58.3,
       "winRate": 16.5,
@@ -966,6 +1024,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mel19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mel19.png",
+      "plannerCode": 1049,
       "role": "CASTER",
       "top4Rate": 58.4,
       "winRate": 17.3,
@@ -985,6 +1044,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_MissFortune19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_MissFortune19.png",
+      "plannerCode": 1050,
       "role": "CASTER",
       "top4Rate": 60.0,
       "winRate": 20.8,
@@ -1003,6 +1063,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mordekaiser19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mordekaiser19.png",
+      "plannerCode": 1099,
       "role": "CARRY",
       "top4Rate": 61.3,
       "winRate": 12.5,
@@ -1022,6 +1083,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nasus19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nasus19.png",
+      "plannerCode": 1098,
       "role": "TANK",
       "top4Rate": 54.5,
       "winRate": 16.8,
@@ -1042,6 +1104,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Neeko19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Neeko19.png",
+      "plannerCode": 1052,
       "role": "CASTER",
       "top4Rate": 49.2,
       "winRate": 13.8,
@@ -1061,6 +1124,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nidalee19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nidalee19.png",
+      "plannerCode": 1053,
       "role": "CARRY",
       "top4Rate": 75.4,
       "winRate": 29.8,
@@ -1080,6 +1144,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nunu19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nunu19.png",
+      "plannerCode": 1054,
       "role": "Flexible",
       "top4Rate": 61.6,
       "winRate": 23.0,
@@ -1100,6 +1165,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Olaf19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Olaf19.png",
+      "plannerCode": 1095,
       "role": "TANK",
       "top4Rate": 56.6,
       "winRate": 12.2,
@@ -1119,6 +1185,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Pyke19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Pyke19.png",
+      "plannerCode": 1056,
       "role": "CARRY",
       "top4Rate": 62.2,
       "winRate": 15.1,
@@ -1138,6 +1205,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Qiyana19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Qiyana19.png",
+      "plannerCode": 1057,
       "role": "CARRY",
       "top4Rate": 42.5,
       "winRate": 10.4,
@@ -1157,6 +1225,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rakan19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rakan19.png",
+      "plannerCode": 1096,
       "role": "Flexible",
       "top4Rate": 96.0,
       "winRate": 42.3,
@@ -1176,6 +1245,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rell19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rell19.png",
+      "plannerCode": 1058,
       "role": "TANK",
       "top4Rate": 62.9,
       "winRate": 21.9,
@@ -1195,6 +1265,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_RenataGlasc19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_RenataGlasc19.png",
+      "plannerCode": 1059,
       "role": "CASTER",
       "top4Rate": 47.0,
       "winRate": 12.2,
@@ -1214,6 +1285,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Renekton19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Renekton19.png",
+      "plannerCode": 1060,
       "role": "TANK",
       "top4Rate": 52.6,
       "winRate": 10.6,
@@ -1234,6 +1306,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Samira19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Samira19.png",
+      "plannerCode": 1061,
       "role": "CASTER",
       "top4Rate": 45.1,
       "winRate": 10.9,
@@ -1253,6 +1326,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Senna19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Senna19.png",
+      "plannerCode": 1062,
       "role": "CASTER",
       "top4Rate": 38.8,
       "winRate": 8.5,
@@ -1271,6 +1345,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Seraphine19_Indie_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Seraphine19_Indie.png",
+      "plannerCode": 1063,
       "role": "CASTER",
       "top4Rate": 57.9,
       "winRate": 22.6,
@@ -1290,6 +1365,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sett19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sett19.png",
+      "plannerCode": 1064,
       "role": "TANK",
       "top4Rate": 40.9,
       "winRate": 7.2,
@@ -1309,6 +1385,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Shyvana19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Shyvana19.png",
+      "plannerCode": 1065,
       "role": "TANK",
       "top4Rate": 56.8,
       "winRate": 13.8,
@@ -1328,6 +1405,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Smeech19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Smeech19.png",
+      "plannerCode": 1066,
       "role": "Flexible",
       "top4Rate": 83.2,
       "winRate": 33.9,
@@ -1347,6 +1425,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sona19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sona19.png",
+      "plannerCode": 1068,
       "role": "Flexible",
       "top4Rate": 83.2,
       "winRate": 48.5,
@@ -1367,6 +1446,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Swain19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Swain19.png",
+      "plannerCode": 1069,
       "role": "TANK",
       "top4Rate": 53.4,
       "winRate": 14.8,
@@ -1386,6 +1466,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Syndra19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Syndra19.png",
+      "plannerCode": 1070,
       "role": "CASTER",
       "top4Rate": 56.3,
       "winRate": 12.5,
@@ -1405,6 +1486,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taliyah19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taliyah19.png",
+      "plannerCode": 1071,
       "role": "CASTER",
       "top4Rate": 63.9,
       "winRate": 14.6,
@@ -1424,6 +1506,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taric19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taric19.png",
+      "plannerCode": 1072,
       "role": "TANK",
       "top4Rate": 54.4,
       "winRate": 11.7,
@@ -1443,6 +1526,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Teemo19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Teemo19.png",
+      "plannerCode": 1073,
       "role": "CASTER",
       "top4Rate": 73.5,
       "winRate": 27.5,
@@ -1462,6 +1546,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Thresh19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Thresh19.png",
+      "plannerCode": 1074,
       "role": "TANK",
       "top4Rate": 58.9,
       "winRate": 19.0,
@@ -1481,6 +1566,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tibbers19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tibbers19.png",
+      "plannerCode": 1075,
       "role": "TANK",
       "top4Rate": 56.0,
       "winRate": 13.2,
@@ -1500,6 +1586,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tristana19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tristana19.png",
+      "plannerCode": 1076,
       "role": "CASTER",
       "top4Rate": 57.2,
       "winRate": 21.0,
@@ -1519,6 +1606,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_TwistedFate19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_TwistedFate19.png",
+      "plannerCode": 1077,
       "role": "CARRY",
       "top4Rate": 69.6,
       "winRate": 21.0,
@@ -1538,6 +1626,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Varus19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Varus19.png",
+      "plannerCode": 1078,
       "role": "CASTER",
       "top4Rate": 50.5,
       "winRate": 8.4,
@@ -1557,6 +1646,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vayne19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vayne19.png",
+      "plannerCode": 1079,
       "role": "CARRY",
       "top4Rate": 59.8,
       "winRate": 13.7,
@@ -1576,6 +1666,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vi19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vi19.png",
+      "plannerCode": 1080,
       "role": "CARRY",
       "top4Rate": 60.7,
       "winRate": 21.1,
@@ -1596,6 +1687,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Viego19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Viego19.png",
+      "plannerCode": 1081,
       "role": "CARRY",
       "top4Rate": 56.1,
       "winRate": 14.6,
@@ -1615,6 +1707,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vladimir19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vladimir19.png",
+      "plannerCode": 1082,
       "role": "CARRY",
       "top4Rate": 60.0,
       "winRate": 20.0,
@@ -1633,6 +1726,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Wukong19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Wukong19.png",
+      "plannerCode": 1083,
       "role": "TANK",
       "top4Rate": 48.7,
       "winRate": 15.8,
@@ -1652,6 +1746,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Xayah19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Xayah19.png",
+      "plannerCode": 1084,
       "role": "CASTER",
       "top4Rate": 46.4,
       "winRate": 13.9,
@@ -1671,6 +1766,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yasuo19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yasuo19.png",
+      "plannerCode": 1085,
       "role": "CARRY",
       "top4Rate": 54.2,
       "winRate": 12.8,
@@ -1690,6 +1786,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yone19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yone19.png",
+      "plannerCode": 1086,
       "role": "CARRY",
       "top4Rate": 57.1,
       "winRate": 15.2,
@@ -1709,6 +1806,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yorick19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yorick19.png",
+      "plannerCode": 1087,
       "role": "TANK",
       "top4Rate": 58.3,
       "winRate": 13.1,
@@ -1728,6 +1826,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yunara19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yunara19.png",
+      "plannerCode": 1088,
       "role": "CARRY",
       "top4Rate": 39.9,
       "winRate": 9.3,
@@ -1747,6 +1846,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yuumi19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yuumi19.png",
+      "plannerCode": 1089,
       "role": "CASTER",
       "top4Rate": 60.9,
       "winRate": 16.0,
@@ -1766,6 +1866,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zac19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zac19.png",
+      "plannerCode": 1090,
       "role": "TANK",
       "top4Rate": 60.9,
       "winRate": 13.4,
@@ -1785,6 +1886,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zeri19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zeri19.png",
+      "plannerCode": 1091,
       "role": "CASTER",
       "top4Rate": 57.4,
       "winRate": 20.9,
@@ -1805,6 +1907,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ziggs19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ziggs19.png",
+      "plannerCode": 1092,
       "role": "CARRY",
       "top4Rate": 54.1,
       "winRate": 18.5,
@@ -1824,6 +1927,7 @@
       ],
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zoe19_Splash.png",
       "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zoe19.png",
+      "plannerCode": 1093,
       "role": "CASTER",
       "top4Rate": 47.9,
       "winRate": 8.8,
@@ -9501,7 +9605,8 @@
         }
       ],
       "sampleSize": 24556,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024114183e93ee40141243e3fb41d000TFTSet19"
     },
     {
       "id": "c_tgukszhl",
@@ -9691,7 +9796,8 @@
         }
       ],
       "sampleSize": 18218,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024474053f63fa40a42d437441000000TFTSet19"
     },
     {
       "id": "c_526ubobq",
@@ -9906,7 +10012,8 @@
         }
       ],
       "sampleSize": 54633,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024073f44004123fb41e438443403000TFTSet19"
     },
     {
       "id": "c_pdovryxs",
@@ -10118,7 +10225,8 @@
         }
       ],
       "sampleSize": 13337,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024113ee41243b43c3fb40644f41a000TFTSet19"
     },
     {
       "id": "c_7xujsvev",
@@ -10296,7 +10404,8 @@
         }
       ],
       "sampleSize": 2405,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0240e4283ff4113ee43e3f1412000000TFTSet19"
     },
     {
       "id": "c_p6bshq37",
@@ -10512,7 +10621,8 @@
         }
       ],
       "sampleSize": 128690,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0241544a40041140841943243a42a000TFTSet19"
     },
     {
       "id": "c_matjv7pw",
@@ -10703,7 +10813,8 @@
         }
       ],
       "sampleSize": 5438,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "023f24074243f4400411442438000000TFTSet19"
     },
     {
       "id": "c_dj7jes7f",
@@ -10919,7 +11030,8 @@
         }
       ],
       "sampleSize": 44183,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024024473f63fa43743f442435420000TFTSet19"
     },
     {
       "id": "c_uaxklscy",
@@ -11109,7 +11221,8 @@
         }
       ],
       "sampleSize": 45132,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0240e3f83ef3f743943d43e401000000TFTSet19"
     },
     {
       "id": "c_w7dnvgad",
@@ -11292,7 +11405,8 @@
         }
       ],
       "sampleSize": 3483,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "023fd3f04333f3429404417411000000TFTSet19"
     },
     {
       "id": "c_vdomiboj",
@@ -11465,7 +11579,8 @@
         }
       ],
       "sampleSize": 2047,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024474303f040b43f4423f6449000000TFTSet19"
     },
     {
       "id": "c_blvwrbyv",
@@ -11668,7 +11783,8 @@
         }
       ],
       "sampleSize": 88870,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024114184393e93ee40141243e000000TFTSet19"
     },
     {
       "id": "c_on3553mr",
@@ -11884,7 +12000,8 @@
         }
       ],
       "sampleSize": 26893,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "023fd3f04333f340942940441241a000TFTSet19"
     },
     {
       "id": "c_f2xslhfn",
@@ -12101,7 +12218,8 @@
         }
       ],
       "sampleSize": 95738,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "023f04153f640040941942944142a000TFTSet19"
     },
     {
       "id": "c_yi7uhqdo",
@@ -12281,7 +12399,8 @@
         }
       ],
       "sampleSize": 1469,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0241341c4033fc3fe4124273ec000000TFTSet19"
     },
     {
       "id": "c_hz2ey357",
@@ -12488,7 +12607,8 @@
         }
       ],
       "sampleSize": 36394,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0243040542444944144242f445420000TFTSet19"
     },
     {
       "id": "c_4v6ixu5d",
@@ -12681,7 +12801,8 @@
         }
       ],
       "sampleSize": 12251,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "023f24074243f4400411442438000000TFTSet19"
     },
     {
       "id": "c_db5dncl2",
@@ -12889,7 +13010,8 @@
         }
       ],
       "sampleSize": 83658,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0240244743044943743f442420435000TFTSet19"
     },
     {
       "id": "c_fi3gmq4c",
@@ -13079,7 +13201,8 @@
         }
       ],
       "sampleSize": 13494,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024304443f03f241642e43f442000000TFTSet19"
     },
     {
       "id": "c_c4hspun5",
@@ -13300,7 +13423,8 @@
         }
       ],
       "sampleSize": 27008,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024473f440042d40d41943f41442a000TFTSet19"
     },
     {
       "id": "c_e27k5t6g",
@@ -13476,7 +13600,8 @@
         }
       ],
       "sampleSize": 1094,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "023fd3f04333f340942940442d000000TFTSet19"
     },
     {
       "id": "c_32y3r5sm",
@@ -13676,7 +13801,8 @@
         }
       ],
       "sampleSize": 117355,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0241044441642743442d431401000000TFTSet19"
     },
     {
       "id": "c_4u5djcte",
@@ -13848,7 +13974,8 @@
         }
       ],
       "sampleSize": 32303,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0241c4173fc4183ee3ef3f6000000000TFTSet19"
     },
     {
       "id": "c_w4hakfqv",
@@ -14052,7 +14179,8 @@
         }
       ],
       "sampleSize": 8446,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0244a3f440041142d42243a44342a000TFTSet19"
     },
     {
       "id": "c_tlwfsly7",
@@ -14265,7 +14393,8 @@
         }
       ],
       "sampleSize": 10078,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0242540042d43742042243a42a43e000TFTSet19"
     },
     {
       "id": "c_57xyb23e",
@@ -14477,7 +14606,8 @@
         }
       ],
       "sampleSize": 40605,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024474363f842d41443742040243f000TFTSet19"
     },
     {
       "id": "c_qm2ioldj",
@@ -14677,7 +14807,8 @@
         }
       ],
       "sampleSize": 77895,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0241341c4033fc3fe4124273ec000000TFTSet19"
     },
     {
       "id": "c_gs3zyn3l",
@@ -14874,7 +15005,8 @@
         }
       ],
       "sampleSize": 20489,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024023f63fa43943e43f40a435000000TFTSet19"
     },
     {
       "id": "c_hz4fmuu7",
@@ -15096,7 +15228,8 @@
         }
       ],
       "sampleSize": 42545,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0240041142d3e940141241943942a000TFTSet19"
     },
     {
       "id": "c_jv6i724e",
@@ -15285,7 +15418,8 @@
         }
       ],
       "sampleSize": 17485,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0241340744a42341141240f401000000TFTSet19"
     },
     {
       "id": "c_kuzfbdtt",
@@ -15506,7 +15640,8 @@
         }
       ],
       "sampleSize": 53318,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0244740b43940d43f44b40242d414000TFTSet19"
     },
     {
       "id": "c_fm5daewf",
@@ -15697,7 +15832,8 @@
         }
       ],
       "sampleSize": 11846,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0240f41340744a427411412438000000TFTSet19"
     },
     {
       "id": "c_ybqnojx7",
@@ -15890,7 +16026,8 @@
         }
       ],
       "sampleSize": 19897,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024303f242444944242e41e42f000000TFTSet19"
     },
     {
       "id": "c_bscexzax",
@@ -16079,7 +16216,8 @@
         }
       ],
       "sampleSize": 8527,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "024283ff41544a400411408441000000TFTSet19"
     },
     {
       "id": "c_h4i5dtsm",
@@ -16248,7 +16386,8 @@
         }
       ],
       "sampleSize": 1095,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0240f41340744a3fc411412426000000TFTSet19"
     },
     {
       "id": "c_7olqniy7",
@@ -16445,7 +16584,8 @@
         }
       ],
       "sampleSize": 18183,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0240f4034213fc3fe4113f3449000000TFTSet19"
     },
     {
       "id": "c_3tanjs7h",
@@ -16660,7 +16800,8 @@
         }
       ],
       "sampleSize": 29090,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "023f440042d3ed3f3414419420422000TFTSet19"
     },
     {
       "id": "c_sqqyswsa",
@@ -16865,7 +17006,8 @@
         }
       ],
       "sampleSize": 8301,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0241142d3e94014124194003fb41d000TFTSet19"
     },
     {
       "id": "c_cfdwlthq",
@@ -17056,7 +17198,8 @@
         }
       ],
       "sampleSize": 15462,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "023fd3f04333f3429404417411000000TFTSet19"
     },
     {
       "id": "c_jbcetwrg",
@@ -17275,7 +17418,8 @@
         }
       ],
       "sampleSize": 40337,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0240e4283ff4113ee41243e3f13fb000TFTSet19"
     },
     {
       "id": "c_pwbw2at3",
@@ -17469,7 +17613,8 @@
         }
       ],
       "sampleSize": 59509,
-      "isHeuristic": false
+      "isHeuristic": false,
+      "teamCode": "0241341c4033fe4123ec40a3e9000000TFTSet19"
     }
   ],
   "championItemProfiles": [
@@ -22557,5 +22702,11 @@
       "sampleSize": 16635,
       "isHeuristic": false
     }
-  ]
+  ],
+  "planner": {
+    "setId": "TFTSet19",
+    "version": "02",
+    "digits": 3,
+    "available": true
+  }
 }

@@ -90,7 +90,7 @@ fun AugmentsScreen(vm: AppViewModel) {
         ) {
             items(list, key = { it.id }) { augment ->
                 val tierColor = Color(android.graphics.Color.parseColor(augment.tier.colorHex))
-                Card(colors = CardDefaults.cardColors(containerColor = SurfaceCard), shape = RoundedCornerShape(8.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(12.dp), modifier = Modifier.glassPanel(12)) {
                     Row(modifier = Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier.size(36.dp).clip(RoundedCornerShape(6.dp))

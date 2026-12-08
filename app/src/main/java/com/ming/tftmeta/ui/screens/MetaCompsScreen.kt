@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PushPin
@@ -24,6 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import com.ming.tftmeta.data.MetaRepository
 import com.ming.tftmeta.model.AppLocale
 import com.ming.tftmeta.model.CompTier
@@ -153,6 +157,8 @@ fun MetaCompsScreen(vm: AppViewModel) {
                 TeamCompCard(comp = comp, patch = catalog.patch, locale = locale, onPin = {
                     vm.pin(comp)
                     Toast.makeText(context, "Đã ghim '${comp.name}' lên Overlay", Toast.LENGTH_SHORT).show()
+                }, onCopyCode = {
+                    copyTeamCode(context, MetaRepository.teamCodeFor(comp))
                 })
             }
         }
@@ -177,16 +183,22 @@ private fun TierFilterChip(label: String, selected: Boolean, onClick: () -> Unit
 }
 
 @Composable
-fun TeamCompCard(comp: TeamComp, patch: String, locale: AppLocale, onPin: () -> Unit) {
+fun TeamCompCard(
+    comp: TeamComp,
+    patch: String,
+    locale: AppLocale,
+    onPin: () -> Unit,
+    onCopyCode: () -> Unit = {}
+) {
     var expanded by remember { mutableStateOf(false) }
     val pinned by MetaRepository.pinnedComp.collectAsState()
     val pinnedId = pinned?.id
     val tier = tierColor(comp.tier.label)
 
     Card(
-        modifier = Modifier.fillMaxWidth().border(1.dp, tier.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
-        colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-        shape = RoundedCornerShape(14.dp)
+        modifier = Modifier.fillMaxWidth().glassPanel(16, goldEdge = true),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(16.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -200,6 +212,12 @@ fun TeamCompCard(comp: TeamComp, patch: String, locale: AppLocale, onPin: () -> 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(comp.name, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(comp.playstyle, color = TextSecondary, fontSize = 11.sp)
+                }
+                IconButton(onClick = onCopyCode) {
+                    Icon(
+                        Icons.Default.ContentCopy, "Copy code đội hình",
+                        tint = CyanAccent, modifier = Modifier.size(19.dp)
+                    )
                 }
                 IconButton(onClick = onPin) {
                     Icon(
@@ -270,6 +288,21 @@ fun TeamCompCard(comp: TeamComp, patch: String, locale: AppLocale, onPin: () -> 
             }
         }
     }
+}
+
+/** Copies a Team Planner code and tells the player exactly where to paste it. */
+internal fun copyTeamCode(context: Context, code: String) {
+    if (code.isBlank()) {
+        Toast.makeText(context, "Chưa có code cho đội hình này (Riot chưa công bố mapping)", Toast.LENGTH_LONG).show()
+        return
+    }
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText("TFT Team Code", code))
+    Toast.makeText(
+        context,
+        "Đã copy code! Mở TFT → Team Planner → Dán đội hình (Paste Team)",
+        Toast.LENGTH_LONG
+    ).show()
 }
 
 internal fun fmt(value: Double): String = String.format(java.util.Locale.US, "%.1f", value)

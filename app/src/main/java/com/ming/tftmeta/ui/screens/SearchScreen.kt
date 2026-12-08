@@ -118,9 +118,9 @@ fun SearchScreen(vm: AppViewModel, onSelectChampion: (String) -> Unit) {
             items(filtered, key = { it.id }) { champion ->
                 val profile = profileByName[champion.id]
                 Card(
-                    modifier = Modifier.fillMaxWidth().clickable { onSelectChampion(champion.id) },
-                    colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-                    shape = RoundedCornerShape(10.dp)
+                    modifier = Modifier.fillMaxWidth().glassPanel(14).clickable { onSelectChampion(champion.id) },
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    shape = RoundedCornerShape(14.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(10.dp),

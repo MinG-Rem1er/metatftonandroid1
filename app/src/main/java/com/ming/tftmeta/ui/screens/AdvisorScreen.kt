@@ -25,6 +25,7 @@ import com.ming.tftmeta.ocr.GameStateBus
 import com.ming.tftmeta.ui.AppViewModel
 import com.ming.tftmeta.ui.components.*
 import com.ming.tftmeta.ui.theme.*
+import androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -54,7 +55,7 @@ fun AdvisorScreen(vm: AppViewModel) {
         contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
     ) {
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = SurfaceCard), shape = RoundedCornerShape(12.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(16.dp), modifier = Modifier.glassPanel(16)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Text(
                         if (captureRunning) "🔴 Đọc màn hình trực tiếp • ${snapshot.kind.name}"
@@ -147,7 +148,7 @@ fun AdvisorScreen(vm: AppViewModel) {
         }
 
         items(recommendations, key = { it.comp.id }) { result ->
-            Card(colors = CardDefaults.cardColors(containerColor = SurfaceCard), shape = RoundedCornerShape(10.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(14.dp), modifier = Modifier.glassPanel(14)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(

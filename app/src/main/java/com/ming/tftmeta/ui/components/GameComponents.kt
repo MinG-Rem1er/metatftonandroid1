@@ -139,17 +139,18 @@ fun StatChip(label: String, value: String, color: Color) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(SurfaceElevated, RoundedCornerShape(6.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .glassChip()
+            .padding(horizontal = 9.dp, vertical = 5.dp)
     ) {
-        Text(text = "$label: ", color = TextSecondary, fontSize = 11.sp)
+        Text(text = "$label ", color = TextSecondary, fontSize = 11.sp)
         Text(text = value, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 fun SectionTitle(text: String, color: Color = GoldAccent) {
-    Text(text = text, color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    Text(text = text.uppercase(), color = color, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
+        letterSpacing = 0.8.sp)
 }
 
 /**

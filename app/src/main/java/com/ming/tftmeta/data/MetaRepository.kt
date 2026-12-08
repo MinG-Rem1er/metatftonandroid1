@@ -106,6 +106,7 @@ object MetaRepository {
             } else aug
         }
 
+        val plannerObj = root.optJSONObject("planner")
         _catalog.value = MetaCatalog(
             schemaVersion = root.optInt("schemaVersion", 1),
             patch = root.optString("patch", ""),
@@ -117,7 +118,13 @@ object MetaRepository {
             champions = champions,
             traits = traits,
             items = items,
-            augments = resolvedAugments
+            augments = resolvedAugments,
+            planner = PlannerMeta(
+                setId = plannerObj?.optString("setId", "") ?: "",
+                version = plannerObj?.optString("version", "") ?: "",
+                digits = plannerObj?.optInt("digits", 0) ?: 0,
+                available = plannerObj?.optBoolean("available", false) ?: false
+            )
         )
 
         val comps = parseComps(root, champions)
@@ -144,6 +151,7 @@ object MetaRepository {
                 traits = o.optJSONArray("traits").toStringList(),
                 icon = o.optString("icon", o.optString("squareIcon", "")),
                 squareIcon = o.optString("squareIcon", o.optString("icon", "")),
+                plannerCode = o.optInt("plannerCode", 0),
                 role = parseRole(o.optString("role", "")),
                 top4Rate = safeDouble(o, "top4Rate"),
                 winRate = safeDouble(o, "winRate"),
@@ -259,7 +267,8 @@ object MetaRepository {
                 carouselPriority = o.optJSONArray("carouselPriority").toStringList(),
                 earlyGameNote = o.optString("earlyGameNote", ""),
                 board = board,
-                sampleSize = o.optInt("sampleSize", 0)
+                sampleSize = o.optInt("sampleSize", 0),
+                teamCode = o.optString("teamCode", "")
             )
         }
     }
@@ -401,6 +410,20 @@ object MetaRepository {
     }
 
     // ---------------------------------------------------------------- actions
+
+    /** Builds the in-game Team Planner code locally (fallback when `teamCode` is absent). */
+    fun teamCodeFor(comp: TeamComp): String {
+        if (comp.teamCode.isNotBlank()) return comp.teamCode
+        val planner = _catalog.value.planner
+        if (!planner.available || planner.version.isBlank() || planner.digits <= 0) return ""
+        val fmt = "%0${planner.digits}x"
+        val parts = comp.board.mapNotNull { unit ->
+            unit.champion.plannerCode.takeIf { it > 0 }?.let { fmt.format(it) }
+        }.distinct().take(10)
+        if (parts.isEmpty()) return ""
+        val pad = "0".repeat(planner.digits)
+        return planner.version + (parts + List(10 - parts.size) { pad }).joinToString("") + planner.setId
+    }
 
     fun pin(comp: TeamComp) {
         _pinnedComp.value = comp

@@ -43,6 +43,7 @@ data class Champion(
     val traits: List<String>,
     val icon: String = "",
     val squareIcon: String = "",
+    val plannerCode: Int = 0,
     val role: UnitRole = UnitRole.AD_CARRY,
     val top4Rate: Double = 0.0,
     val winRate: Double = 0.0,
@@ -116,7 +117,8 @@ data class TeamComp(
     val carouselPriority: List<String> = emptyList(),
     val earlyGameNote: String = "",
     val board: List<BoardUnit> = emptyList(),
-    val sampleSize: Int = 0
+    val sampleSize: Int = 0,
+    val teamCode: String = ""
 )
 
 data class ItemComboStat(
@@ -140,6 +142,13 @@ data class ChampionProfile(
     val itemCombos: List<ItemComboStat> = emptyList()
 )
 
+data class PlannerMeta(
+    val setId: String = "",
+    val version: String = "",
+    val digits: Int = 0,
+    val available: Boolean = false
+)
+
 data class MetaCatalog(
     val schemaVersion: Int = 1,
     val patch: String = "",
@@ -151,7 +160,8 @@ data class MetaCatalog(
     val champions: List<Champion> = emptyList(),
     val traits: List<TraitInfo> = emptyList(),
     val items: List<ItemInfo> = emptyList(),
-    val augments: List<AugmentInfo> = emptyList()
+    val augments: List<AugmentInfo> = emptyList(),
+    val planner: PlannerMeta = PlannerMeta()
 )
 
 data class CompMatchResult(

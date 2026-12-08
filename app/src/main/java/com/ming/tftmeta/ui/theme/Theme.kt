@@ -1,14 +1,25 @@
 package com.ming.tftmeta.ui.theme
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
-val BgDark = Color(0xFF0F111A)
-val SurfaceCard = Color(0xFF1A1D2E)
-val SurfaceElevated = Color(0xFF252A40)
-val BorderSubtle = Color(0xFF2E3450)
+// Modern minimal dark surface, with glassmorphism layering (translucent fills
+// + hairline light edges) added on top instead of flat solid cards.
+val BgDark = Color(0xFF0B0E1A)
+val BgGlowTop = Color(0xFF141B38)
+val BgGlowBottom = Color(0xFF070912)
+val SurfaceCard = Color(0xFF171C2F)
+val SurfaceElevated = Color(0xFF232946)
+val BorderSubtle = Color(0xFF2E375C)
 val GoldAccent = Color(0xFFF0B90B)
 val CyanAccent = Color(0xFF00E5FF)
 val GreenPositive = Color(0xFF4ADE80)
@@ -20,6 +31,26 @@ val TierAColor = Color(0xFFA855F7)
 val TierBColor = Color(0xFF22C55E)
 val TierCColor = Color(0xFF9CA3AF)
 val TierDColor = Color(0xFF8B5E3C)
+
+val GlassFill = Color(0xFF222A4D).copy(alpha = 0.55f)
+val GlassFillSoft = Color(0xFF1A213F).copy(alpha = 0.45f)
+val GlassEdge = Color.White.copy(alpha = 0.14f)
+val GlassEdgeGold = GoldAccent.copy(alpha = 0.55f)
+
+val PageGradient = Brush.verticalGradient(listOf(BgGlowTop, BgDark, BgGlowBottom))
+val CardGradient = Brush.linearGradient(
+    listOf(Color(0xFF1E2547).copy(alpha = 0.92f), Color(0xFF12172B).copy(alpha = 0.96f))
+)
+
+fun Modifier.glassPanel(radius: Int = 16, goldEdge: Boolean = false): Modifier = this
+    .clip(RoundedCornerShape(radius.dp))
+    .background(CardGradient, RoundedCornerShape(radius.dp))
+    .border(1.dp, if (goldEdge) GlassEdgeGold else GlassEdge, RoundedCornerShape(radius.dp))
+
+fun Modifier.glassChip(): Modifier = this
+    .clip(RoundedCornerShape(999.dp))
+    .background(GlassFill, RoundedCornerShape(999.dp))
+    .border(1.dp, GlassEdge, RoundedCornerShape(999.dp))
 
 fun tierColor(tierLabel: String): Color = when (tierLabel.uppercase()) {
     "S" -> TierSColor

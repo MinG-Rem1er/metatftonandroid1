@@ -65,11 +65,70 @@ def latest_patch():
 
 def detect_set():
     """Probe set endpoints from newest to oldest; first populated one wins."""
-    for number in range(25, 9, -1):
+    for number in range(30, 9, -1):
         data = http_json(f"{BLITZ_BASE}/set{number}/en_us/units", timeout=20, attempts=1)
         if isinstance(data, dict) and len(data) >= 40:
             return number
     return 0
+
+
+PLANNER_SOURCES = [
+    "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/tftchampions-teamplanner.json",
+    "https://raw.communitydragon.org/pbe/plugins/rcp-be-lol-game-data/global/default/v1/tftchampions-teamplanner.json",
+]
+
+
+def fetch_planner_meta(set_number):
+    """Riot team-planner mapping (character_id -> 12-bit code) for the current set.
+
+    Returns dict with setId/version/digits/codes, or {} when Riot has not
+    published a mapping for this set yet (then no in-game code can be built).
+    """
+    set_id = f"TFTSet{set_number}"
+    for url in PLANNER_SOURCES:
+        data = http_json(url, timeout=30, attempts=1)
+        if not isinstance(data, dict) or set_id not in data:
+            continue
+        rows = data[set_id]
+        codes = {}
+        for row in rows:
+            cid = row.get("character_id") or ""
+            code = row.get("team_planner_code")
+            if cid and isinstance(code, int) and code > 0:
+                codes.setdefault(cid, code)
+        if len(codes) < 40:
+            continue
+        max_code = max(codes.values())
+        if max_code >= 256:
+            version, digits = "02", 3
+        else:
+            version, digits = "01", 2
+        note("Team planner mapping", "ok",
+             f"{set_id}: {len(codes)} champions, version {version}, {digits} hex digits")
+        return {"setId": set_id, "version": version, "digits": digits, "codes": codes}
+    note("Team planner mapping", "skipped",
+         f"Riot chưa công bố mapping cho {set_id} (code sẽ tự có khi Riot phát hành)")
+    return {}
+
+
+def build_team_code(board_unit_ids, planner, unit_code_by_blitz_id):
+    """In-game Team Planner code: version + 10 fixed slots + set id, or ''."""
+    if not planner:
+        return ""
+    digits = planner["digits"]
+    pad = "0" * digits
+    parts = []
+    seen = set()
+    for uid in board_unit_ids:
+        code = unit_code_by_blitz_id.get(uid)
+        if code is None or code in seen:
+            continue
+        seen.add(code)
+        parts.append(format(code, "02" + "x" if digits == 2 else "03x"))
+        if len(parts) >= 10:
+            break
+    parts += [pad] * (10 - len(parts))
+    return planner["version"] + "".join(parts) + planner["setId"]
 
 
 def dd_icon(patch, group, full):
@@ -135,6 +194,18 @@ def build_catalog(set_number, patch):
     note("Riot Data Dragon TFT", "ok" if dd["champion"] else "failed",
          f"patch {patch}; champions={len(dd['champion'])}, traits={len(dd['trait'])}, items={len(dd['item'])}")
 
+    planner = fetch_planner_meta(set_number)
+    planner_codes = planner.get("codes", {}) if planner else {}
+    if not planner_codes:
+        # Fallback: Blitz units carry a `code` field with the same planner value.
+        planner_codes = {k: int(v["code"]) for k, v in en["units"].items()
+                         if isinstance(v.get("code"), int) and v["code"] > 0}
+        if planner_codes:
+            note("Team planner mapping (Blitz code)", "ok",
+                 f"{len(planner_codes)} champions từ field code")
+            planner = {"setId": f"TFTSet{set_number}", "version": "02" if max(planner_codes.values()) >= 256 else "01",
+                       "digits": 3 if max(planner_codes.values()) >= 256 else 2, "codes": planner_codes}
+
     champions = []
     for key, unit in en["units"].items():
         if unit.get("cost", 0) < 1 or unit.get("cost", 0) > 7:
@@ -157,6 +228,15 @@ def build_catalog(set_number, patch):
             mapped_role = "CARRY"
         else:
             mapped_role = "Flexible"
+        # Planner code: Riot mapping uses character_id; Data Dragon ids can differ
+        # (e.g. DA_19_Ahri vs Blitz DA_Ahri19), so try every known alias.
+        planner_code = 0
+        for candidate in (key, dd_id or "", f"TFT{set_number}_{unit.get('name', '')}"):
+            if candidate in planner_codes:
+                planner_code = planner_codes[candidate]
+                break
+        if not planner_code and isinstance(unit.get("code"), int):
+            planner_code = unit["code"]
         champions.append({
             "id": key,
             "nameVi": vi_unit.get("name") or unit.get("name") or key,
@@ -165,6 +245,7 @@ def build_catalog(set_number, patch):
             "traits": traits,
             "icon": icon,
             "squareIcon": square,
+            "plannerCode": planner_code,
             "role": mapped_role,
             "top4Rate": 0.0, "winRate": 0.0, "pickRate": 0.0, "avgPlace": 0.0,
             "sampleSize": 0, "isHeuristic": True,
@@ -221,7 +302,7 @@ def build_catalog(set_number, patch):
                 "tierBasis": "heuristic (rank default, no ranked sample)",
                 "sampleSize": 0, "isHeuristic": True,
             })
-    return champions, traits, items, augments
+    return champions, traits, items, augments, planner
 
 
 def pick_items(items, preferred):
@@ -585,8 +666,9 @@ def main():
         raise RuntimeError(f"Không xác định được patch/set (patch={patch!r}, set={set_number})")
     note("Patch lookup", "ok", f"Data Dragon {patch}; TFT set {set_number} tự phát hiện")
 
-    champions, traits, items, augments = build_catalog(set_number, patch)
+    champions, traits, items, augments, planner = build_catalog(set_number, patch)
     profiles = build_profiles(champions, items)
+    unit_code_by_blitz_id = {c["id"]: c["plannerCode"] for c in champions if c.get("plannerCode")}
 
     champions_by_id = {c["id"]: c for c in champions}
     traits_by_id = {t["id"]: t for t in traits}
@@ -634,6 +716,9 @@ def main():
         comps = build_heuristic_comps(champions, traits, items)
         note("Heuristic comps", "partial", "Blitz comps không tải được, dùng đội hình tổng hợp từ catalogue")
 
+    for comp in comps:
+        comp["teamCode"] = build_team_code([u["id"] for u in comp["board"]], planner, unit_code_by_blitz_id)
+
     payload = {
         "schemaVersion": 2,
         "updatedAt": datetime.now(timezone.utc).isoformat(),
@@ -654,6 +739,12 @@ def main():
         "augments": augments,
         "teamComps": comps,
         "championItemProfiles": profiles,
+        "planner": {
+            "setId": planner.get("setId", f"TFTSet{set_number}") if planner else f"TFTSet{set_number}",
+            "version": planner.get("version", "") if planner else "",
+            "digits": planner.get("digits", 0) if planner else 0,
+            "available": bool(planner),
+        },
     }
     if sample_size:
         enrich_from_blitz(payload, raw_comps)

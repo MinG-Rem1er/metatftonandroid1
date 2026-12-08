@@ -1,19 +1,24 @@
 package com.ming.tftmeta
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,75 +27,187 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ming.tftmeta.data.MetaSyncManager
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModelProvider
+import com.ming.tftmeta.model.ScreenKind
+import com.ming.tftmeta.ocr.GameStateBus
+import com.ming.tftmeta.ocr.ScreenCaptureService
 import com.ming.tftmeta.overlay.OverlayService
-import com.ming.tftmeta.ui.screens.ChampionItemsScreen
-import com.ming.tftmeta.ui.screens.CompAdvisorScreen
+import com.ming.tftmeta.ui.AppViewModel
+import com.ming.tftmeta.ui.screens.AdvisorScreen
+import com.ming.tftmeta.ui.screens.AugmentsScreen
+import com.ming.tftmeta.ui.screens.ChampionDetailScreen
 import com.ming.tftmeta.ui.screens.MetaCompsScreen
+import com.ming.tftmeta.ui.screens.SearchScreen
 import com.ming.tftmeta.ui.theme.*
+
+private enum class PermissionPrompt { OVERLAY, CAPTURE }
 
 class MainActivity : ComponentActivity() {
 
-    private val overlayPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) {
-        if (Settings.canDrawOverlays(this)) {
-            startOverlayService()
-        } else {
-            Toast.makeText(this, "Cần cấp quyền hiển thị trên ứng dụng khác để bật Overlay!", Toast.LENGTH_LONG).show()
-        }
-    }
+    private lateinit var vm: AppViewModel
+    private lateinit var overlayLauncher: ActivityResultLauncher<Intent>
+    private lateinit var captureLauncher: ActivityResultLauncher<Intent>
+    private lateinit var notificationLauncher: ActivityResultLauncher<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        MetaSyncManager.loadCachedMeta(this)
+        vm = ViewModelProvider(this)[AppViewModel::class.java]
+
+        overlayLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (Settings.canDrawOverlays(this)) startOverlay() else
+                Toast.makeText(this, "Chưa cấp quyền hiển thị trên ứng dụng khác.", Toast.LENGTH_LONG).show()
+        }
+        captureLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                startCapture(result.resultCode, result.data!!)
+            } else {
+                Toast.makeText(this, "Đã hủy quyền ghi màn hình.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        notificationLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            runCatching { notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        }
 
         setContent {
             TFTMetaTheme {
-                LaunchedEffect(Unit) {
-                    MetaSyncManager.syncFromRemote(this@MainActivity)
-                }
-                MainAppScaffold(
-                    onToggleOverlay = { enable ->
-                        if (enable) {
-                            requestAndStartOverlay()
-                        } else {
-                            stopService(Intent(this, OverlayService::class.java))
-                        }
-                    }
+                MainApp(vm = vm,
+                    onToggleOverlay = { toggleOverlay() },
+                    onToggleCapture = { toggleCapture() },
+                    onQuickScan = { GameStateBus.requestQuickScan() },
+                    onConfirmPermission = { kind, intent -> launchPermission(kind, intent) }
                 )
             }
         }
+        vm.initialize(this)
     }
 
-    private fun requestAndStartOverlay() {
-        if (!Settings.canDrawOverlays(this)) {
-            val intent = Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:$packageName")
-            )
-            overlayPermissionLauncher.launch(intent)
+    private fun toggleOverlay() {
+        if (OverlayService.isRunning) {
+            stopService(Intent(this, OverlayService::class.java).apply { action = OverlayService.ACTION_STOP })
+        } else if (!Settings.canDrawOverlays(this)) {
+            showPermissionPrompt(PermissionPrompt.OVERLAY)
         } else {
-            startOverlayService()
+            startOverlay()
         }
     }
 
-    private fun startOverlayService() {
+    private fun toggleCapture() {
+        if (GameStateBus.captureRunning.value) {
+            stopService(Intent(this, ScreenCaptureService::class.java).apply { action = ScreenCaptureService.ACTION_STOP })
+        } else {
+            showPermissionPrompt(PermissionPrompt.CAPTURE)
+        }
+    }
+
+    private fun launchPermission(kind: PermissionPrompt, intent: Intent) {
+        when (kind) {
+            PermissionPrompt.OVERLAY -> overlayLauncher.launch(intent)
+            PermissionPrompt.CAPTURE -> captureLauncher.launch(intent)
+        }
+    }
+
+    private fun startOverlay() {
         val intent = Intent(this, OverlayService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent)
-        } else {
-            startService(intent)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
+        Toast.makeText(this, "Đã bật bong bóng nổi TFT Overlay", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun startCapture(resultCode: Int, data: Intent) {
+        val intent = Intent(this, ScreenCaptureService::class.java).apply {
+            action = ScreenCaptureService.ACTION_START
+            putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
+            putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
         }
-        Toast.makeText(this, "Đã bật bong bóng nổi TFT Overlay!", Toast.LENGTH_SHORT).show()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
+        Toast.makeText(this, "Đang đọc màn hình mỗi 1.8 giây", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showPermissionPrompt(kind: PermissionPrompt) {
+        val pending = when (kind) {
+            PermissionPrompt.OVERLAY -> {
+                if (!Settings.canDrawOverlays(this)) {
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                } else {
+                    startOverlay(); null
+                }
+            }
+            PermissionPrompt.CAPTURE -> {
+                val manager = getSystemService(android.media.projection.MediaProjectionManager::class.java)
+                manager?.createScreenCaptureIntent()
+            }
+        }
+        if (pending != null) PermissionDialogState.value = kind to pending
+    }
+
+    companion object {
+        val PermissionDialogState = mutableStateOf<Pair<PermissionPrompt, Intent>?>(null)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainAppScaffold(onToggleOverlay: (Boolean) -> Unit) {
+private fun MainApp(
+    vm: AppViewModel,
+    onToggleOverlay: () -> Unit,
+    onToggleCapture: () -> Unit,
+    onQuickScan: () -> Unit,
+    onConfirmPermission: (PermissionPrompt, Intent) -> Unit
+) {
     var selectedTab by remember { mutableIntStateOf(0) }
-    var overlayEnabled by remember { mutableStateOf(OverlayService.isRunning) }
+    var detailChampion by remember { mutableStateOf<String?>(null) }
+    val sync by vm.syncInfo.collectAsState()
+    val catalog by vm.catalog.collectAsState()
+    val overlayRunning by OverlayService.runningFlow.collectAsState()
+    val captureRunning by GameStateBus.captureRunning.collectAsState()
+    val snapshot by GameStateBus.snapshot.collectAsState()
+    val prompt = MainActivity.PermissionDialogState.value
+
+    BackHandler(enabled = detailChampion != null) { detailChampion = null }
+
+    if (prompt != null) {
+        val (kind, intent) = prompt
+        AlertDialog(
+            onDismissRequest = { MainActivity.PermissionDialogState.value = null },
+            title = {
+                Text(
+                    if (kind == PermissionPrompt.OVERLAY) "Cấp quyền hiển thị trên ứng dụng khác"
+                    else "Cấp quyền đọc màn hình",
+                    color = GoldAccent,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    if (kind == PermissionPrompt.OVERLAY) {
+                        "App cần quyền này để vẽ bong bóng nổi, khung đánh dấu tướng trong cửa hàng và huy badge lõi lên màn hình game. " +
+                            "App không chặn thao tác chạm của bạn."
+                    } else {
+                        "App dùng MediaProjection để chụp màn hình TFT Mobile, nhận diện tướng/trang bị/lõi bằng OCR trên thiết bị. " +
+                            "Ảnh không được gửi đi đâu. Bạn có thể tắt bất cứ lúc đây từ thanh thông báo."
+                    },
+                    color = TextPrimary,
+                    fontSize = 13.sp
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    MainActivity.PermissionDialogState.value = null
+                    onConfirmPermission(kind, intent)
+                }) { Text("Tiếp tục", color = GoldAccent) }
+            },
+            dismissButton = {
+                TextButton(onClick = { MainActivity.PermissionDialogState.value = null }) {
+                    Text("Để sau", color = TextSecondary)
+                }
+            },
+            containerColor = SurfaceCard,
+            textContentColor = TextPrimary
+        )
+    }
 
     Scaffold(
         containerColor = BgDark,
@@ -99,103 +216,83 @@ fun MainAppScaffold(onToggleOverlay: (Boolean) -> Unit) {
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceCard),
                 title = {
                     Column {
+                        Text("TFT Meta Companion", color = GoldAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                         Text(
-                            text = "TFT Meta Companion",
-                            color = GoldAccent,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 18.sp
-                        )
-                        Text(
-                            text = "v0.3 • Riot API Daily Auto-Sync",
-                            color = TextSecondary,
-                            fontSize = 11.sp
+                            text = "Patch ${catalog.patch.ifBlank { "?" }} • ${catalog.setName.ifBlank { "TFT" }} • " +
+                                if (sync.isSyncing) "Đang đồng bộ..." else if (sync.isFromCache) "Offline" else "Online",
+                            color = TextSecondary, fontSize = 10.sp, maxLines = 1
                         )
                     }
                 },
                 actions = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(end = 8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Layers,
-                            contentDescription = null,
-                            tint = if (overlayEnabled) GoldAccent else TextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "Overlay",
-                            color = if (overlayEnabled) GoldAccent else TextSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Switch(
-                            checked = overlayEnabled,
-                            onCheckedChange = { checked ->
-                                overlayEnabled = checked
-                                onToggleOverlay(checked)
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = BgDark,
-                                checkedTrackColor = GoldAccent
-                            )
-                        )
+                    IconButton(onClick = onQuickScan, enabled = captureRunning) {
+                        Icon(Icons.Default.AutoAwesome, "Quét ngay", tint = if (captureRunning) CyanAccent else TextSecondary)
+                    }
+                    IconButton(onClick = onToggleCapture) {
+                        Icon(Icons.Default.Shield, "Đọc màn hình", tint = if (captureRunning) GreenPositive else TextSecondary)
+                    }
+                    IconButton(onClick = onToggleOverlay) {
+                        Icon(Icons.Default.Layers, "Overlay", tint = if (overlayRunning) GoldAccent else TextSecondary)
                     }
                 }
             )
         },
         bottomBar = {
             NavigationBar(containerColor = SurfaceCard) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Default.GridView, contentDescription = null) },
-                    label = { Text("Đội hình Meta") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = BgDark,
-                        selectedTextColor = GoldAccent,
-                        indicatorColor = GoldAccent,
-                        unselectedIconColor = TextSecondary,
-                        unselectedTextColor = TextSecondary
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Default.Shield, contentDescription = null) },
-                    label = { Text("Trang bị Tướng") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = BgDark,
-                        selectedTextColor = GoldAccent,
-                        indicatorColor = GoldAccent,
-                        unselectedIconColor = TextSecondary,
-                        unselectedTextColor = TextSecondary
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
-                    label = { Text("Gợi ý bài") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = BgDark,
-                        selectedTextColor = GoldAccent,
-                        indicatorColor = GoldAccent,
-                        unselectedIconColor = TextSecondary,
-                        unselectedTextColor = TextSecondary
-                    )
-                )
+                NavItem(0, Icons.Default.GridView, "Đội hình", selectedTab) { selectedTab = it }
+                NavItem(1, Icons.Default.Search, "Search", selectedTab) { selectedTab = it }
+                NavItem(2, Icons.Default.AutoAwesome, "Xoay bài", selectedTab) { selectedTab = it }
+                NavItem(3, Icons.Default.Layers, "Lõi", selectedTab) { selectedTab = it }
             }
         }
-    ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
-            when (selectedTab) {
-                0 -> MetaCompsScreen()
-                1 -> ChampionItemsScreen()
-                2 -> CompAdvisorScreen()
+    ) { padding ->
+        Box(modifier = Modifier.padding(padding)) {
+            if (detailChampion != null) {
+                ChampionDetailScreen(
+                    vm = vm,
+                    championId = detailChampion!!,
+                    onBack = { detailChampion = null }
+                )
+            } else {
+                when (selectedTab) {
+                    0 -> MetaCompsScreen(vm)
+                    1 -> SearchScreen(vm) { detailChampion = it }
+                    2 -> AdvisorScreen(vm)
+                    3 -> AugmentsScreen(vm)
+                }
             }
         }
     }
+
+    if (captureRunning && snapshot.kind == ScreenKind.AUGMENT_SELECTION) {
+        Box(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Snackbar { Text("Đang chọn lõi • huy badge Tier đã hiển thị trên màn hình game", color = BgDark) }
+        }
+    }
+}
+
+@Composable
+private fun NavItem(
+    index: Int,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    selected: Int,
+    onClick: (Int) -> Unit
+) {
+    NavigationBarItem(
+        selected = selected == index,
+        onClick = { onClick(index) },
+        icon = { Icon(icon, null) },
+        label = { Text(label, fontSize = 10.sp) },
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = BgDark,
+            selectedTextColor = GoldAccent,
+            indicatorColor = GoldAccent,
+            unselectedIconColor = TextSecondary,
+            unselectedTextColor = TextSecondary
+        )
+    )
 }

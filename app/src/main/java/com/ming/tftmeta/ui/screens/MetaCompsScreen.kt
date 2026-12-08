@@ -3,7 +3,6 @@ package com.ming.tftmeta.ui.screens
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,74 +24,77 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ming.tftmeta.data.MetaSyncManager
-import com.ming.tftmeta.model.*
+import com.ming.tftmeta.data.MetaRepository
+import com.ming.tftmeta.model.AppLocale
+import com.ming.tftmeta.model.CompTier
+import com.ming.tftmeta.model.TeamComp
+import com.ming.tftmeta.ui.AppViewModel
+import com.ming.tftmeta.ui.components.*
 import com.ming.tftmeta.ui.theme.*
-import kotlinx.coroutines.launch
 
 @Composable
-fun MetaCompsScreen() {
-    var selectedTier by remember { mutableStateOf<CompTier?>(null) }
-    var isSyncing by remember { mutableStateOf(false) }
+fun MetaCompsScreen(vm: AppViewModel) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val comps by vm.comps.collectAsState()
+    val sync by vm.syncInfo.collectAsState()
+    val catalog by vm.catalog.collectAsState()
+    val locale by vm.locale.collectAsState()
+    var tierFilter by remember { mutableStateOf<CompTier?>(null) }
 
-    val filteredComps = remember(selectedTier, TftRepository.teamComps.size, TftRepository.syncStatusText.value) {
-        if (selectedTier == null) TftRepository.teamComps.toList()
-        else TftRepository.teamComps.filter { it.tier == selectedTier }
+    val shown = remember(comps, tierFilter) {
+        if (tierFilter == null) comps else comps.filter { it.tier == tierFilter }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 12.dp)
-    ) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp)
-                .background(SurfaceCard, RoundedCornerShape(8.dp))
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                .background(SurfaceCard, RoundedCornerShape(10.dp))
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = sync.statusText,
+                    color = TextPrimary,
+                    fontSize = 11.5.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val updated = catalog.updatedAt.replace("T", " ").substringBefore(".")
+                Text(
+                    text = "Patch ${catalog.patch.ifBlank { "?" }} • ${catalog.setName} • Cập nhật: $updated" +
+                        if (catalog.sampleSize > 0) " • ${catalog.sampleSize} trận mẫu" else " • ước lượng Catalog",
+                    color = TextSecondary,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(Modifier.width(6.dp))
             Text(
-                text = TftRepository.syncStatusText.value,
-                color = TextSecondary,
+                text = if (locale == AppLocale.VI) "VI" else "EN",
+                color = CyanAccent,
                 fontSize = 11.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Row(
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .background(SurfaceElevated)
-                    .clickable(enabled = !isSyncing) {
-                        isSyncing = true
-                        scope.launch {
-                            val res = MetaSyncManager.syncFromRemote(context)
-                            isSyncing = false
-                            res.onSuccess { msg ->
-                                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                            }.onFailure {
-                                Toast.makeText(context, "Đang dùng dữ liệu Meta offline mới nhất.", Toast.LENGTH_SHORT).show()
-                            }
-                        }
+                    .clickable {
+                        vm.setLocale(if (locale == AppLocale.VI) AppLocale.EN else AppLocale.VI)
                     }
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = 8.dp, vertical = 5.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Row(
+                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(SurfaceElevated)
+                    .clickable(enabled = !sync.isSyncing) { vm.refresh(context) }
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = "Cập nhật Meta",
-                    tint = GoldAccent,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
+                Icon(Icons.Default.Refresh, null, tint = GoldAccent, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(4.dp))
                 Text(
-                    text = if (isSyncing) "Đang tải..." else "Cập nhật",
+                    text = if (sync.isSyncing) "..." else "Sync",
                     color = GoldAccent,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
@@ -101,23 +103,25 @@ fun MetaCompsScreen() {
         }
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            TierFilterChip("Tất cả", selectedTier == null) { selectedTier = null }
-            TierFilterChip("Tier S", selectedTier == CompTier.S) { selectedTier = CompTier.S }
-            TierFilterChip("Tier A", selectedTier == CompTier.A) { selectedTier = CompTier.A }
-            TierFilterChip("Tier B", selectedTier == CompTier.B) { selectedTier = CompTier.B }
+            TierFilterChip("Tất cả", tierFilter == null) { tierFilter = null }
+            TierFilterChip("S", tierFilter == CompTier.S) { tierFilter = CompTier.S }
+            TierFilterChip("A", tierFilter == CompTier.A) { tierFilter = CompTier.A }
+            TierFilterChip("B", tierFilter == CompTier.B) { tierFilter = CompTier.B }
+            TierFilterChip("C/D", tierFilter == CompTier.C) { tierFilter = CompTier.C }
         }
 
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(bottom = 24.dp)
         ) {
-            items(filteredComps, key = { it.id }) { comp ->
-                TeamCompCard(comp = comp)
+            items(shown, key = { it.id }) { comp ->
+                TeamCompCard(comp = comp, patch = catalog.patch, locale = locale, onPin = {
+                    vm.pin(comp)
+                    Toast.makeText(context, "Đã ghim '${comp.name}' lên Overlay", Toast.LENGTH_SHORT).show()
+                })
             }
         }
     }
@@ -126,9 +130,7 @@ fun MetaCompsScreen() {
 @Composable
 private fun TierFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .clickable { onClick() },
+        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onClick() },
         color = if (selected) GoldAccent else SurfaceElevated,
         shape = RoundedCornerShape(8.dp)
     ) {
@@ -137,268 +139,99 @@ private fun TierFilterChip(label: String, selected: Boolean, onClick: () -> Unit
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             color = if (selected) BgDark else TextPrimary,
             fontWeight = FontWeight.Bold,
-            fontSize = 13.sp
+            fontSize = 12.sp
         )
     }
 }
 
 @Composable
-fun TeamCompCard(comp: TeamComp) {
-    var expanded by remember { mutableStateOf(comp == TftRepository.teamComps.firstOrNull()) }
-    val context = LocalContext.current
-    val isPinned = TftRepository.pinnedComp.value?.id == comp.id
-
-    val tierColor = when (comp.tier) {
-        CompTier.S -> TierSColor
-        CompTier.A -> TierAColor
-        CompTier.B -> TierBColor
-    }
+fun TeamCompCard(comp: TeamComp, patch: String, locale: AppLocale, onPin: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val pinned by MetaRepository.pinnedComp.collectAsState()
+    val pinnedId = pinned?.id
+    val tier = tierColor(comp.tier.label)
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { expanded = !expanded },
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = SurfaceCard),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(tierColor),
+                    modifier = Modifier.size(30.dp).clip(RoundedCornerShape(6.dp)).background(tier),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = comp.tier.label,
-                        color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 15.sp
-                    )
+                    Text(comp.tier.label, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
-
-                Spacer(modifier = Modifier.width(10.dp))
-
+                Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = comp.name,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
-                    )
-                    Text(
-                        text = comp.playstyle,
-                        color = TextSecondary,
-                        fontSize = 12.sp
-                    )
+                    Text(comp.name, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(comp.playstyle, color = TextSecondary, fontSize = 11.sp)
                 }
-
-                IconButton(
-                    onClick = {
-                        TftRepository.pinnedComp.value = comp
-                        Toast.makeText(context, "Đã ghim '${comp.name}' lên Overlay!", Toast.LENGTH_SHORT).show()
-                    }
-                ) {
+                IconButton(onClick = onPin) {
                     Icon(
-                        imageVector = Icons.Default.PushPin,
-                        contentDescription = "Ghim lên Overlay",
-                        tint = if (isPinned) GoldAccent else TextSecondary
+                        Icons.Default.PushPin, "Ghim lên Overlay",
+                        tint = if (pinnedId == comp.id) GoldAccent else TextSecondary
                     )
                 }
-
                 Icon(
-                    imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = null,
-                    tint = TextSecondary
+                    if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    null, tint = TextSecondary,
+                    modifier = Modifier.clickable { expanded = !expanded }
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(SurfaceElevated, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                StatBadge("Top 4", "${comp.top4Rate}%", GreenPositive)
-                StatBadge("Top 1", "${comp.winRate}%", GoldAccent)
-                StatBadge("Hạng TB", "#${comp.avgPlace}", CyanAccent)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatChip("Top 4", "${fmt(comp.top4Rate)}%", GreenPositive)
+                StatChip("Win", "${fmt(comp.winRate)}%", GoldAccent)
+                StatChip("AVP", fmt(comp.avgPlace), CyanAccent)
+                if (comp.pickRate > 0) StatChip("Pick", "${fmt(comp.pickRate)}%", TextPrimary)
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                comp.board.take(6).forEach { unit ->
-                    ChampionMiniPill(unit)
+            Spacer(Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                comp.board.take(7).forEach { unit ->
+                    ChampionAvatar(unit.champion, patch, showName = false, locale = locale)
                 }
             }
 
             AnimatedVisibility(visible = expanded) {
-                Column(modifier = Modifier.padding(top = 12.dp)) {
-                    HorizontalDivider(color = SurfaceElevated)
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = "Bàn cờ xếp vị trí (4 hàng x 7 cột)",
-                        color = GoldAccent,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    TftHexBoardView(board = comp.board)
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = "Trang bị gợi ý cho chủ lực & chống chịu:",
-                        color = CyanAccent,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
-                    )
+                Column(modifier = Modifier.padding(top = 10.dp)) {
+                    HorizontalDivider(color = BorderSubtle)
+                    Spacer(Modifier.height(8.dp))
+                    SectionTitle("Bàn cờ 4 hàng x 7 cột (ô vàng = chủ lực)", CyanAccent)
+                    TftHexBoard(comp.board, modifier = Modifier.height(200.dp), locale = locale)
+                    Spacer(Modifier.height(8.dp))
+                    SectionTitle("Trang bị chuẩn")
                     comp.board.filter { it.items.isNotEmpty() }.forEach { unit ->
-                        Column(modifier = Modifier.padding(top = 4.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        ) {
                             Text(
-                                text = "• ${unit.champion.name}${if (unit.isThreeStar) " (3★)" else ""}: ${unit.items.joinToString(", ")}",
+                                text = "${unit.champion.name(locale)}: ",
                                 color = TextPrimary,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                fontSize = 12.sp
+                                modifier = Modifier.width(92.dp)
                             )
-                            if (unit.flexItems.isNotEmpty()) {
-                                Text(
-                                    text = "   Đồ thay thế: ${unit.flexItems.joinToString(", ")}",
-                                    color = TextSecondary,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Lõi gợi ý: ${comp.augments.joinToString(" • ")}",
-                        color = TextSecondary,
-                        fontSize = 12.sp
-                    )
-                    Text(
-                        text = "Vòng đi chợ: ${comp.carouselPriority.joinToString(" > ")}",
-                        color = TextSecondary,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                    Text(
-                        text = "Mẹo đầu trận: ${comp.earlyGameNote}",
-                        color = TextPrimary,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatBadge(label: String, value: String, valueColor: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(text = "$label: ", color = TextSecondary, fontSize = 12.sp)
-        Text(text = value, color = valueColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-    }
-}
-
-@Composable
-private fun ChampionMiniPill(unit: BoardUnit) {
-    val borderColor = costColor(unit.champion.cost)
-    Box(
-        modifier = Modifier
-            .border(1.5.dp, borderColor, RoundedCornerShape(6.dp))
-            .background(SurfaceElevated, RoundedCornerShape(6.dp))
-            .padding(horizontal = 6.dp, vertical = 4.dp)
-    ) {
-        Text(
-            text = unit.champion.name,
-            color = TextPrimary,
-            fontSize = 11.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-fun TftHexBoardView(board: List<BoardUnit>) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color(0xFF0E131D), RoundedCornerShape(8.dp))
-            .padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        for (row in 0..3) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = if (row % 2 == 1) 12.dp else 0.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                for (col in 0..6) {
-                    val unit = board.find { it.row == row && it.col == col }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(
-                                if (unit != null) costColor(unit.champion.cost).copy(alpha = 0.28f)
-                                else SurfaceElevated.copy(alpha = 0.45f)
-                            )
-                            .border(
-                                width = if (unit?.isCarry == true) 1.5.dp else 0.5.dp,
-                                color = if (unit?.isCarry == true) GoldAccent else Color(0xFF2B3548),
-                                shape = RoundedCornerShape(6.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (unit != null) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                if (unit.isThreeStar) {
-                                    Text(
-                                        text = "★★★",
-                                        color = GoldAccent,
-                                        fontSize = 7.sp,
-                                        lineHeight = 7.sp
-                                    )
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                unit.items.forEach { name ->
+                                    ItemIcon(MetaRepository.item(name), MetaRepository.displayItem(name, locale), patch, size = 34, locale = locale)
                                 }
-                                Text(
-                                    text = unit.champion.name.take(5),
-                                    color = TextPrimary,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
                             }
                         }
                     }
+                    Spacer(Modifier.height(6.dp))
+                    Text("Lõi: ${comp.augments.joinToString(" • ")}", color = GreenPositive, fontSize = 11.sp)
+                    Text("Vòng đi chợ: ${comp.carouselPriority.joinToString(" > ")}", color = TextSecondary, fontSize = 11.sp)
+                    Text("Mẹo đầu trận: ${comp.earlyGameNote}", color = TextPrimary, fontSize = 11.sp)
                 }
             }
         }
     }
 }
 
-fun costColor(cost: Int): Color = when (cost) {
-    1 -> Color(0xFF9CA3AF)
-    2 -> Color(0xFF22C55E)
-    3 -> Color(0xFF3B82F6)
-    4 -> Color(0xFFA855F7)
-    5 -> Color(0xFFF59E0B)
-    else -> Color.Gray
-}
+internal fun fmt(value: Double): String = String.format(java.util.Locale.US, "%.1f", value)

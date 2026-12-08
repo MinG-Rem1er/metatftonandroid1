@@ -4,14 +4,16 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.Service
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -19,132 +21,249 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.ServiceCompat
 import androidx.core.app.NotificationCompat
+import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.lifecycleScope
 import com.ming.tftmeta.R
-import com.ming.tftmeta.model.TftRepository
+import com.ming.tftmeta.data.MetaRepository
+import com.ming.tftmeta.model.ScreenKind
+import com.ming.tftmeta.ocr.GameStateBus
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class OverlayService : Service() {
-
-    private lateinit var windowManager: WindowManager
-    private var rootContainer: LinearLayout? = null
-    private var expandedPanel: LinearLayout? = null
-    private var isExpanded = false
+class OverlayService : LifecycleService() {
 
     companion object {
+        const val ACTION_STOP = "com.ming.tftmeta.overlay.STOP"
+        const val ACTION_QUICK_SCAN = "com.ming.tftmeta.overlay.QUICK_SCAN"
         var isRunning = false
+            private set
+        val runningFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
         private const val CHANNEL_ID = "tft_overlay_channel"
         private const val NOTIF_ID = 1001
     }
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    private lateinit var windowManager: WindowManager
+    private var bubble: TextView? = null
+    private var panel: LinearLayout? = null
+    private var drawer: OverlayDrawView? = null
+    private lateinit var bubbleParams: WindowManager.LayoutParams
+    private lateinit var panelParams: WindowManager.LayoutParams
+    private val tab = MutableStateFlow(QuickTab.PINNED)
 
     override fun onCreate() {
         super.onCreate()
         isRunning = true
-        createNotificationChannel()
-        startForeground(NOTIF_ID, buildNotification())
-        setupOverlayView()
+        runningFlow.value = true
+        createChannel()
+        startForegroundCompat(buildNotification())
+        if (Settings.canDrawOverlays(this)) setupViews()
+        collectState()
     }
 
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "TFT Meta Overlay",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_STOP -> stopSelf()
+            ACTION_QUICK_SCAN -> GameStateBus.requestQuickScan()
+        }
+        return super.onStartCommand(intent, flags, startId)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun collectState() {
+        lifecycleScope.launch {
+            combine(
+                MetaRepository.pinnedComp,
+                GameStateBus.snapshot,
+                GameStateBus.shopReadEnabled,
+                GameStateBus.augmentReadEnabled,
+                GameStateBus.captureRunning,
+                tab
+            ) { pinned, snapshot, shopOn, augmentOn, captureOn, currentTab ->
+                val pinnedIds = pinned?.board?.map { it.champion.id }?.toSet().orEmpty()
+                val highlights = if (shopOn && snapshot.kind == ScreenKind.BOARD_OR_SHOP) {
+                    snapshot.shop.filter { it.championId != null && it.championId in pinnedIds }
+                        .map { slot ->
+                            ShopHighlight(
+                                bounds = slot.bounds,
+                                label = MetaRepository.champion(slot.championId!!)?.nameVi ?: slot.name,
+                                color = Color.parseColor("#F0B90B")
+                            )
+                        }
+                } else emptyList()
+
+                val badges = if (augmentOn && snapshot.kind == ScreenKind.AUGMENT_SELECTION) {
+                    snapshot.augments.mapNotNull { detected ->
+                        val info = MetaRepository.augment(detected.augmentId ?: detected.name) ?: return@mapNotNull null
+                        val color = Color.parseColor(info.tier.colorHex)
+                        AugmentBadge(
+                            bounds = detected.bounds,
+                            tier = info.tier.label,
+                            color = color,
+                            stats = "AVP ${fmt(info.avgPlace)} • Win ${fmt(info.winRate)}%"
+                        )
+                    }
+                } else emptyList()
+
+                val hasResources = snapshot.ownedChampionIds.isNotEmpty() || snapshot.ownedItems.isNotEmpty()
+                val pivots = if (hasResources) {
+                    MetaRepository.recommendComps(snapshot.ownedChampionIds.toSet(), snapshot.ownedItems.toSet()).take(3)
+                } else emptyList()
+
+                OverlayUiState(
+                    pinned = pinned,
+                    screenKind = snapshot.kind,
+                    highlights = highlights,
+                    badges = badges,
+                    pivots = pivots,
+                    tab = currentTab,
+                    shopRead = shopOn,
+                    augmentRead = augmentOn,
+                    captureRunning = captureOn,
+                    lastScan = snapshot.capturedAt,
+                    status = when (snapshot.kind) {
+                        ScreenKind.AUGMENT_SELECTION -> "Màn hình chọn lõi"
+                        ScreenKind.BOARD_OR_SHOP -> "Đang trong trận"
+                        else -> "Chưa nhận diện màn hình"
+                    }
+                )
+            }.collect { state ->
+                withContext(Dispatchers.Main) { applyState(state) }
+            }
         }
     }
 
-    private fun buildNotification(): Notification {
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("TFT Meta Overlay đang bật")
-            .setContentText("Bấm vào bong bóng vàng để xem đội hình & trang bị chuẩn cho tướng.")
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setOngoing(true)
-            .build()
+    private fun applyState(state: OverlayUiState) {
+        drawer?.update(state.highlights, state.badges)
+        val content = panel?.findViewById<LinearLayout>(R.id.overlay_panel_content) ?: return
+        content.removeAllViews()
+        when (state.tab) {
+            QuickTab.PINNED -> renderPinned(content, state)
+            QuickTab.PIVOT -> renderPivots(content, state)
+            QuickTab.SETTINGS -> renderSettings(content, state)
+        }
     }
 
-    @SuppressLint("ClickableViewAccessibility")
-    private fun setupOverlayView() {
+    private fun renderPinned(content: LinearLayout, state: OverlayUiState) {
+        val comp = state.pinned
+        if (comp == null) {
+            content.addView(line("Chưa có đội hình nào. Ghim trong tab Đội hình Meta.", TextSecondary))
+            return
+        }
+        content.addView(line("[${comp.tier.label}] ${comp.name}", Color.parseColor("#00E5FF"), bold = true))
+        content.addView(line("Top 4 ${fmt(comp.top4Rate)}% • Win ${fmt(comp.winRate)}% • AVP ${fmt(comp.avgPlace)}", TextSecondary))
+        content.addView(line("Tướng: ${comp.board.joinToString(", ") { it.champion.nameVi }}", Color.WHITE))
+        content.addView(line("Trang bị chủ lực:", Color.parseColor("#F0B90B"), bold = true))
+        comp.board.filter { it.items.isNotEmpty() }.forEach { unit ->
+            content.addView(line("• ${unit.champion.nameVi}: ${unit.items.joinToString(", ") { MetaRepository.displayItem(it) }}", Color.WHITE))
+        }
+        content.addView(line("Lõi: ${comp.augments.joinToString(" • ")}", Color.parseColor("#4ADE80")))
+        content.addView(line("Trạng thái: ${state.status}", TextSecondary))
+    }
+
+    private fun renderPivots(content: LinearLayout, state: OverlayUiState) {
+        if (state.pivots.isEmpty()) {
+            content.addView(line("Bật quyền ghi màn hình để tự động đọc tướng/đồ đang có.", TextSecondary))
+            content.addView(line("Hoặc tích chọn thủ công trong tab Gợi ý bài của app.", TextSecondary))
+            return
+        }
+        state.pivots.forEachIndexed { index, result ->
+            content.addView(line("${index + 1}. [${result.comp.tier.label}] ${result.comp.name}", Color.parseColor("#00E5FF"), bold = true))
+            content.addView(line("Khớp ${result.matchPercent}% • AVP ${fmt(result.comp.avgPlace)}", Color.parseColor("#F0B90B")))
+            content.addView(line("Cần bắt: ${result.missingChampions.take(5).joinToString(", ") { it.nameVi }}", TextSecondary))
+            result.itemHolder?.let { holder ->
+                content.addView(line("Cầm đồ hộ: ${holder.nameVi}", Color.parseColor("#4ADE80")))
+            }
+        }
+    }
+
+    private fun renderSettings(content: LinearLayout, state: OverlayUiState) {
+        content.addView(actionLine(if (state.shopRead) "✓ Đọc cửa hàng (bật)" else "○ Đọc cửa hàng (tắt)") {
+            GameStateBus.setShopRead(!state.shopRead)
+        })
+        content.addView(actionLine(if (state.augmentRead) "✓ Đọc lõi nâng cấp (bật)" else "○ Đọc lõi nâng cấp (tắt)") {
+            GameStateBus.setAugmentRead(!state.augmentRead)
+        })
+        content.addView(actionLine("⚡ Quét ngay") { GameStateBus.requestQuickScan() })
+        content.addView(line("Quét tự động mỗi 1.8s • ${state.status}", TextSecondary))
+        content.addView(line("Bong bóng kéo thả, bắn vào mép màn hình.", TextSecondary))
+    }
+
+    // ------------------------------------------------------------------ views
+
+    @SuppressLint("InflateParams", "ClickableViewAccessibility")
+    private fun setupViews() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-
-        val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        } else {
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_PHONE
-        }
+        else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
 
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            layoutFlag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT
+        bubbleParams = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = 24
-            y = 180
+            x = 16; y = 240
         }
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        panelParams = WindowManager.LayoutParams(
+            dp(300), WindowManager.LayoutParams.WRAP_CONTENT,
+            type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = 76; y = 300
         }
-        rootContainer = root
+        val drawerParams = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+            type,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT
+        ).apply { gravity = Gravity.TOP or Gravity.START }
 
-        val bubbleBg = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(Color.parseColor("#F0B90B"))
-            setStroke(4, Color.parseColor("#0B0E14"))
-        }
-
-        val bubbleBtn = TextView(this).apply {
+        val bubble = TextView(this).apply {
             text = "TFT"
-            setTextColor(Color.parseColor("#0B0E14"))
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#0F111A"))
             gravity = Gravity.CENTER
-            background = bubbleBg
-            width = dpToPx(46)
-            height = dpToPx(46)
+            width = dp(52); height = dp(52)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#F0B90B"))
+                setStroke(4, Color.parseColor("#0F111A"))
+            }
         }
+        this.bubble = bubble
 
-        val panel = createExpandedPanel().apply {
-            visibility = View.GONE
-        }
-        expandedPanel = panel
-
-        root.addView(bubbleBtn)
-        root.addView(panel)
-
-        var initialX = 0
-        var initialY = 0
-        var initialTouchX = 0f
-        var initialTouchY = 0f
-
-        bubbleBtn.setOnTouchListener { _, event ->
+        var startX = 0; var startY = 0; var touchX = 0f; var touchY = 0f
+        bubble.setOnTouchListener { _, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    initialX = params.x
-                    initialY = params.y
-                    initialTouchX = event.rawX
-                    initialTouchY = event.rawY
+                    startX = bubbleParams.x; startY = bubbleParams.y
+                    touchX = event.rawX; touchY = event.rawY
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    params.x = initialX + (event.rawX - initialTouchX).toInt()
-                    params.y = initialY + (event.rawY - initialTouchY).toInt()
-                    windowManager.updateViewLayout(root, params)
+                    bubbleParams.x = startX + (event.rawX - touchX).toInt()
+                    bubbleParams.y = startY + (event.rawY - touchY).toInt()
+                    windowManager.updateViewLayout(bubble, bubbleParams)
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    val dx = (event.rawX - initialTouchX).toInt()
-                    val dy = (event.rawY - initialTouchY).toInt()
-                    if (kotlin.math.abs(dx) < 10 && kotlin.math.abs(dy) < 10) {
+                    if (kotlin.math.abs(event.rawX - touchX) < 12 && kotlin.math.abs(event.rawY - touchY) < 12) {
                         togglePanel()
+                    } else {
+                        val mid = resources.displayMetrics.widthPixels / 2
+                        bubbleParams.x = if (bubbleParams.x + dp(26) < mid) 8
+                        else resources.displayMetrics.widthPixels - dp(52) - 8
+                        bubbleParams.y = bubbleParams.y.coerceIn(8, resources.displayMetrics.heightPixels - dp(52) - 8)
+                        windowManager.updateViewLayout(bubble, bubbleParams)
                     }
                     true
                 }
@@ -152,159 +271,157 @@ class OverlayService : Service() {
             }
         }
 
-        windowManager.addView(root, params)
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(Color.parseColor("#EE1A1D2E"))
+                setStroke(2, Color.parseColor("#F0B90B"))
+            }
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        panel.addView(headerRow())
+        panel.addView(tabRow())
+        panel.addView(ScrollView(this).apply {
+            id = R.id.overlay_panel_content_host
+            addView(LinearLayout(this).apply {
+                id = R.id.overlay_panel_content
+                orientation = LinearLayout.VERTICAL
+            })
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(300)
+            )
+        })
+        this.panel = panel
+
+        drawer = OverlayDrawView(this).apply { visibility = View.GONE }
+
+        windowManager.addView(drawer, drawerParams)
+        windowManager.addView(bubble, bubbleParams)
+        windowManager.addView(panel, panelParams)
     }
 
-    private fun refreshPanelContent() {
-        val root = rootContainer ?: return
-        expandedPanel?.let { root.removeView(it) }
-        val newPanel = createExpandedPanel().apply {
-            visibility = if (isExpanded) View.VISIBLE else View.GONE
+    private fun headerRow(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(TextView(this@OverlayService).apply {
+            text = "TFT META OVERLAY"
+            setTextColor(Color.parseColor("#F0B90B"))
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        addView(TextView(this@OverlayService).apply {
+            text = "✕"
+            setTextColor(Color.parseColor("#FF4D4F"))
+            textSize = 15f
+            setPadding(dp(8), 0, dp(4), 0)
+            setOnClickListener { stopSelf() }
+        })
+    }
+
+    private fun tabRow(): LinearLayout {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(8), 0, dp(6))
         }
-        expandedPanel = newPanel
-        root.addView(newPanel)
+        val labels = listOf(
+            QuickTab.PINNED to "Đội hình",
+            QuickTab.PIVOT to "Xoay bài",
+            QuickTab.SETTINGS to "Cài đặt"
+        )
+        labels.forEach { (value, label) ->
+            row.addView(TextView(this).apply {
+                text = label
+                setTextColor(if (tab.value == value) Color.parseColor("#00E5FF") else Color.parseColor("#9CA3AF"))
+                textSize = 11.5f
+                typeface = Typeface.DEFAULT_BOLD
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(8).toFloat()
+                    setColor(Color.parseColor("#252A40"))
+                }
+                setPadding(dp(12), dp(6), dp(12), dp(6))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    setMargins(dp(3), 0, dp(3), 0)
+                }
+                setOnClickListener { tab.value = value }
+            })
+        }
+        return row
     }
 
     private fun togglePanel() {
-        isExpanded = !isExpanded
-        refreshPanelContent()
+        val view = panel ?: return
+        val next = if (view.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        view.visibility = next
+        if (next == View.VISIBLE) {
+            val bubbleX = bubbleParams.x.coerceAtMost(resources.displayMetrics.widthPixels - dp(300) - 8)
+            panelParams.x = bubbleX
+            panelParams.y = (bubbleParams.y + dp(54)).coerceAtMost(resources.displayMetrics.heightPixels - dp(380))
+            windowManager.updateViewLayout(view, panelParams)
+        }
     }
 
-    private fun createExpandedPanel(): LinearLayout {
-        val panelBg = GradientDrawable().apply {
-            cornerRadius = dpToPx(12).toFloat()
-            setColor(Color.parseColor("#EB151B26"))
-            setStroke(2, Color.parseColor("#F0B90B"))
+    private fun line(text: String, color: Int, bold: Boolean = false): TextView = TextView(this).apply {
+        this.text = text
+        setTextColor(color)
+        textSize = 11.5f
+        if (bold) typeface = Typeface.DEFAULT_BOLD
+        setPadding(0, dp(3), 0, 0)
+    }
+
+    private fun actionLine(text: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        this.text = text
+        setTextColor(Color.parseColor("#00E5FF"))
+        textSize = 12f
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(8), dp(7), dp(8), dp(7))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(8).toFloat()
+            setColor(Color.parseColor("#252A40"))
         }
+        setOnClickListener { onClick() }
+    }
 
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = panelBg
-            setPadding(dpToPx(12), dpToPx(10), dpToPx(12), dpToPx(10))
-            val lp = LinearLayout.LayoutParams(dpToPx(285), dpToPx(320))
-            lp.topMargin = dpToPx(6)
-            layoutParams = lp
+    private fun fmt(value: Double): String = String.format(java.util.Locale.US, "%.1f", value)
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun createChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(CHANNEL_ID, "TFT Meta Overlay", NotificationManager.IMPORTANCE_LOW)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
+    }
 
-        val headerRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
+    private fun buildNotification(): Notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        .setContentTitle("TFT Overlay đang bật")
+        .setContentText("Bong bóng vàng: đội hình đã ghim, gợi ý xoay bài và đánh giá lõi.")
+        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setOngoing(true)
+        .setContentIntent(android.app.PendingIntent.getActivity(
+            this, 0, Intent(this, com.ming.tftmeta.MainActivity::class.java),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
+        ))
+        .build()
 
-        val title = TextView(this).apply {
-            text = "TFT META OVERLAY"
-            setTextColor(Color.parseColor("#F0B90B"))
-            textSize = 12.5f
-            typeface = Typeface.DEFAULT_BOLD
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-
-        val prevBtn = TextView(this).apply {
-            text = " ◀ "
-            setTextColor(Color.parseColor("#00E5FF"))
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
-            setOnClickListener {
-                TftRepository.cyclePinnedComp(-1)
-                refreshPanelContent()
-            }
-        }
-
-        val nextBtn = TextView(this).apply {
-            text = " ▶ "
-            setTextColor(Color.parseColor("#00E5FF"))
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
-            setOnClickListener {
-                TftRepository.cyclePinnedComp(1)
-                refreshPanelContent()
-            }
-        }
-
-        val closeBtn = TextView(this).apply {
-            text = " [Tắt]"
-            setTextColor(Color.parseColor("#FF4D4F"))
-            textSize = 12f
-            typeface = Typeface.DEFAULT_BOLD
-            setOnClickListener { stopSelf() }
-        }
-
-        headerRow.addView(title)
-        headerRow.addView(prevBtn)
-        headerRow.addView(nextBtn)
-        headerRow.addView(closeBtn)
-        container.addView(headerRow)
-
-        val scrollView = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.MATCH_PARENT
+    private fun startForegroundCompat(notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceCompat.startForeground(
+                this, NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             )
+        } else {
+            startForeground(NOTIF_ID, notification)
         }
-
-        val contentCol = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-
-        val pinned = TftRepository.pinnedComp.value
-        if (pinned != null) {
-            val compTitle = TextView(this).apply {
-                text = "\n★ [${pinned.tier.label}] ${pinned.name}"
-                setTextColor(Color.parseColor("#00E5FF"))
-                textSize = 12.5f
-                typeface = Typeface.DEFAULT_BOLD
-            }
-            contentCol.addView(compTitle)
-
-            val compSub = TextView(this).apply {
-                text = "Lối chơi: ${pinned.playstyle} • Top 4: ${pinned.top4Rate}%\nĐội hình: ${pinned.board.joinToString(", ") { it.champion.name }}"
-                setTextColor(Color.parseColor("#D1D5DB"))
-                textSize = 11.5f
-            }
-            contentCol.addView(compSub)
-
-            val itemSectionTitle = TextView(this).apply {
-                text = "\n★ TRANG BỊ GỢI Ý CHO TƯỚNG:"
-                setTextColor(Color.parseColor("#F0B90B"))
-                textSize = 12f
-                typeface = Typeface.DEFAULT_BOLD
-            }
-            contentCol.addView(itemSectionTitle)
-
-            pinned.board.filter { it.items.isNotEmpty() }.forEach { unit ->
-                val starTag = if (unit.isThreeStar) " (3★)" else ""
-                val flexLine = if (unit.flexItems.isNotEmpty()) "\n   ↳ Đồ thay thế: ${unit.flexItems.joinToString(", ")}" else ""
-                val unitView = TextView(this).apply {
-                    text = "• ${unit.champion.name}$starTag: ${unit.items.joinToString(", ")}$flexLine"
-                    setTextColor(Color.WHITE)
-                    textSize = 11.5f
-                    setPadding(0, dpToPx(4), 0, 0)
-                }
-                contentCol.addView(unitView)
-            }
-
-            val augmentView = TextView(this).apply {
-                text = "\n★ LÕI CÔNG NGHỆ GỢI Ý:\n• ${pinned.augments.joinToString("\n• ")}"
-                setTextColor(Color.parseColor("#4ADE80"))
-                textSize = 11.5f
-            }
-            contentCol.addView(augmentView)
-        }
-
-        scrollView.addView(contentCol)
-        container.addView(scrollView)
-        return container
     }
-
-    private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
-        super.onDestroy()
         isRunning = false
-        rootContainer?.let {
-            if (it.isAttachedToWindow) {
-                windowManager.removeView(it)
-            }
+        runningFlow.value = false
+        listOf(drawer, bubble, panel).forEach { view ->
+            if (view != null && view.isAttachedToWindow) runCatching { windowManager.removeView(view) }
         }
+        super.onDestroy()
     }
 }

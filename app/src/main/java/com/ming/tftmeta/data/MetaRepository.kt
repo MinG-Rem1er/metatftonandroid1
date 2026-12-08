@@ -1,0 +1,436 @@
+package com.ming.tftmeta.data
+
+import android.content.Context
+import com.ming.tftmeta.model.*
+import com.ming.tftmeta.util.TierCalculator
+import com.ming.tftmeta.util.VietnameseText
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Single source of truth for the UI and the overlay. Parses both schema v2 and the legacy
+ * schema, keeps immutable snapshots in StateFlows, and never loses the user's pinned comp.
+ */
+object MetaRepository {
+
+    private val _catalog = MutableStateFlow(MetaCatalog())
+    val catalog: StateFlow<MetaCatalog> = _catalog.asStateFlow()
+
+    private val _comps = MutableStateFlow<List<TeamComp>>(emptyList())
+    val comps: StateFlow<List<TeamComp>> = _comps.asStateFlow()
+
+    private val _profiles = MutableStateFlow<List<ChampionProfile>>(emptyList())
+    val profiles: StateFlow<List<ChampionProfile>> = _profiles.asStateFlow()
+
+    private val _pinnedComp = MutableStateFlow<TeamComp?>(null)
+    val pinnedComp: StateFlow<TeamComp?> = _pinnedComp.asStateFlow()
+
+    private val _syncInfo = MutableStateFlow(SyncInfo())
+    val syncInfo: StateFlow<SyncInfo> = _syncInfo.asStateFlow()
+
+    private val _locale = MutableStateFlow(AppLocale.VI)
+    val locale: StateFlow<AppLocale> = _locale.asStateFlow()
+
+    fun setLocale(locale: AppLocale) {
+        _locale.value = locale
+    }
+
+    fun setSyncing(syncing: Boolean) {
+        _syncInfo.value = _syncInfo.value.copy(isSyncing = syncing)
+    }
+
+    /** Loads local data first so the app is never blank while the network is working. */
+    suspend fun initialize(context: Context): Result<SyncResult> {
+        val local = MetaSyncManager.loadCached(context) ?: MetaSyncManager.loadBootstrap(context)
+        if (local != null) runCatching { hydrate(local) }
+        return MetaSyncManager.sync(context).also { result ->
+            result.onSuccess { sync ->
+                if (runCatching { hydrate(sync.rawJson) }.isFailure) {
+                    _syncInfo.value = _syncInfo.value.copy(error = "Dữ liệu tải về không đúng định dạng, dùng dữ liệu cũ")
+                }
+                val label = if (sync.fromCache) "Offline" else "Online"
+                _syncInfo.value = SyncInfo(
+                    statusText = "${catalog.value.setName} • Patch ${catalog.value.patch} • ${sync.sourceName} ($label)",
+                    lastSyncMillis = System.currentTimeMillis(),
+                    sources = sync.statuses,
+                    isFromCache = sync.fromCache
+                )
+            }.onFailure { error ->
+                _syncInfo.value = _syncInfo.value.copy(
+                    statusText = "Offline • ${catalog.value.setName.ifBlank { "dữ liệu mặc định" }}",
+                    error = error.message
+                )
+            }
+        }
+    }
+
+    suspend fun refresh(context: Context): Result<SyncResult> {
+        setSyncing(true)
+        return try {
+            MetaSyncManager.sync(context, force = true).also { result ->
+                result.onSuccess { sync ->
+                    runCatching { hydrate(sync.rawJson) }
+                    _syncInfo.value = SyncInfo(
+                        statusText = "${catalog.value.setName} • Patch ${catalog.value.patch} • ${sync.sourceName}",
+                        lastSyncMillis = System.currentTimeMillis(),
+                        sources = sync.statuses,
+                        isFromCache = sync.fromCache
+                    )
+                }.onFailure { _syncInfo.value = _syncInfo.value.copy(error = it.message) }
+            }
+        } finally {
+            setSyncing(false)
+        }
+    }
+
+    fun hydrate(rawJson: String) {
+        val root = JSONObject(rawJson)
+        val previousPinId = _pinnedComp.value?.id
+
+        val champions = parseChampions(root)
+        val traits = parseTraits(root)
+        val items = parseItems(root)
+        val augments = parseAugments(root)
+
+        val best = Triple(
+            augments.maxOfOrNull { it.winRate } ?: 0.0,
+            augments.maxOfOrNull { it.top4Rate } ?: 0.0,
+            augments.maxOfOrNull { it.pickRate } ?: 0.0
+        )
+        val resolvedAugments = augments.map { aug ->
+            if (aug.tier == AugmentTier.UNKNOWN) {
+                aug.copy(tier = TierCalculator.tierFor(aug.winRate, aug.top4Rate, aug.pickRate, best))
+            } else aug
+        }
+
+        _catalog.value = MetaCatalog(
+            schemaVersion = root.optInt("schemaVersion", 1),
+            patch = root.optString("patch", ""),
+            setNumber = root.optInt("setNumber", 0),
+            setName = root.optString("setName", "TFT"),
+            source = root.optString("source", ""),
+            updatedAt = root.optString("updatedAt", ""),
+            sampleSize = root.optInt("sampleSize", 0),
+            champions = champions,
+            traits = traits,
+            items = items,
+            augments = resolvedAugments
+        )
+
+        val comps = parseComps(root, champions)
+        val profiles = parseProfiles(root, champions)
+        _comps.value = comps
+        _profiles.value = profiles
+        _pinnedComp.value = comps.firstOrNull { it.id == previousPinId }
+            ?: comps.firstOrNull()
+            ?: _pinnedComp.value
+    }
+
+    // ---------------------------------------------------------------- parsing
+
+    private fun parseChampions(root: JSONObject): List<Champion> {
+        val arr = root.optJSONArray("champions") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("id", "").ifBlank { return@mapNotNull null }
+            Champion(
+                id = id,
+                nameVi = o.optString("nameVi", o.optString("name", id)),
+                nameEn = o.optString("nameEn", o.optString("nameVi", o.optString("name", id))),
+                cost = o.optInt("cost", 3).coerceIn(1, 5),
+                traits = o.optJSONArray("traits").toStringList(),
+                icon = o.optString("icon", o.optString("squareIcon", "")),
+                squareIcon = o.optString("squareIcon", o.optString("icon", "")),
+                role = parseRole(o.optString("role", "")),
+                top4Rate = safeDouble(o, "top4Rate"),
+                winRate = safeDouble(o, "winRate"),
+                pickRate = safeDouble(o, "pickRate"),
+                avgPlace = safeDouble(o, "avgPlace")
+            )
+        }
+    }
+
+    private fun parseTraits(root: JSONObject): List<TraitInfo> {
+        val arr = root.optJSONArray("traits") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("id", "").ifBlank { return@mapNotNull null }
+            TraitInfo(
+                id = id,
+                nameVi = o.optString("nameVi", o.optString("name", id)),
+                nameEn = o.optString("nameEn", o.optString("nameVi", o.optString("name", id))),
+                icon = o.optString("icon", "")
+            )
+        }
+    }
+
+    private fun parseItems(root: JSONObject): List<ItemInfo> {
+        val arr = root.optJSONArray("items") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("id", "").ifBlank { return@mapNotNull null }
+            ItemInfo(
+                id = id,
+                nameVi = o.optString("nameVi", o.optString("name", id)),
+                nameEn = o.optString("nameEn", o.optString("nameVi", o.optString("name", id))),
+                icon = o.optString("icon", ""),
+                components = o.optJSONArray("components").toStringList(),
+                isAugment = o.optBoolean("isAugment", false)
+            )
+        }
+    }
+
+    private fun parseAugments(root: JSONObject): List<AugmentInfo> {
+        val arr = root.optJSONArray("augments") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("id", "").ifBlank { return@mapNotNull null }
+            val rank = when (o.optString("rank", "gold").lowercase()) {
+                "silver" -> AugmentRank.SILVER
+                "prismatic" -> AugmentRank.PRISMATIC
+                else -> AugmentRank.GOLD
+            }
+            val win = safeDouble(o, "winRate")
+            val top4 = safeDouble(o, "top4Rate")
+            val pick = safeDouble(o, "pickRate")
+            val tierName = o.optString("tier", "").uppercase()
+            // A heuristic tier without a ranked sample would mislead the player during a game.
+            val tier = if (win <= 0.0 && top4 <= 0.0 && pick <= 0.0) AugmentTier.UNKNOWN
+            else runCatching { AugmentTier.valueOf(tierName) }.getOrDefault(AugmentTier.UNKNOWN)
+            AugmentInfo(
+                id = id,
+                nameVi = o.optString("nameVi", o.optString("name", id)),
+                nameEn = o.optString("nameEn", o.optString("nameVi", o.optString("name", id))),
+                icon = o.optString("icon", ""),
+                rank = rank,
+                tier = tier,
+                winRate = win,
+                top4Rate = top4,
+                pickRate = pick,
+                avgPlace = safeDouble(o, "avgPlace")
+            )
+        }
+    }
+
+    private fun parseComps(root: JSONObject, champions: List<Champion>): List<TeamComp> {
+        val arr = root.optJSONArray("teamComps") ?: return emptyList()
+        val byId = champions.associateBy { it.id }
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val boardArr = o.optJSONArray("board") ?: JSONArray()
+            val board = (0 until boardArr.length()).mapNotNull { b ->
+                val u = boardArr.optJSONObject(b) ?: return@mapNotNull null
+                val id = u.optString("id", "").ifBlank { return@mapNotNull null }
+                val champion = byId[id] ?: Champion(
+                    id = id,
+                    nameVi = u.optString("name", id),
+                    nameEn = u.optString("name", id),
+                    cost = u.optInt("cost", 3).coerceIn(1, 5),
+                    traits = u.optJSONArray("traits").toStringList()
+                )
+                BoardUnit(
+                    champion = champion,
+                    row = u.optInt("row", 0).coerceIn(0, 3),
+                    col = u.optInt("col", b % 7).coerceIn(0, 6),
+                    isThreeStar = u.optBoolean("isThreeStar", false),
+                    isCarry = u.optBoolean("isCarry", false),
+                    items = u.optJSONArray("items").toStringList(),
+                    flexItems = u.optJSONArray("flexItems").toStringList()
+                )
+            }
+            if (board.isEmpty()) return@mapNotNull null
+            TeamComp(
+                id = o.optString("id", "comp_$i").ifBlank { "comp_$i" },
+                name = o.optString("name", "Đội hình Meta").ifBlank { "Đội hình Meta" },
+                tier = parseTier(o.optString("tier", "A")),
+                playstyle = o.optString("playstyle", "Fast 8"),
+                top4Rate = safeDouble(o, "top4Rate"),
+                winRate = safeDouble(o, "winRate"),
+                avgPlace = safeDouble(o, "avgPlace"),
+                pickRate = safeDouble(o, "pickRate"),
+                coreTraits = o.optJSONArray("coreTraits").toStringList(),
+                augments = o.optJSONArray("augments").toStringList(),
+                carouselPriority = o.optJSONArray("carouselPriority").toStringList(),
+                earlyGameNote = o.optString("earlyGameNote", ""),
+                board = board
+            )
+        }
+    }
+
+    private fun parseProfiles(root: JSONObject, champions: List<Champion>): List<ChampionProfile> {
+        val arr = root.optJSONArray("championItemProfiles") ?: return emptyList()
+        val byId = champions.associateBy { it.id }
+        val byName = champions.associateBy { VietnameseText.normalize(it.nameVi) }
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("championId", "")
+            val name = o.optString("championName", "")
+            val champion = byId[id] ?: byName[VietnameseText.normalize(name)]
+            val combosArr = o.optJSONArray("itemCombos") ?: JSONArray()
+            val combos = (0 until combosArr.length()).mapNotNull { c ->
+                val co = combosArr.optJSONObject(c) ?: return@mapNotNull null
+                ItemComboStat(
+                    items = co.optJSONArray("items").toStringList(),
+                    winRate = safeDouble(co, "winRate"),
+                    pickRate = safeDouble(co, "pickRate"),
+                    games = co.optInt("games", 0)
+                )
+            }.filter { it.items.isNotEmpty() }
+            ChampionProfile(
+                championId = id.ifBlank { champion?.id ?: name },
+                championName = name.ifBlank { champion?.nameVi ?: id },
+                cost = o.optInt("cost", champion?.cost ?: 3).coerceIn(1, 5),
+                traits = o.optJSONArray("traits").toStringList().ifEmpty { champion?.traits ?: emptyList() },
+                top4Rate = safeDouble(o, "top4Rate", champion?.top4Rate ?: 0.0),
+                winRate = safeDouble(o, "winRate", champion?.winRate ?: 0.0),
+                pickRate = safeDouble(o, "pickRate", champion?.pickRate ?: 0.0),
+                avgPlace = safeDouble(o, "avgPlace"),
+                bisItems = o.optJSONArray("bisItems").toStringList(),
+                flexItems = o.optJSONArray("flexItems").toStringList(),
+                itemCombos = combos
+            )
+        }
+    }
+
+    private fun parseTier(value: String): CompTier = when (value.uppercase()) {
+        "S" -> CompTier.S
+        "B" -> CompTier.B
+        "C" -> CompTier.C
+        "D" -> CompTier.D
+        else -> CompTier.A
+    }
+
+    private fun parseRole(value: String): UnitRole = when (value.uppercase()) {
+        "AP_CARRY", "AP", "CASTER", "MAGE", "SPELLWEAVER" -> UnitRole.AP_CARRY
+        "TANK", "JUGGERNAUT", "WARDEN", "BRUISER", "VANGUARD" -> UnitRole.TANK
+        "UTILITY", "SUPPORT" -> UnitRole.UTILITY
+        else -> UnitRole.AD_CARRY
+    }
+
+    private fun JSONArray?.toStringList(): List<String> {
+        if (this == null) return emptyList()
+        return buildList {
+            for (i in 0 until length()) {
+                val value = optString(i, "").trim()
+                if (value.isNotEmpty() && value != "null") add(value)
+            }
+        }
+    }
+
+    private fun safeDouble(obj: JSONObject, key: String, default: Double = 0.0): Double {
+        val value = obj.optDouble(key, default)
+        return if (value.isNaN() || value.isInfinite()) default else value
+    }
+
+    // ---------------------------------------------------------------- lookups
+
+    fun champion(id: String): Champion? = catalog.value.champions.firstOrNull { it.id == id }
+
+    fun item(idOrName: String): ItemInfo? = catalog.value.items.firstOrNull {
+        it.id == idOrName || VietnameseText.normalize(it.nameVi) == VietnameseText.normalize(idOrName) ||
+            VietnameseText.normalize(it.nameEn) == VietnameseText.normalize(idOrName)
+    }
+
+    fun augment(idOrName: String): AugmentInfo? = catalog.value.augments.firstOrNull {
+        it.id == idOrName || VietnameseText.normalize(it.nameVi) == VietnameseText.normalize(idOrName) ||
+            VietnameseText.normalize(it.nameEn) == VietnameseText.normalize(idOrName)
+    }
+
+    fun displayItem(idOrName: String, locale: AppLocale = _locale.value): String =
+        item(idOrName)?.name(locale) ?: idOrName
+
+    fun displayTrait(idOrName: String, locale: AppLocale = _locale.value): String =
+        catalog.value.traits.firstOrNull {
+            it.id == idOrName || VietnameseText.normalize(it.nameVi) == VietnameseText.normalize(idOrName) ||
+                VietnameseText.normalize(it.nameEn) == VietnameseText.normalize(idOrName)
+        }?.name(locale) ?: idOrName.replaceFirst(Regex("^\\d+\\s+"), "")
+
+    fun profileFor(championId: String): ChampionProfile? =
+        profiles.value.firstOrNull {
+            it.championId == championId ||
+                VietnameseText.normalize(it.championName) == VietnameseText.normalize(champion(championId)?.nameVi ?: "")
+        }
+
+    fun compsForChampion(championId: String): List<TeamComp> =
+        comps.value.filter { comp -> comp.board.any { it.champion.id == championId } }
+            .sortedBy { it.avgPlace }
+
+    fun championFromOcr(name: String): Champion? {
+        val key = VietnameseText.normalizeOcr(name)
+        if (key.isEmpty()) return null
+        return catalog.value.champions.firstOrNull { champion ->
+            VietnameseText.normalizeOcr(champion.nameVi) == key ||
+                VietnameseText.normalizeOcr(champion.nameEn) == key ||
+                champion.id.equals(name, ignoreCase = true)
+        } ?: catalog.value.champions.firstOrNull { champion ->
+            val a = VietnameseText.normalizeOcr(champion.nameVi)
+            val b = VietnameseText.normalizeOcr(champion.nameEn)
+            (a.length >= 4 && (a.contains(key) || key.contains(a))) ||
+                (b.length >= 4 && (b.contains(key) || key.contains(b)))
+        }
+    }
+
+    fun augmentFromOcr(name: String): AugmentInfo? {
+        val key = VietnameseText.normalizeOcr(name)
+        if (key.isEmpty()) return null
+        return catalog.value.augments.firstOrNull { VietnameseText.normalizeOcr(it.nameVi) == key } ?:
+            catalog.value.augments.firstOrNull { aug ->
+                VietnameseText.normalizeOcr(aug.nameVi).let { it.length >= 5 && (it.contains(key) || key.contains(it)) }
+            }
+    }
+
+    // ---------------------------------------------------------------- actions
+
+    fun pin(comp: TeamComp) {
+        _pinnedComp.value = comp
+    }
+
+    fun cyclePinnedComp(delta: Int): TeamComp? {
+        val list = _comps.value
+        if (list.isEmpty()) return null
+        val current = list.indexOfFirst { it.id == _pinnedComp.value?.id }.coerceAtLeast(0)
+        val next = list[(current + delta + list.size) % list.size]
+        _pinnedComp.value = next
+        return next
+    }
+
+    fun recommendComps(selectedChampIds: Set<String>, selectedItems: Set<String>): List<CompMatchResult> {
+        if (_comps.value.isEmpty()) return emptyList()
+        val selectedItemIds = selectedItems.map { item(it)?.id ?: it }.toSet()
+
+        return _comps.value.map { comp ->
+            val matchedChamps = comp.board.map { it.champion }.filter { it.id in selectedChampIds }
+            val allItems = comp.board.flatMap { it.items + it.flexItems }
+                .map { item(it)?.id ?: it }.toSet()
+            val matchedItemKeys = selectedItemIds.filter { it in allItems }
+
+            val champScore = if (selectedChampIds.isEmpty()) 0.0
+            else matchedChamps.size.toDouble() / comp.board.size.toDouble() * 65.0
+            val itemScore = if (selectedItemIds.isEmpty()) 0.0
+            else matchedItemKeys.size.toDouble() / selectedItemIds.size.toDouble() * 35.0
+
+            val percent = when {
+                selectedChampIds.isNotEmpty() && selectedItemIds.isNotEmpty() -> champScore + itemScore
+                selectedChampIds.isNotEmpty() -> matchedChamps.size.toDouble() / comp.board.size.toDouble() * 100.0
+                selectedItemIds.isNotEmpty() -> matchedItemKeys.size.toDouble() / selectedItemIds.size.toDouble() * 100.0
+                else -> 0.0
+            }.toInt().coerceIn(0, 100)
+
+            val missing = comp.board.map { it.champion }.filter { it.id !in selectedChampIds }
+            val itemHolder = matchedChamps.firstOrNull { !it.id.contains("carry", true) && it.cost <= 3 }
+                ?: matchedChamps.firstOrNull { it.cost <= 3 }
+
+            CompMatchResult(
+                comp = comp,
+                matchedChampions = matchedChamps,
+                matchedItems = matchedItemKeys.map { displayItem(it) },
+                missingChampions = missing,
+                matchPercent = percent,
+                itemHolder = itemHolder
+            )
+        }.sortedWith(compareByDescending<CompMatchResult> { it.matchPercent }.thenBy { it.comp.avgPlace })
+    }
+}

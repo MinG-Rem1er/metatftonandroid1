@@ -1,234 +1,148 @@
 package com.ming.tftmeta.data
 
 import android.content.Context
-import com.ming.tftmeta.model.*
+import com.ming.tftmeta.model.SourceStatus
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
+data class SyncResult(
+    val rawJson: String,
+    val sourceName: String,
+    val fromCache: Boolean,
+    val statuses: List<SourceStatus>,
+    val elapsedMillis: Long
+)
+
+/** Downloads meta_data.json with multiple independent sources plus an offline cache/bootstrap. */
 object MetaSyncManager {
 
-    private const val PREFS_NAME = "tft_meta_cache_v6"
-    private const val KEY_CACHED_JSON = "cached_meta_json"
+    private const val PREFS_NAME = "tft_meta_sync_v2"
+    private const val KEY_LAST_SYNC = "last_sync_millis"
+    private const val CACHE_FILE = "meta_cache.json"
+    private const val BOOTSTRAP_ASSET = "meta_data_bootstrap.json"
+    private const val SYNC_INTERVAL_MS = 24L * 60 * 60 * 1000
 
-    const val DEFAULT_META_URL =
+    private const val RAW_URL =
         "https://raw.githubusercontent.com/MinG-Rem1er/metatftonandroid1/main/data/meta_data.json"
-    private const val API_META_URL =
+    private const val API_URL =
         "https://api.github.com/repos/MinG-Rem1er/metatftonandroid1/contents/data/meta_data.json?ref=main"
+    private const val CDN_URL =
+        "https://cdn.jsdelivr.net/gh/MinG-Rem1er/metatftonandroid1@main/data/meta_data.json"
 
-    private data class HttpResponse(val code: Int, val body: String?, val error: String? = null)
+    private data class HttpResult(val code: Int, val body: String?, val error: String? = null)
 
-    fun loadCachedMeta(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val cached = prefs.getString(KEY_CACHED_JSON, null) ?: return false
-        return runCatching { applyMetaJson(cached) }.isSuccess
+    fun shouldSync(context: Context, force: Boolean): Boolean {
+        if (force) return true
+        val last = prefs(context).getLong(KEY_LAST_SYNC, 0L)
+        return System.currentTimeMillis() - last >= SYNC_INTERVAL_MS
     }
 
-    suspend fun syncFromRemote(context: Context): Result<String> = withContext(Dispatchers.IO) {
-        try {
-            val freshRawUrl = "$DEFAULT_META_URL?t=${System.currentTimeMillis()}"
-            val rawRes = httpGetWithStatus(freshRawUrl)
-            if (rawRes.code == 200 && rawRes.body != null && isValidMetaJson(rawRes.body)) {
-                saveCache(context, rawRes.body)
-                val summary = applyMetaJson(rawRes.body)
-                return@withContext Result.success(summary)
-            }
+    fun loadCached(context: Context): String? = runCatching {
+        val file = File(context.filesDir, CACHE_FILE)
+        if (!file.exists()) null else file.readText(Charsets.UTF_8).takeIf(::isValidMetaJson)
+    }.getOrNull()
 
-            val apiRes = httpGetWithStatus(
-                API_META_URL,
-                acceptHeader = "application/vnd.github.v3.raw"
-            )
-            if (apiRes.code == 200 && apiRes.body != null && isValidMetaJson(apiRes.body)) {
-                saveCache(context, apiRes.body)
-                val summary = applyMetaJson(apiRes.body)
-                return@withContext Result.success(summary)
-            }
+    fun loadBootstrap(context: Context): String? = runCatching {
+        context.assets.open(BOOTSTRAP_ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            .takeIf(::isValidMetaJson)
+    }.getOrNull()
 
-            // Fallback về dữ liệu cache (nếu có) hoặc dữ liệu mặc định trong TftRepository
-            val hasCache = loadCachedMeta(context)
-            val fallbackLabel = if (hasCache) "Dùng dữ liệu cache" else "Dùng dữ liệu mặc định"
-            val errMsg = if (rawRes.code <= 0 && apiRes.code <= 0) {
-                val reason = rawRes.error ?: apiRes.error ?: "Mất kết nối mạng"
-                "Mất mạng ($reason) - $fallbackLabel"
-            } else {
-                "Lỗi HTTP (RAW:${rawRes.code} / API:${apiRes.code}) - $fallbackLabel"
+    suspend fun sync(context: Context, force: Boolean = false): Result<SyncResult> = withContext(Dispatchers.IO) {
+        val started = System.currentTimeMillis()
+        val statuses = mutableListOf<SourceStatus>()
+
+        if (!shouldSync(context, force) && !force) {
+            val cached = loadCached(context)
+            if (cached != null) {
+                return@withContext Result.success(
+                    SyncResult(cached, "Cache (còn hạn)", true, listOf(SourceStatus("Cache", "ok")), 0L)
+                )
             }
-            TftRepository.syncStatusText.value = errMsg
-            Result.failure(Exception(errMsg))
-        } catch (e: Exception) {
-            val hasCache = loadCachedMeta(context)
-            val fallbackLabel = if (hasCache) "Dùng dữ liệu cache" else "Dùng dữ liệu mặc định"
-            val errMsg = "Lỗi đồng bộ (${e.message ?: "Không xác định"}) - $fallbackLabel"
-            TftRepository.syncStatusText.value = errMsg
-            Result.failure(e)
+        }
+
+        val urls = listOf(
+            Triple("GitHub Raw", RAW_URL, "application/json"),
+            Triple("GitHub API", API_URL, "application/vnd.github.v3.raw"),
+            Triple("jsDelivr", CDN_URL, "application/json")
+        )
+        for ((name, baseUrl, accept) in urls) {
+            val url = if (name == "GitHub Raw") "$baseUrl?t=$started" else baseUrl
+            var lastError = ""
+            repeat(2) { attempt ->
+                val res = httpGet(url, accept)
+                if (res.code == 200 && res.body != null && isValidMetaJson(res.body)) {
+                    saveCache(context, res.body)
+                    statuses.add(SourceStatus(name, "ok", "HTTP 200"))
+                    return@withContext Result.success(
+                        SyncResult(res.body, name, false, statuses, System.currentTimeMillis() - started)
+                    )
+                }
+                lastError = if (res.code > 0) "HTTP ${res.code}" else (res.error ?: "lỗi mạng")
+                if (attempt == 0 && (res.code >= 500 || res.code <= 0)) delay(450L)
+            }
+            statuses.add(SourceStatus(name, "failed", lastError))
+        }
+
+        // Offline fallbacks never throw: cached file first, then the bundled asset.
+        loadCached(context)?.let {
+            statuses.add(SourceStatus("Cache", "ok", "dữ liệu đã lưu trước đó"))
+            return@withContext Result.success(SyncResult(it, "Cache", true, statuses, System.currentTimeMillis() - started))
+        }
+        loadBootstrap(context)?.let {
+            statuses.add(SourceStatus("Bundled asset", "ok", "dữ liệu đi kèm APK"))
+            return@withContext Result.success(SyncResult(it, "Bundled asset", true, statuses, System.currentTimeMillis() - started))
+        }
+
+        val message = "Không tải được dữ liệu Meta (${statuses.joinToString(", ") { "${it.name}: ${it.detail}" }})"
+        Result.failure(IllegalStateException(message))
+    }
+
+    internal fun isValidMetaJson(body: String): Boolean = runCatching {
+        val root = JSONObject(body)
+        val hasCatalog = (root.optJSONArray("champions")?.length() ?: 0) > 0
+        val hasComps = (root.optJSONArray("teamComps")?.length() ?: 0) > 0
+        val hasProfiles = (root.optJSONArray("championItemProfiles")?.length() ?: 0) > 0
+        hasCatalog || hasComps || hasProfiles
+    }.getOrDefault(false)
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private fun saveCache(context: Context, body: String) {
+        runCatching {
+            val file = File(context.filesDir, CACHE_FILE)
+            val tmp = File(context.filesDir, "$CACHE_FILE.tmp")
+            tmp.writeText(body, Charsets.UTF_8)
+            if (file.exists()) file.delete()
+            tmp.renameTo(file)
+            prefs(context).edit().putLong(KEY_LAST_SYNC, System.currentTimeMillis()).apply()
         }
     }
 
-    private fun isValidMetaJson(body: String): Boolean {
-        return runCatching {
-            val root = JSONObject(body)
-            val hasComps = (root.optJSONArray("teamComps")?.length() ?: 0) > 0
-            val hasItems = (root.optJSONArray("championItemProfiles")?.length() ?: 0) > 0
-            hasComps || hasItems
-        }.getOrDefault(false)
-    }
-
-    private fun saveCache(context: Context, body: String) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_CACHED_JSON, body).apply()
-    }
-
-    private fun httpGetWithStatus(urlStr: String, acceptHeader: String = "application/json"): HttpResponse {
-        var conn: HttpURLConnection? = null
+    private fun httpGet(urlStr: String, accept: String): HttpResult {
+        var connection: HttpURLConnection? = null
         return try {
-            conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 12000
-                readTimeout = 12000
+            connection = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 12_000
+                readTimeout = 15_000
                 requestMethod = "GET"
                 useCaches = false
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "TFTMetaCompanion-Android")
-                setRequestProperty("Accept", acceptHeader)
+                setRequestProperty("User-Agent", "TFTMetaCompanion-Android/0.4")
+                setRequestProperty("Accept", accept)
                 setRequestProperty("Cache-Control", "no-cache")
             }
-            val code = conn.responseCode
-            val text = if (code == 200) {
-                conn.inputStream.bufferedReader().use { it.readText() }
-            } else null
-            HttpResponse(code, text)
+            val code = connection.responseCode
+            val body = if (code == 200) connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() } else null
+            HttpResult(code, body)
         } catch (e: Exception) {
-            HttpResponse(-1, null, e.javaClass.simpleName)
+            HttpResult(-1, null, e.javaClass.simpleName + ": " + (e.message ?: ""))
         } finally {
-            conn?.disconnect()
+            connection?.disconnect()
         }
-    }
-
-    private fun JSONArray?.toStringList(): List<String> {
-        if (this == null) return emptyList()
-        return buildList {
-            for (i in 0 until length()) {
-                val item = optString(i, "").trim()
-                if (item.isNotEmpty() && item != "null") add(item)
-            }
-        }
-    }
-
-    private fun JSONObject.safeDouble(key: String, default: Double): Double {
-        val v = optDouble(key, default)
-        return if (v.isNaN() || v.isInfinite()) default else v
-    }
-
-    private fun applyMetaJson(rawJson: String): String {
-        val root = JSONObject(rawJson)
-        val setName = root.optString("setName", "TFT Set")
-        val source = root.optString("source", "GitHub Sync")
-
-        val compsArr = root.optJSONArray("teamComps")
-        if (compsArr != null && compsArr.length() > 0) {
-            val parsedComps = mutableListOf<TeamComp>()
-            val seenCompIds = mutableSetOf<String>()
-            for (i in 0 until compsArr.length()) {
-                val cObj = compsArr.optJSONObject(i) ?: continue
-                val tier = when (cObj.optString("tier", "A").uppercase()) {
-                    "S" -> CompTier.S
-                    "B" -> CompTier.B
-                    else -> CompTier.A
-                }
-                val boardArr = cObj.optJSONArray("board") ?: JSONArray()
-                val boardUnits = mutableListOf<BoardUnit>()
-                for (b in 0 until boardArr.length()) {
-                    val uObj = boardArr.optJSONObject(b) ?: continue
-                    val champ = Champion(
-                        id = uObj.optString("id", "unit_$b").ifBlank { "unit_$b" },
-                        name = uObj.optString("name", "Unit").ifBlank { "Unit" },
-                        cost = uObj.optInt("cost", 3).coerceIn(1, 5),
-                        traits = uObj.optJSONArray("traits").toStringList()
-                    )
-                    boardUnits.add(
-                        BoardUnit(
-                            champion = champ,
-                            row = uObj.optInt("row", 0).coerceIn(0, 3),
-                            col = uObj.optInt("col", b % 7).coerceIn(0, 6),
-                            isThreeStar = uObj.optBoolean("isThreeStar", false),
-                            isCarry = uObj.optBoolean("isCarry", false),
-                            items = uObj.optJSONArray("items").toStringList(),
-                            flexItems = uObj.optJSONArray("flexItems").toStringList()
-                        )
-                    )
-                }
-                if (boardUnits.isNotEmpty()) {
-                    val baseId = cObj.optString("id", "comp_$i").ifBlank { "comp_$i" }
-                    val uniqueId = if (seenCompIds.add(baseId)) baseId else "${baseId}_$i"
-                    parsedComps.add(
-                        TeamComp(
-                            id = uniqueId,
-                            name = cObj.optString("name", "Đội hình Meta").ifBlank { "Đội hình Meta" },
-                            tier = tier,
-                            playstyle = cObj.optString("playstyle", "Fast 8"),
-                            top4Rate = cObj.safeDouble("top4Rate", 53.0),
-                            winRate = cObj.safeDouble("winRate", 12.5),
-                            avgPlace = cObj.safeDouble("avgPlace", 4.15),
-                            coreTraits = cObj.optJSONArray("coreTraits").toStringList(),
-                            augments = cObj.optJSONArray("augments").toStringList(),
-                            carouselPriority = cObj.optJSONArray("carouselPriority").toStringList(),
-                            earlyGameNote = cObj.optString("earlyGameNote", ""),
-                            board = boardUnits
-                        )
-                    )
-                }
-            }
-            if (parsedComps.isNotEmpty()) {
-                TftRepository.teamComps.clear()
-                TftRepository.teamComps.addAll(parsedComps)
-                TftRepository.pinnedComp.value = parsedComps.first()
-            }
-        }
-
-        val profilesArr = root.optJSONArray("championItemProfiles")
-        if (profilesArr != null && profilesArr.length() > 0) {
-            val parsedBuilds = mutableListOf<ChampionItemBuild>()
-            val seenChampIds = mutableSetOf<String>()
-            for (i in 0 until profilesArr.length()) {
-                val obj = profilesArr.optJSONObject(i) ?: continue
-                val name = obj.optString("championName", "").trim()
-                if (name.isBlank()) continue
-                val rawId = obj.optString("championId", name.lowercase()).ifBlank { name.lowercase() }
-                val uniqueId = if (seenChampIds.add(rawId)) rawId else "${rawId}_$i"
-                val cost = obj.optInt("cost", 4).coerceIn(1, 5)
-                val traits = obj.optJSONArray("traits").toStringList()
-                val bisItems = obj.optJSONArray("bisItems").toStringList()
-                val flexItems = obj.optJSONArray("flexItems").toStringList()
-                val top4 = obj.safeDouble("top4Rate", 52.0)
-
-                val existing = TftRepository.championItemBuilds.find {
-                    it.champion.name.equals(name, ignoreCase = true)
-                }
-                parsedBuilds.add(
-                    ChampionItemBuild(
-                        champion = existing?.champion?.copy(id = uniqueId)
-                            ?: Champion(uniqueId, name, cost, traits, UnitRole.AD_CARRY),
-                        bisItems = bisItems.ifEmpty { existing?.bisItems ?: emptyList() },
-                        flexItems = flexItems.ifEmpty { existing?.flexItems ?: emptyList() },
-                        top4Rate = top4,
-                        avgPlaceDelta = existing?.avgPlaceDelta ?: "-0.30",
-                        itemNote = existing?.itemNote ?: "Thống kê tự động ($source).",
-                        bestComps = existing?.bestComps ?: listOf(
-                            TftRepository.teamComps.firstOrNull()?.name ?: "Đội hình Meta"
-                        )
-                    )
-                )
-            }
-            if (parsedBuilds.isNotEmpty()) {
-                TftRepository.championItemBuilds.clear()
-                TftRepository.championItemBuilds.addAll(parsedBuilds)
-            }
-        }
-
-        val status = "Đã đồng bộ: $setName ($source)"
-        TftRepository.syncStatusText.value = status
-        return status
     }
 }

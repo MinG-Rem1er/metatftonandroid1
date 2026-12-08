@@ -1,6 +1,5 @@
 package com.ming.tftmeta.ocr
 
-import com.ming.tftmeta.model.GameSnapshot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

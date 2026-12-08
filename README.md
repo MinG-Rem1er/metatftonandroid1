@@ -21,7 +21,7 @@ gradle assembleDebug --no-daemon
 ```
 
 APK đầu ra: `app/build/outputs/apk/debug/app-debug.apk`.
-Có thể mở整个 project bằng Android Studio rồi chạy **Run > Run 'app'**.
+Có thể mở toàn bộ project bằng Android Studio rồi chạy **Run > Run 'app'**. Assets khởi động nằm tại `app/src/main/assets/meta_data_bootstrap.json` để app hiển thị dữ liệu ngay cả khi chưa có mạng.
 
 ## CI
 
@@ -92,6 +92,13 @@ score = 0.5 * normalizedWin + 0.3 * normalizedTop4 + 0.2 * normalizedPick
 `normalizedWin = (win - minWin) / (maxWin - minWin)`, tương tự cho Top 4 và pick rate. Nếu chỉ có một lõi có mẫu (hoặc các giá trị bằng nhau), dùng mốc cố định đã clamp về `[0, 1]`: `win/25`, `(top4-40)/25`, `pick/15`.
 
 `S >= 0.85`, `A >= 0.70`, `B >= 0.55`, `C >= 0.40`, còn lại `D`. Hạng lõi (silver/gold/prismatic) tự nhận diện từ `apiName`, icon hoặc tên; mặc định `gold`. Khi `sampleSize == 0`, dùng tier theo hạng (`silver=C`, `gold=B`, `prismatic=A`) và gắn `tierBasis: heuristic (rank default, no ranked sample)`.
+
+## Overlay trong trận
+
+- Bong bóng vàng kéo thả được, bắn vào mép màn hình; bảng điều khiển 3 tab: **Đội hình đã ghim**, **Gợi ý xoay bài**, **Cài đặt** (bật/tắt đọc Shop, đọc Lõi, quét ngay).
+- `ScreenCaptureService` dùng `MediaProjection` + `ImageReader`, OCR ML Kit (Latin, hỗ trợ tiếng Việt) mỗi 1.8 giây; `ScreenRegionCalibrator` tính vùng cửa hàng/bàn cờ/lõi theo độ phân giải máy. Không gửi ảnh ra ngoài.
+- `OverlayDrawView` vẽ khung phát sáng lên 5 ô cửa hàng (`FLAG_NOT_TOUCHABLE`, không cản chạm) và badge `S/A/B/C/D` kèm AVP/Win lên 3 thẻ lõi. Tự ẩn khi rời màn hình chọn lõi.
+- Khi chưa có `RIOT_API_KEY`/`META_STATS_URL`, số liệu là heuristic (`sampleSize = 0`) nên UI hiện `—` thay vì `0.0%` và badge lõi hiện `?`.
 
 ## Quyền cần thiết
 

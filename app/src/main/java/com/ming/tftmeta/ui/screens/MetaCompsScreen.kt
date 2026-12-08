@@ -184,9 +184,9 @@ fun TeamCompCard(comp: TeamComp, patch: String, locale: AppLocale, onPin: () -> 
 
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatChip("Top 4", "${fmt(comp.top4Rate)}%", GreenPositive)
-                StatChip("Win", "${fmt(comp.winRate)}%", GoldAccent)
-                StatChip("AVP", fmt(comp.avgPlace), CyanAccent)
+                StatChip("Top 4", if (comp.top4Rate > 0) "${fmt(comp.top4Rate)}%" else "—", GreenPositive)
+                StatChip("Win", if (comp.winRate > 0) "${fmt(comp.winRate)}%" else "—", GoldAccent)
+                StatChip("AVP", if (comp.avgPlace > 0) fmt(comp.avgPlace) else "—", CyanAccent)
                 if (comp.pickRate > 0) StatChip("Pick", "${fmt(comp.pickRate)}%", TextPrimary)
             }
 
@@ -235,3 +235,7 @@ fun TeamCompCard(comp: TeamComp, patch: String, locale: AppLocale, onPin: () -> 
 }
 
 internal fun fmt(value: Double): String = String.format(java.util.Locale.US, "%.1f", value)
+
+/** Zero means "no ranked sample" in a heuristic payload, so don't show a misleading 0.0%. */
+internal fun fmtRate(value: Double): String =
+    if (value <= 0.0 && MetaRepository.catalog.value.sampleSize == 0) "—" else fmt(value)

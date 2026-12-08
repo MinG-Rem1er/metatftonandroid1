@@ -18,11 +18,13 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
-import androidx.core.ServiceCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
 import com.ming.tftmeta.R
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -48,7 +50,7 @@ class ScreenCaptureService : LifecycleService() {
         private const val SCAN_INTERVAL_MS = 1800L
     }
 
-    private val scope = androidx.lifecycle.lifecycleScope
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val scanMutex = Mutex()
     private var projection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
@@ -177,6 +179,7 @@ class ScreenCaptureService : LifecycleService() {
 
     override fun onDestroy() {
         jobs?.cancel()
+        scope.cancel()
         virtualDisplay?.release()
         imageReader?.close()
         projection?.stop()

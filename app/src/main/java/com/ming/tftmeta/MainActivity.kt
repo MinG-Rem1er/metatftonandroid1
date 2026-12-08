@@ -41,7 +41,7 @@ import com.ming.tftmeta.ui.screens.MetaCompsScreen
 import com.ming.tftmeta.ui.screens.SearchScreen
 import com.ming.tftmeta.ui.theme.*
 
-private enum class PermissionPrompt { OVERLAY, CAPTURE }
+enum class PermissionPrompt { OVERLAY, CAPTURE }
 
 class MainActivity : ComponentActivity() {
 
@@ -149,6 +149,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainApp(
     vm: AppViewModel,

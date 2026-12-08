@@ -23,7 +23,7 @@ import com.ming.tftmeta.data.MetaRepository
 import com.ming.tftmeta.model.ScreenKind
 import com.ming.tftmeta.ocr.GameStateBus
 import com.ming.tftmeta.ui.AppViewModel
-import com.ming.tftmeta.ui.components.StatChip
+import com.ming.tftmeta.ui.components.*
 import com.ming.tftmeta.ui.theme.*
 
 @OptIn(ExperimentalLayoutApi::class)

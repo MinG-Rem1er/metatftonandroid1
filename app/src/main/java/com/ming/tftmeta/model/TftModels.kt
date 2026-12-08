@@ -1,5 +1,7 @@
 package com.ming.tftmeta.model
 
+import com.ming.tftmeta.util.VietnameseText
+
 /** Text language used for names shown in the UI. */
 enum class AppLocale(val code: String, val label: String) {
     VI("vi_vn", "Tiếng Việt"),

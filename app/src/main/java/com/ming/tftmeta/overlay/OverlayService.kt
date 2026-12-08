@@ -21,7 +21,7 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.ServiceCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
@@ -29,6 +29,7 @@ import com.ming.tftmeta.R
 import com.ming.tftmeta.data.MetaRepository
 import com.ming.tftmeta.model.ScreenKind
 import com.ming.tftmeta.ocr.GameStateBus
+import com.ming.tftmeta.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -295,9 +296,9 @@ class OverlayService : LifecycleService() {
         }
         panel.addView(headerRow())
         panel.addView(tabRow())
-        panel.addView(ScrollView(this).apply {
+        panel.addView(ScrollView(this@OverlayService).apply {
             id = R.id.overlay_panel_content_host
-            addView(LinearLayout(this).apply {
+            addView(LinearLayout(this@OverlayService).apply {
                 id = R.id.overlay_panel_content
                 orientation = LinearLayout.VERTICAL
             })

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-08T17:19:49.468105+00:00",
+  "updatedAt": "2026-12-08T17:24:19.560180+00:00",
   "patch": "16.23.1",
   "tftPatch": "19.1",
   "setNumber": 19,
@@ -30,8 +30,8 @@
     },
     {
       "name": "Riot API",
-      "status": "skipped",
-      "detail": "RIOT_API_KEY chưa được cấu hình (dùng Blitz stats)"
+      "status": "failed",
+      "detail": "HTTP 401 - key hết hạn/sai (dev key hết hạn sau 24h), hãy tạo key mới"
     },
     {
       "name": "META_STATS_URL",

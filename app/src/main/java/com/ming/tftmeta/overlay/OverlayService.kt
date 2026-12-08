@@ -30,6 +30,7 @@ import com.ming.tftmeta.data.MetaRepository
 import com.ming.tftmeta.model.ScreenKind
 import com.ming.tftmeta.ocr.GameStateBus
 import com.ming.tftmeta.ui.theme.*
+import androidx.compose.ui.graphics.toArgb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

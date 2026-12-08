@@ -13,6 +13,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -239,11 +241,16 @@ private fun MainApp(
             )
         },
         bottomBar = {
-            NavigationBar(containerColor = SurfaceCard) {
-                NavItem(0, Icons.Default.GridView, "Đội hình", selectedTab) { selectedTab = it }
-                NavItem(1, Icons.Default.Search, "Search", selectedTab) { selectedTab = it }
-                NavItem(2, Icons.Default.AutoAwesome, "Xoay bài", selectedTab) { selectedTab = it }
-                NavItem(3, Icons.Default.Layers, "Lõi", selectedTab) { selectedTab = it }
+            Surface(color = SurfaceCard, shadowElevation = 6.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    NavTab(0, Icons.Default.GridView, "Đội hình", selectedTab) { selectedTab = it }
+                    NavTab(1, Icons.Default.Search, "Search", selectedTab) { selectedTab = it }
+                    NavTab(2, Icons.Default.AutoAwesome, "Xoay bài", selectedTab) { selectedTab = it }
+                    NavTab(3, Icons.Default.Layers, "Lõi", selectedTab) { selectedTab = it }
+                }
             }
         }
     ) { padding ->
@@ -287,26 +294,24 @@ private fun MainApp(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NavItem(
+private fun NavTab(
     index: Int,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     selected: Int,
     onClick: (Int) -> Unit
 ) {
-    NavigationBarItem(
-        selected = selected == index,
-        onClick = { onClick(index) },
-        icon = { Icon(icon, null) },
-        label = { Text(label, fontSize = 10.sp) },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = BgDark,
-            selectedTextColor = GoldAccent,
-            indicatorColor = GoldAccent,
-            unselectedIconColor = TextSecondary,
-            unselectedTextColor = TextSecondary
-        )
-    )
+    val active = selected == index
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clickable { onClick(index) }
+            .background(if (active) SurfaceElevated else androidx.compose.ui.graphics.Color.Transparent,
+                androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+            .padding(horizontal = 14.dp, vertical = 4.dp)
+    ) {
+        Icon(icon, null, tint = if (active) GoldAccent else TextSecondary)
+        Text(label, color = if (active) GoldAccent else TextSecondary, fontSize = 10.sp)
+    }
 }

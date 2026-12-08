@@ -27,11 +27,14 @@ import com.ming.tftmeta.ui.components.StatChip
 import com.ming.tftmeta.ui.theme.*
 import com.ming.tftmeta.data.AssetMapper
 import com.ming.tftmeta.util.VietnameseText
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 
 @Composable
 fun AugmentsScreen(vm: AppViewModel) {
-    val catalog by vm.catalog.collectAsState()
-    val locale by vm.locale.collectAsState()
+    val catalog by vm.catalog.collectAsStateWithLifecycle()
+    val locale by vm.locale.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var rankFilter by remember { mutableStateOf<AugmentRank?>(null) }
 
@@ -49,7 +52,7 @@ fun AugmentsScreen(vm: AppViewModel) {
             )
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+    Column(modifier = Modifier.fillMaxSize().padding(ScreenPadding)) {
         Text(
             text = "${catalog.augments.size} lõi • Patch ${catalog.patch.ifBlank { "?" }}" +
                 if (catalog.sampleSize == 0) " • Chưa có mẫu xếp hạng, tier chỉ là gợi ý" else "",
@@ -74,14 +77,14 @@ fun AugmentsScreen(vm: AppViewModel) {
             ),
             shape = RoundedCornerShape(10.dp)
         )
-        LazyRow(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            item { FilterChip("Tất cả", rankFilter == null) { rankFilter = null } }
-            item { FilterChip("Bạc", rankFilter == AugmentRank.SILVER) { rankFilter = AugmentRank.SILVER } }
-            item { FilterChip("Vàng", rankFilter == AugmentRank.GOLD) { rankFilter = AugmentRank.GOLD } }
-            item { FilterChip("Kim cương", rankFilter == AugmentRank.PRISMATIC) { rankFilter = AugmentRank.PRISMATIC } }
+            FilterChip("Tất cả", rankFilter == null) { rankFilter = null }
+            FilterChip("Bạc", rankFilter == AugmentRank.SILVER) { rankFilter = AugmentRank.SILVER }
+            FilterChip("Vàng", rankFilter == AugmentRank.GOLD) { rankFilter = AugmentRank.GOLD }
+            FilterChip("Kim cương", rankFilter == AugmentRank.PRISMATIC) { rankFilter = AugmentRank.PRISMATIC }
         }
 
         LazyColumn(
@@ -91,11 +94,11 @@ fun AugmentsScreen(vm: AppViewModel) {
             items(list, key = { it.id }) { augment ->
                 val tierColor = Color(android.graphics.Color.parseColor(augment.tier.colorHex))
                 Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(12.dp), modifier = Modifier.glassPanel(12)) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.Top) {
                         Box(
-                            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(6.dp))
-                                .background(SurfaceElevated, RoundedCornerShape(6.dp))
-                                .border(1.dp, tierColor, RoundedCornerShape(6.dp))
+                            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))
+                                .background(SurfaceElevated, RoundedCornerShape(8.dp))
+                                .border(1.dp, tierColor, RoundedCornerShape(8.dp))
                         ) {
                             GameImage(
                                 url = AssetMapper.augmentIcon(augment.icon, catalog.patch),
@@ -105,14 +108,17 @@ fun AugmentsScreen(vm: AppViewModel) {
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(augment.name(locale), color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(augment.name(locale), color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                             Text(
                                 text = "Hạng ${augment.rank.label}",
                                 color = TextSecondary,
                                 fontSize = 10.sp
                             )
                             if (catalog.sampleSize > 0) {
-                                Row(modifier = Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(
+                                    modifier = Modifier.padding(top = 5.dp).horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
                                     if (augment.avgPlace > 0) StatChip("AVP", fmt(augment.avgPlace), CyanAccent)
                                     if (augment.winRate > 0) StatChip("Win", "${fmt(augment.winRate)}%", GoldAccent)
                                     if (augment.pickRate > 0) StatChip("Pick", "${fmt(augment.pickRate)}%", TextSecondary)
@@ -120,10 +126,11 @@ fun AugmentsScreen(vm: AppViewModel) {
                                 }
                             }
                         }
+                        Spacer(Modifier.width(8.dp))
                         Box(
-                            modifier = Modifier.size(32.dp).clip(RoundedCornerShape(6.dp))
-                                .background(tierColor.copy(alpha = 0.2f), RoundedCornerShape(6.dp))
-                                .border(1.5.dp, tierColor, RoundedCornerShape(6.dp)),
+                            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(8.dp))
+                                .background(tierColor.copy(alpha = 0.2f), RoundedCornerShape(8.dp))
+                                .border(1.5.dp, tierColor, RoundedCornerShape(8.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(

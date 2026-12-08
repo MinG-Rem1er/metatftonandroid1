@@ -26,13 +26,16 @@ import com.ming.tftmeta.ui.components.ChampionAvatar
 import com.ming.tftmeta.ui.components.StatChip
 import com.ming.tftmeta.ui.theme.*
 import com.ming.tftmeta.util.VietnameseText
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SearchScreen(vm: AppViewModel, onSelectChampion: (String) -> Unit) {
-    val catalog by vm.catalog.collectAsState()
-    val profiles by vm.profiles.collectAsState()
-    val locale by vm.locale.collectAsState()
+    val catalog by vm.catalog.collectAsStateWithLifecycle()
+    val profiles by vm.profiles.collectAsStateWithLifecycle()
+    val locale by vm.locale.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var cost by remember { mutableStateOf<Int?>(null) }
     var trait by remember { mutableStateOf<String?>(null) }
@@ -58,7 +61,7 @@ fun SearchScreen(vm: AppViewModel, onSelectChampion: (String) -> Unit) {
         }.sortedByDescending { it.cost }
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+    Column(modifier = Modifier.fillMaxSize().padding(ScreenPadding)) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -77,13 +80,13 @@ fun SearchScreen(vm: AppViewModel, onSelectChampion: (String) -> Unit) {
             shape = RoundedCornerShape(10.dp)
         )
 
-        LazyRow(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            item { FilterChip("Tất cả", cost == null) { cost = null } }
-            (listOf(1, 2, 3, 4, 5, 7)).forEach { value ->
-                item { FilterChip("$value$", cost == value) { cost = if (cost == value) null else value } }
+            FilterChip("Tất cả", cost == null) { cost = null }
+            listOf(1, 2, 3, 4, 5, 7).forEach { value ->
+                FilterChip("$value$", cost == value) { cost = if (cost == value) null else value }
             }
         }
 
@@ -91,12 +94,12 @@ fun SearchScreen(vm: AppViewModel, onSelectChampion: (String) -> Unit) {
             catalog.traits.filter { tr -> champions.any { tr.id in it.traits } }.take(12)
         }
         if (traitOptions.isNotEmpty()) {
-            LazyRow(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                item { FilterChip("Mọi tộc/hệ", trait == null) { trait = null } }
-                items(traitOptions, key = { it.id }) { tr ->
+                FilterChip("Mọi tộc/hệ", trait == null) { trait = null }
+                traitOptions.forEach { tr ->
                     FilterChip(tr.name(locale), trait == tr.id) {
                         trait = if (trait == tr.id) null else tr.id
                     }
@@ -124,19 +127,23 @@ fun SearchScreen(vm: AppViewModel, onSelectChampion: (String) -> Unit) {
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.Top
                     ) {
-                        ChampionAvatar(champion, catalog.patch, showName = false, locale = locale)
-                        Spacer(Modifier.width(10.dp))
+                        ChampionAvatar(champion, catalog.patch, showName = false, locale = locale, fixedSize = 48)
+                        Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(champion.name(locale), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text(champion.name(locale), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
                             Text(
                                 text = champion.traits.joinToString(" • ") { MetaRepository.displayTrait(it, locale) },
                                 color = CyanAccent,
-                                fontSize = 11.sp
+                                fontSize = 11.sp,
+                                maxLines = 1
                             )
                             if (profile != null && profile.top4Rate > 0) {
-                                Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(
+                                    modifier = Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
                                     StatChip("Top 4", "${fmt(profile.top4Rate)}%", GreenPositive)
                                     StatChip("Win", "${fmt(profile.winRate)}%", GoldAccent)
                                     if (profile.avgPlace > 0) StatChip("AVP", fmt(profile.avgPlace), CyanAccent)

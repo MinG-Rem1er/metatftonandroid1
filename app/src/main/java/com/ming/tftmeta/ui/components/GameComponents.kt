@@ -67,7 +67,7 @@ fun ChampionAvatar(
     modifier: Modifier = Modifier,
     showName: Boolean = true,
     locale: AppLocale = AppLocale.VI,
-    fixedSize: Int? = 46
+    fixedSize: Int? = 44
 ) {
     val border = costColor(champion.cost)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -76,7 +76,7 @@ fun ChampionAvatar(
             else Modifier.fillMaxWidth().aspectRatio(1f))
                 .clip(RoundedCornerShape(8.dp))
                 .background(border.copy(alpha = 0.22f), RoundedCornerShape(8.dp))
-                .border(2.dp, border, RoundedCornerShape(8.dp))
+                .border(1.5.dp, border, RoundedCornerShape(8.dp))
         ) {
             GameImage(
                 url = AssetMapper.championSquare(champion.squareIcon.ifBlank { champion.icon }, patch),
@@ -98,7 +98,7 @@ fun ChampionAvatar(
             Text(
                 text = champion.name(locale),
                 color = TextPrimary,
-                fontSize = 10.sp,
+                fontSize = 9.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -140,9 +140,10 @@ fun StatChip(label: String, value: String, color: Color) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .glassChip()
-            .padding(horizontal = 9.dp, vertical = 5.dp)
+            .padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
-        Text(text = "$label ", color = TextSecondary, fontSize = 11.sp)
+        Text(text = label, color = TextSecondary, fontSize = 11.sp)
+        Spacer(Modifier.width(4.dp))
         Text(text = value, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -164,7 +165,7 @@ fun TftHexBoard(
     highlightChampionId: String? = null,
     locale: AppLocale = AppLocale.VI
 ) {
-    Canvas(modifier = modifier.fillMaxWidth().heightIn(min = 180.dp)) {
+    Canvas(modifier = modifier.fillMaxWidth().heightIn(min = 160.dp)) {
         val cellW = size.width / 7.5f
         val cellH = size.height / 4.6f
         val rx = cellW * 0.47f

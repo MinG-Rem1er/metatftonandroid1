@@ -29,6 +29,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import com.ming.tftmeta.data.MetaRepository
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ming.tftmeta.model.AppLocale
 import com.ming.tftmeta.model.CompTier
 import com.ming.tftmeta.model.TeamComp
@@ -37,16 +38,18 @@ import com.ming.tftmeta.ui.components.*
 import com.ming.tftmeta.ui.theme.*
 import com.ming.tftmeta.util.VietnameseText
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 
 @Composable
 fun MetaCompsScreen(vm: AppViewModel) {
     val context = LocalContext.current
-    val comps by vm.comps.collectAsState()
-    val sync by vm.syncInfo.collectAsState()
-    val catalog by vm.catalog.collectAsState()
-    val locale by vm.locale.collectAsState()
+    val comps by vm.comps.collectAsStateWithLifecycle()
+    val sync by vm.syncInfo.collectAsStateWithLifecycle()
+    val catalog by vm.catalog.collectAsStateWithLifecycle()
+    val locale by vm.locale.collectAsStateWithLifecycle()
     var tierFilter by remember { mutableStateOf<CompTier?>(null) }
     var query by remember { mutableStateOf("") }
 
@@ -60,10 +63,9 @@ fun MetaCompsScreen(vm: AppViewModel) {
         }.sortedBy { it.avgPlace }
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+    Column(modifier = Modifier.fillMaxSize().padding(ScreenPadding)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                .background(SurfaceCard, RoundedCornerShape(10.dp))
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).glassPanel(14)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -191,7 +193,7 @@ fun TeamCompCard(
     onCopyCode: () -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val pinned by MetaRepository.pinnedComp.collectAsState()
+    val pinned by MetaRepository.pinnedComp.collectAsStateWithLifecycle()
     val pinnedId = pinned?.id
     val tier = tierColor(comp.tier.label)
 
@@ -210,8 +212,8 @@ fun TeamCompCard(
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(comp.name, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(comp.playstyle, color = TextSecondary, fontSize = 11.sp)
+                    Text(comp.name, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2)
+                    Text(comp.playstyle, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
                 }
                 IconButton(onClick = onCopyCode) {
                     Icon(
@@ -233,7 +235,10 @@ fun TeamCompCard(
             }
 
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 StatChip("Top 4", if (comp.top4Rate > 0) "${fmt(comp.top4Rate)}%" else "—", GreenPositive)
                 StatChip("Win", if (comp.winRate > 0) "${fmt(comp.winRate)}%" else "—", GoldAccent)
                 StatChip("AVP", if (comp.avgPlace > 0) fmt(comp.avgPlace) else "—", CyanAccent)

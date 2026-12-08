@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ming.tftmeta.model.ScreenKind
 import com.ming.tftmeta.ocr.GameStateBus
 import com.ming.tftmeta.ocr.ScreenCaptureService
@@ -163,11 +164,11 @@ private fun MainApp(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var detailChampion by remember { mutableStateOf<String?>(null) }
-    val sync by vm.syncInfo.collectAsState()
-    val catalog by vm.catalog.collectAsState()
-    val overlayRunning by OverlayService.runningFlow.collectAsState()
-    val captureRunning by GameStateBus.captureRunning.collectAsState()
-    val snapshot by GameStateBus.snapshot.collectAsState()
+    val sync by vm.syncInfo.collectAsStateWithLifecycle()
+    val catalog by vm.catalog.collectAsStateWithLifecycle()
+    val overlayRunning by OverlayService.runningFlow.collectAsStateWithLifecycle()
+    val captureRunning by GameStateBus.captureRunning.collectAsStateWithLifecycle()
+    val snapshot by GameStateBus.snapshot.collectAsStateWithLifecycle()
     val prompt = MainActivity.PermissionDialogState.value
 
     BackHandler(enabled = detailChampion != null) { detailChampion = null }
@@ -255,7 +256,7 @@ private fun MainApp(
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).background(PageGradient)) {
+        Box(modifier = Modifier.fillMaxSize().padding(padding).background(PageGradient)) {
             if (detailChampion != null) {
                 ChampionDetailScreen(
                     vm = vm,

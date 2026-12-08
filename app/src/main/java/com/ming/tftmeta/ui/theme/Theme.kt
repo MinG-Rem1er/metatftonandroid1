@@ -2,6 +2,9 @@ package com.ming.tftmeta.ui.theme
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -10,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 // Modern minimal dark surface, with glassmorphism layering (translucent fills
@@ -42,6 +46,9 @@ val CardGradient = Brush.linearGradient(
     listOf(Color(0xFF1E2547).copy(alpha = 0.92f), Color(0xFF12172B).copy(alpha = 0.96f))
 )
 
+/** Shared screen gutter so every tab aligns to شم same edge. */
+val ScreenPadding = PaddingValues(horizontal = 12.dp)
+
 fun Modifier.glassPanel(radius: Int = 16, goldEdge: Boolean = false): Modifier = this
     .clip(RoundedCornerShape(radius.dp))
     .background(CardGradient, RoundedCornerShape(radius.dp))
@@ -51,6 +58,12 @@ fun Modifier.glassChip(): Modifier = this
     .clip(RoundedCornerShape(999.dp))
     .background(GlassFill, RoundedCornerShape(999.dp))
     .border(1.dp, GlassEdge, RoundedCornerShape(999.dp))
+
+/** Full-screen gradient backdrop that sits behind Scaffold content. */
+@Composable
+fun PageBackground() {
+    Box(modifier = Modifier.fillMaxSize().background(PageGradient))
+}
 
 fun tierColor(tierLabel: String): Color = when (tierLabel.uppercase()) {
     "S" -> TierSColor

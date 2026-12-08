@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ming.tftmeta.data.AssetMapper
 import com.ming.tftmeta.data.MetaRepository
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ming.tftmeta.model.AppLocale
 import com.ming.tftmeta.model.ItemInfo
 import com.ming.tftmeta.ui.AppViewModel
@@ -35,10 +36,10 @@ import com.ming.tftmeta.ui.theme.*
 @Composable
 fun ChampionDetailScreen(vm: AppViewModel, championId: String, onBack: () -> Unit) {
     val context = LocalContext.current
-    val catalog by vm.catalog.collectAsState()
-    val locale by vm.locale.collectAsState()
-    val allComps by vm.comps.collectAsState()
-    val allProfiles by vm.profiles.collectAsState()
+    val catalog by vm.catalog.collectAsStateWithLifecycle()
+    val locale by vm.locale.collectAsStateWithLifecycle()
+    val allComps by vm.comps.collectAsStateWithLifecycle()
+    val allProfiles by vm.profiles.collectAsStateWithLifecycle()
     val champion = remember(championId, catalog.champions) { MetaRepository.champion(championId) }
     if (champion == null) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {

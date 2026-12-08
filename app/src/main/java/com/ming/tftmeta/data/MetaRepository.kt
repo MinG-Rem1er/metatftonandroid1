@@ -439,30 +439,48 @@ object MetaRepository {
     }
 
     fun recommendComps(selectedChampIds: Set<String>, selectedItems: Set<String>): List<CompMatchResult> {
-        if (_comps.value.isEmpty()) return emptyList()
-        val selectedItemIds = selectedItems.map { item(it)?.id ?: it }.toSet()
+        val comps = _comps.value
+        if (comps.isEmpty()) return emptyList()
+        // Drop stale OCR ids so a Set change can never break the pivot math.
+        val validChamps = _catalog.value.champions.map { it.id }.toSet()
+        val picks = selectedChampIds.intersect(validChamps)
+        val selectedItemIds = selectedItems.mapNotNull { raw -> item(raw)?.id }.toSet()
+        if (picks.isEmpty() && selectedItemIds.isEmpty()) {
+            return comps.sortedBy { it.avgPlace }
+                .map { comp ->
+                    CompMatchResult(
+                        comp = comp,
+                        matchedChampions = emptyList(),
+                        matchedItems = emptyList(),
+                        missingChampions = comp.board.map { it.champion }.distinctBy { it.id },
+                        matchPercent = 0,
+                        itemHolder = null
+                    )
+                }
+        }
 
-        return _comps.value.map { comp ->
-            val matchedChamps = comp.board.map { it.champion }.filter { it.id in selectedChampIds }
+        return comps.mapNotNull { comp ->
+            val boardChamps = comp.board.map { it.champion }.distinctBy { it.id }
+            if (boardChamps.isEmpty()) return@mapNotNull null
+            val matchedChamps = boardChamps.filter { it.id in picks }
             val allItems = comp.board.flatMap { it.items + it.flexItems }
-                .map { item(it)?.id ?: it }.toSet()
+                .mapNotNull { item(it)?.id }.toSet()
             val matchedItemKeys = selectedItemIds.filter { it in allItems }
 
-            val champScore = if (selectedChampIds.isEmpty()) 0.0
-            else matchedChamps.size.toDouble() / comp.board.size.toDouble() * 65.0
+            val champScore = if (picks.isEmpty()) 0.0
+            else matchedChamps.size.toDouble() / boardChamps.size.toDouble() * 65.0
             val itemScore = if (selectedItemIds.isEmpty()) 0.0
             else matchedItemKeys.size.toDouble() / selectedItemIds.size.toDouble() * 35.0
 
             val percent = when {
-                selectedChampIds.isNotEmpty() && selectedItemIds.isNotEmpty() -> champScore + itemScore
-                selectedChampIds.isNotEmpty() -> matchedChamps.size.toDouble() / comp.board.size.toDouble() * 100.0
+                picks.isNotEmpty() && selectedItemIds.isNotEmpty() -> champScore + itemScore
+                picks.isNotEmpty() -> matchedChamps.size.toDouble() / boardChamps.size.toDouble() * 100.0
                 selectedItemIds.isNotEmpty() -> matchedItemKeys.size.toDouble() / selectedItemIds.size.toDouble() * 100.0
                 else -> 0.0
             }.toInt().coerceIn(0, 100)
 
-            val missing = comp.board.map { it.champion }.filter { it.id !in selectedChampIds }
-            val itemHolder = matchedChamps.firstOrNull { !it.id.contains("carry", true) && it.cost <= 3 }
-                ?: matchedChamps.firstOrNull { it.cost <= 3 }
+            val missing = boardChamps.filter { it.id !in picks }
+            val itemHolder = matchedChamps.firstOrNull { it.cost <= 3 }
 
             CompMatchResult(
                 comp = comp,

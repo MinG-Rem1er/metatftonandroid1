@@ -18,9 +18,11 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
@@ -230,7 +232,7 @@ class OverlayService : LifecycleService() {
             x = 16; y = 240
         }
         panelParams = WindowManager.LayoutParams(
-            dp(300), WindowManager.LayoutParams.WRAP_CONTENT,
+            dp(320), WindowManager.LayoutParams.WRAP_CONTENT,
             type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -246,17 +248,14 @@ class OverlayService : LifecycleService() {
         ).apply { gravity = Gravity.TOP or Gravity.START }
 
         val bubble = TextView(this).apply {
-            text = "TFT"
-            textSize = 13f
+            text = "◆ TFT"
+            textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.parseColor("#0F111A"))
+            setTextColor(Color.parseColor("#0B0E1A"))
             gravity = Gravity.CENTER
-            width = dp(52); height = dp(52)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#F0B90B"))
-                setStroke(4, Color.parseColor("#0F111A"))
-            }
+            width = dp(56); height = dp(56)
+            background = ContextCompat.getDrawable(this@OverlayService, com.ming.tftmeta.R.drawable.ic_overlay_bubble_bg)
+            elevation = dp(4).toFloat()
         }
         this.bubble = bubble
 
@@ -293,16 +292,15 @@ class OverlayService : LifecycleService() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            background = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
-                setColor(Color.parseColor("#EE1A1D2E"))
-                setStroke(2, Color.parseColor("#F0B90B"))
-            }
+            background = ContextCompat.getDrawable(this@OverlayService, com.ming.tftmeta.R.drawable.ic_overlay_panel_bg)
+            elevation = dp(2).toFloat()
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
         panel.addView(headerRow())
         panel.addView(tabRow())
         panel.addView(ScrollView(this@OverlayService).apply {
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
             id = R.id.overlay_panel_content_host
             addView(LinearLayout(this@OverlayService).apply {
                 id = R.id.overlay_panel_content
@@ -324,11 +322,17 @@ class OverlayService : LifecycleService() {
     private fun headerRow(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
+        addView(ImageView(this@OverlayService).apply {
+            setImageResource(com.ming.tftmeta.R.drawable.ic_overlay_layers)
+            contentDescription = null
+            layoutParams = LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginEnd = dp(6) }
+        })
         addView(TextView(this@OverlayService).apply {
             text = "TFT META OVERLAY"
             setTextColor(Color.parseColor("#F0B90B"))
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
+            letterSpacing = 0.08f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         addView(TextView(this@OverlayService).apply {
@@ -346,21 +350,20 @@ class OverlayService : LifecycleService() {
             setPadding(0, dp(8), 0, dp(6))
         }
         val labels = listOf(
-            QuickTab.PINNED to "Đội hình",
-            QuickTab.PIVOT to "Xoay bài",
-            QuickTab.SETTINGS to "Cài đặt"
+            Triple(QuickTab.PINNED, "Đội hình", com.ming.tftmeta.R.drawable.ic_overlay_pin),
+            Triple(QuickTab.PIVOT, "Xoay bài", com.ming.tftmeta.R.drawable.ic_overlay_pivot),
+            Triple(QuickTab.SETTINGS, "Cài đặt", com.ming.tftmeta.R.drawable.ic_overlay_scan)
         )
-        labels.forEach { (value, label) ->
+        labels.forEach { (value, label, iconRes) ->
             row.addView(TextView(this).apply {
                 text = label
                 setTextColor(if (tab.value == value) Color.parseColor("#00E5FF") else Color.parseColor("#9CA3AF"))
                 textSize = 11.5f
                 typeface = Typeface.DEFAULT_BOLD
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(8).toFloat()
-                    setColor(Color.parseColor("#252A40"))
-                }
-                setPadding(dp(12), dp(6), dp(12), dp(6))
+                background = ContextCompat.getDrawable(this@OverlayService, com.ming.tftmeta.R.drawable.ic_overlay_action_bg)
+                setCompoundDrawablesWithIntrinsicBounds(iconRes, 0, 0, 0)
+                compoundDrawablePadding = dp(4)
+                setPadding(dp(10), dp(6), dp(10), dp(6))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     setMargins(dp(3), 0, dp(3), 0)
                 }
@@ -375,7 +378,7 @@ class OverlayService : LifecycleService() {
         val next = if (view.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         view.visibility = next
         if (next == View.VISIBLE) {
-            val bubbleX = bubbleParams.x.coerceAtMost(resources.displayMetrics.widthPixels - dp(300) - 8)
+            val bubbleX = bubbleParams.x.coerceAtMost(resources.displayMetrics.widthPixels - dp(320) - 8)
             panelParams.x = bubbleX
             panelParams.y = (bubbleParams.y + dp(54)).coerceAtMost(resources.displayMetrics.heightPixels - dp(380))
             windowManager.updateViewLayout(view, panelParams)
@@ -396,10 +399,7 @@ class OverlayService : LifecycleService() {
         textSize = 12f
         typeface = Typeface.DEFAULT_BOLD
         setPadding(dp(8), dp(7), dp(8), dp(7))
-        background = GradientDrawable().apply {
-            cornerRadius = dp(8).toFloat()
-            setColor(Color.parseColor("#252A40"))
-        }
+        background = ContextCompat.getDrawable(this@OverlayService, com.ming.tftmeta.R.drawable.ic_overlay_action_bg)
         setOnClickListener { onClick() }
     }
 

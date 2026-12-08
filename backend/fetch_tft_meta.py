@@ -21,7 +21,7 @@ import requests
 
 BLITZ_BASE = "https://utils.iesdev.com/static/json/tftTest"
 DDRAGON = "https://ddragon.leagueoflegends.com"
-CDRAGON_EXPLORE = "https://explore.communitydragon.org/tft/latest"
+EXPLORE = "https://explore.communitydragon.org"
 OUTPUT_PATH = os.path.join("data", "meta_data.json")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -78,16 +78,35 @@ def dd_icon(patch, group, full):
     return f"{DDRAGON}/cdn/{patch}/img/tft-{group}/{full}"
 
 
+def cdragon_base(set_number):
+    """Pinned CDRagon TFT patch folder for this set (e.g. 19.1.0), else `latest`."""
+    listing = http_json(f"{EXPLORE}/json/tft/", timeout=15, attempts=1) or []
+    versions = [str(x.get("name", "")) for x in listing
+                if isinstance(x, dict) and re.fullmatch(r"\d+\.\d+\.\d+", str(x.get("name", "")))]
+    matching = [v for v in versions if v.startswith(f"{set_number}.")]
+    if matching:
+        return f"{EXPLORE}/tft/{sorted(matching, key=lambda v: [int(p) for p in v.split('.')])[-1]}"
+    if f"{set_number}.1.0" in versions:
+        return f"{EXPLORE}/tft/{set_number}.1.0"
+    return f"{EXPLORE}/tft/latest"
+
+
+UNIT_ID_OVERRIDES = {
+    "DA_Ahri19": "DA_19_Ahri",
+    "DA_SeraphineIndie19": "DA_Seraphine19_Indie",
+}
+
+
 def dd_unit_id(key, dd_units):
     if key in dd_units:
         return key
+    if key in UNIT_ID_OVERRIDES and UNIT_ID_OVERRIDES[key] in dd_units:
+        return UNIT_ID_OVERRIDES[key]
     m = re.match(r"^DA_(.+?)(\d+)$", key)
     if m:
         candidate = f"DA_{m.group(2)}_{m.group(1)}"
         if candidate in dd_units:
             return candidate
-    if key == "DA_Ahri19" and "DA_19_Ahri" in dd_units:
-        return "DA_19_Ahri"
     return None
 
 
@@ -163,21 +182,30 @@ def build_catalog(set_number, patch):
         })
 
     items = []
+    cdn_root = cdragon_base(set_number)
+    item_icon_fallbacks = {
+        "DA_Artifact_SnipersFocus":
+            "tft/plugins/gamefeatures/item_shared/content/item/artifact_snipersfocus/t_artifact_snipersfocus.png",
+    }
     for key, item in en["items"].items():
         if item.get("kind") in ("consumable",):
             continue
         vi_item = vi["items"].get(key, {})
         image = dd["item"].get(key, {}).get("image", {})
+        icon = dd_icon(patch, "item", image.get("full"))
+        if not icon and key in item_icon_fallbacks:
+            icon = cdn_root + "/" + item_icon_fallbacks[key]
         items.append({
             "id": key,
             "nameVi": vi_item.get("name") or item.get("name") or key,
             "nameEn": item.get("name") or key,
-            "icon": dd_icon(patch, "item", image.get("full")),
+            "icon": icon,
             "components": [c for c in (item.get("buildsFrom") or []) if c in en["items"]],
             "isAugment": False,
         })
 
     augments = []
+    cdn = cdn_root
     for tier_key, rank in (("tier1", "silver"), ("tier2", "gold"), ("tier3", "prismatic")):
         bucket = en["augments"].get(tier_key, {})
         for key, aug in bucket.items():
@@ -186,7 +214,7 @@ def build_catalog(set_number, patch):
                 "id": key,
                 "nameVi": vi_aug.get("name") or aug.get("name") or key,
                 "nameEn": aug.get("name") or key,
-                "icon": (CDRAGON_EXPLORE + "/" + AUGMENT_ICONS[key]) if key in AUGMENT_ICONS else "",
+                "icon": (cdn + "/" + AUGMENT_ICONS[key]) if key in AUGMENT_ICONS else "",
                 "rank": rank,
                 "winRate": 0.0, "top4Rate": 0.0, "pickRate": 0.0, "avgPlace": 0.0,
                 "tier": {"silver": "C", "gold": "B", "prismatic": "A"}[rank],

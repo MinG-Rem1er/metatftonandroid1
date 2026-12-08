@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ming.tftmeta.data.MetaRepository
 import com.ming.tftmeta.ocr.GameStateBus
 import com.ming.tftmeta.ui.AppViewModel
+import com.ming.tftmeta.ui.components.SectionTitle
 import com.ming.tftmeta.ui.components.StatChip
 import com.ming.tftmeta.ui.theme.*
 

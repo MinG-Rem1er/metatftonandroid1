@@ -39,13 +39,13 @@ cp -f data/meta_data.json TFTMetaCompanion/data/meta_data.json
 
 ## Nguồn dữ liệu và nhãn heuristic
 
-Pipeline (`backend/fetch_tft_meta.py`) lấy patch mới nhất từ Data Dragon `versions.json` (không hardcode) và catalogue từ CommunityDragon `vi_vn.json` + `en_us.json`. Chọn set xếp hạng thường có số cao nhất dạng `TFTSetN` với tên hiển thị khớp `SetN`; loại các mutator như TURBO, PAIRS, PVEMODE, TUTORIAL, Event, Revival, Evolved, Stage2, Choncc, MacaoMode.
+Pipeline (`backend/fetch_tft_meta.py`) lấy patch mới nhất từ Data Dragon `versions.json` (không hardcode). **Set mới nhất được tự phát hiện** (kiểm tra `setN` từ mới nhất về cũ trên Blitz TFT static JSON; hiện tại **Set 19 - Prismatic Tour**), không hardcode số set. Catalogue tướng/tộc/trang bị/lõi (tiếng Việt + tiếng Anh) lấy từ Blitz `setN/en_us` + `setN/vi_vn`; icon chính thức từ Riot Data Dragon `tft-champion.json`, `tft-trait.json`, `tft-item.json`; icon lõi từ CommunityDragon khi có. Trang bị ghép (`components`) và hạng lõi (Bạc/Vàng/Kim Cương từ tier1/2/3) lấy từ nguồn cộng đồng đã nêu.
 
 Thứ tự ưu tiên số liệu:
 
 1. **Riot API** - nếu đặt secret `RIOT_API_KEY` (tuỳ chọn; `RIOT_REGION` mặc định `vn2`, `RIOT_ROUTING` mặc định `sea`). Dùng trận đấu xếp hạng cao để tính tỉ lệ thật.
-2. **TacticsTools / META_STATS_URL** - endpoint JSON do bạn cấu hình; tự động bỏ qua khi 404/timeout/JSON sai.
-3. **CommunityDragon heuristic** - chỉ khi không có mẫu xếp hạng. Mọi entry heuristic đều có `isHeuristic: true`, `sampleSize: 0` và `winRate`, `pickRate`, `avgPlace` **bằng 0.0**; `source` và `sources` ghi rõ `CommunityDragon heuristic (no ranked sample)`. Không bịa số liệu. `top4Rate` cũng để `0.0`; tier trong trường hợp này chỉ là gợi ý theo độ phủ tộc/hạng lõi và có `tierBasis` ghi rõ heuristic.
+2. **META_STATS_URL** - endpoint JSON do bạn cấu hình; tự động bỏ qua khi 404/timeout/JSON sai. Giá trị `winRate`, `top4Rate`, `pickRate`, `avgPlace` thật (nếu có) sẽ ghi đè; `isHeuristic=false`.
+3. **Catalog heuristic** - chỉ khi không có mẫu xếp hạng. Mọi entry heuristic đều có `isHeuristic: true`, `sampleSize: 0` và `winRate`, `pickRate`, `avgPlace` **bằng 0.0**; `source` và `sources` ghi rõ `heuristic (no ranked sample)`. Không bịa số liệu. `top4Rate` cũng để `0.0`; tier trong trường hợp này chỉ là gợi ý theo hạng lõi và có `tierBasis` ghi rõ heuristic. Đội hình được tổng hợp từ kích hoạt tộc/hệ thật trong game, không phải meta xếp hạng.
 
 Trường `sampleSize` ở payload là số trận đấu đã dùng (0 khi không có mẫu). Mỗi comp/profile/augment cũng có `sampleSize` riêng.
 

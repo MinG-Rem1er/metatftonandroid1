@@ -1,8 +1,10 @@
 name: Daily Update TFT Meta Data
+
 on:
   schedule:
     - cron: '0 23 * * *'
   workflow_dispatch:
+
 jobs:
   update-meta:
     runs-on: ubuntu-latest
@@ -10,23 +12,37 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - name: Install dependencies
-        run: pip install requests
-      - name: Fetch Riot API & CommunityDragon Meta
+        run: python3 -m pip install requests
+
+      - name: Fetch TFT meta data
         env:
           RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
           RIOT_REGION: vn2
           RIOT_ROUTING: sea
-        run: python backend/fetch_tft_meta.py
-      - name: Commit updated meta_data.json
+          META_STATS_URL: ${{ secrets.META_STATS_URL }}
+        run: python3 backend/fetch_tft_meta.py
+
+      - name: Validate and mirror JSON
         run: |
+          python3 -m json.tool data/meta_data.json > /dev/null
           mkdir -p TFTMetaCompanion/data
           cp -f data/meta_data.json TFTMetaCompanion/data/meta_data.json
+          python3 -m json.tool TFTMetaCompanion/data/meta_data.json > /dev/null
+
+      - name: Commit updated meta_data.json
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/meta_data.json TFTMetaCompanion/data/meta_data.json
-          git commit -m "chore: daily TFT meta update" || echo "No changes"
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: daily TFT meta update"
           git push

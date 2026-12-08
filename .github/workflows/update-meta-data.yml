@@ -31,15 +31,16 @@ jobs:
       - name: Validate and mirror JSON
         run: |
           python3 -m json.tool data/meta_data.json > /dev/null
-          mkdir -p TFTMetaCompanion/data
+          mkdir -p TFTMetaCompanion/data app/src/main/assets
           cp -f data/meta_data.json TFTMetaCompanion/data/meta_data.json
+          cp -f data/meta_data.json app/src/main/assets/meta_data_bootstrap.json
           python3 -m json.tool TFTMetaCompanion/data/meta_data.json > /dev/null
 
       - name: Commit updated meta_data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/meta_data.json TFTMetaCompanion/data/meta_data.json
+          git add data/meta_data.json TFTMetaCompanion/data/meta_data.json app/src/main/assets/meta_data_bootstrap.json
           if git diff --cached --quiet; then
             echo "No changes to commit"
             exit 0

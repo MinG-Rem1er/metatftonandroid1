@@ -113,9 +113,10 @@ fun AugmentsScreen(vm: AppViewModel) {
                             )
                             if (catalog.sampleSize > 0) {
                                 Row(modifier = Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    StatChip("AVP", fmt(augment.avgPlace), CyanAccent)
-                                    StatChip("Win", "${fmt(augment.winRate)}%", GoldAccent)
-                                    StatChip("Pick", "${fmt(augment.pickRate)}%", TextSecondary)
+                                    if (augment.avgPlace > 0) StatChip("AVP", fmt(augment.avgPlace), CyanAccent)
+                                    if (augment.winRate > 0) StatChip("Win", "${fmt(augment.winRate)}%", GoldAccent)
+                                    if (augment.pickRate > 0) StatChip("Pick", "${fmt(augment.pickRate)}%", TextSecondary)
+                                    if (augment.sampleSize > 0) StatChip("Trận", "%,d".format(augment.sampleSize), TextSecondary)
                                 }
                             }
                         }

@@ -36,6 +36,7 @@ fun costColor(cost: Int): Color = when (cost) {
     3 -> Color(0xFF3B82F6)
     4 -> Color(0xFFA855F7)
     5 -> Color(0xFFF59E0B)
+    7 -> Color(0xFFFFD700)
     else -> Color.Gray
 }
 

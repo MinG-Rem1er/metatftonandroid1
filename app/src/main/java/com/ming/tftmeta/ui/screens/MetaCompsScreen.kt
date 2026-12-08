@@ -31,6 +31,10 @@ import com.ming.tftmeta.model.TeamComp
 import com.ming.tftmeta.ui.AppViewModel
 import com.ming.tftmeta.ui.components.*
 import com.ming.tftmeta.ui.theme.*
+import com.ming.tftmeta.util.VietnameseText
+import androidx.compose.foundation.border
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 
 @Composable
 fun MetaCompsScreen(vm: AppViewModel) {
@@ -40,9 +44,16 @@ fun MetaCompsScreen(vm: AppViewModel) {
     val catalog by vm.catalog.collectAsState()
     val locale by vm.locale.collectAsState()
     var tierFilter by remember { mutableStateOf<CompTier?>(null) }
+    var query by remember { mutableStateOf("") }
 
-    val shown = remember(comps, tierFilter) {
-        if (tierFilter == null) comps else comps.filter { it.tier == tierFilter }
+    val shown = remember(comps, tierFilter, query) {
+        comps.filter { comp ->
+            val matchesTier = tierFilter == null || comp.tier == tierFilter
+            val matchesQuery = VietnameseText.matches(query, comp.name, comp.playstyle,
+                *comp.board.map { it.champion.nameVi }.toTypedArray(),
+                *comp.coreTraits.toTypedArray())
+            matchesTier && matchesQuery
+        }.sortedBy { it.avgPlace }
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
@@ -63,7 +74,7 @@ fun MetaCompsScreen(vm: AppViewModel) {
                 val updated = catalog.updatedAt.replace("T", " ").substringBefore(".")
                 Text(
                     text = "Patch ${catalog.patch.ifBlank { "?" }} • ${catalog.setName} • Cập nhật: $updated" +
-                        if (catalog.sampleSize > 0) " • ${catalog.sampleSize} trận mẫu" else " • ước lượng Catalog",
+                        if (catalog.sampleSize > 0) " • ${"%,d".format(catalog.sampleSize)} trận Platinum+" else " • ước lượng Catalog",
                     color = TextSecondary,
                     fontSize = 10.sp,
                     maxLines = 1,
@@ -102,6 +113,24 @@ fun MetaCompsScreen(vm: AppViewModel) {
             }
         }
 
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            singleLine = true,
+            placeholder = { Text("Tìm đội hình / tướng / tộc hệ… (không dấu)", color = TextSecondary, fontSize = 12.sp) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = GoldAccent,
+                unfocusedBorderColor = BorderSubtle,
+                focusedContainerColor = SurfaceCard,
+                unfocusedContainerColor = SurfaceCard,
+                focusedTextColor = TextPrimary,
+                unfocusedTextColor = TextPrimary
+            ),
+            shape = RoundedCornerShape(12.dp)
+        )
+
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -111,6 +140,9 @@ fun MetaCompsScreen(vm: AppViewModel) {
             TierFilterChip("A", tierFilter == CompTier.A) { tierFilter = CompTier.A }
             TierFilterChip("B", tierFilter == CompTier.B) { tierFilter = CompTier.B }
             TierFilterChip("C/D", tierFilter == CompTier.C) { tierFilter = CompTier.C }
+            Spacer(Modifier.weight(1f))
+            Text("${shown.size} đội hình", color = TextSecondary, fontSize = 11.sp,
+                modifier = Modifier.align(Alignment.CenterVertically))
         }
 
         LazyColumn(
@@ -152,9 +184,9 @@ fun TeamCompCard(comp: TeamComp, patch: String, locale: AppLocale, onPin: () -> 
     val tier = tierColor(comp.tier.label)
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().border(1.dp, tier.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
         colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(14.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -188,13 +220,19 @@ fun TeamCompCard(comp: TeamComp, patch: String, locale: AppLocale, onPin: () -> 
                 StatChip("Win", if (comp.winRate > 0) "${fmt(comp.winRate)}%" else "—", GoldAccent)
                 StatChip("AVP", if (comp.avgPlace > 0) fmt(comp.avgPlace) else "—", CyanAccent)
                 if (comp.pickRate > 0) StatChip("Pick", "${fmt(comp.pickRate)}%", TextPrimary)
+                if (comp.sampleSize > 0) StatChip("Trận", "%,d".format(comp.sampleSize), TextSecondary)
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                comp.board.take(7).forEach { unit ->
-                    ChampionAvatar(unit.champion, patch, showName = false, locale = locale)
+                comp.board.forEach { unit ->
+                    ChampionAvatar(unit.champion, patch, showName = false, locale = locale,
+                        modifier = Modifier.weight(1f), fixedSize = null)
                 }
+            }
+            if (comp.coreTraits.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Text(comp.coreTraits.joinToString(" • "), color = CyanAccent, fontSize = 10.5.sp)
             }
 
             AnimatedVisibility(visible = expanded) {

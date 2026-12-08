@@ -82,7 +82,7 @@ fun SearchScreen(vm: AppViewModel, onSelectChampion: (String) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             item { FilterChip("Tất cả", cost == null) { cost = null } }
-            (1..5).forEach { value ->
+            (listOf(1, 2, 3, 4, 5, 7)).forEach { value ->
                 item { FilterChip("$value$", cost == value) { cost = if (cost == value) null else value } }
             }
         }
@@ -135,10 +135,11 @@ fun SearchScreen(vm: AppViewModel, onSelectChampion: (String) -> Unit) {
                                 color = CyanAccent,
                                 fontSize = 11.sp
                             )
-                            if (profile != null) {
+                            if (profile != null && profile.top4Rate > 0) {
                                 Row(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     StatChip("Top 4", "${fmt(profile.top4Rate)}%", GreenPositive)
                                     StatChip("Win", "${fmt(profile.winRate)}%", GoldAccent)
+                                    if (profile.avgPlace > 0) StatChip("AVP", fmt(profile.avgPlace), CyanAccent)
                                     if (profile.pickRate > 0) StatChip("Pick", "${fmt(profile.pickRate)}%", TextSecondary)
                                 }
                             }

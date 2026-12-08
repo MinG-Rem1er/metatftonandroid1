@@ -123,7 +123,12 @@ class OverlayService : LifecycleService() {
                     bounds = detected.bounds,
                     tier = info.tier.label,
                     color = Color.parseColor(info.tier.colorHex),
-                    stats = "AVP ${fmt(info.avgPlace)} • Win ${fmt(info.winRate)}%"
+                    stats = buildList {
+                        if (info.avgPlace > 0) add("AVP ${fmt(info.avgPlace)}")
+                        if (info.winRate > 0) add("Win ${fmt(info.winRate)}%")
+                        if (info.top4Rate > 0) add("Top4 ${fmt(info.top4Rate)}%")
+                        if (isEmpty()) add("Tier ${info.tier.label}")
+                    }.joinToString(" • ")
                 )
             }
         } else emptyList()

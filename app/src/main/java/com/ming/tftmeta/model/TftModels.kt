@@ -85,7 +85,8 @@ data class AugmentInfo(
     val winRate: Double = 0.0,
     val top4Rate: Double = 0.0,
     val pickRate: Double = 0.0,
-    val avgPlace: Double = 0.0
+    val avgPlace: Double = 0.0,
+    val sampleSize: Int = 0
 ) {
     fun name(locale: AppLocale): String = if (locale == AppLocale.VI) nameVi else nameEn
     val searchKey: String get() = VietnameseText.normalize(nameVi) + " " + VietnameseText.normalize(nameEn)
@@ -114,7 +115,8 @@ data class TeamComp(
     val augments: List<String> = emptyList(),
     val carouselPriority: List<String> = emptyList(),
     val earlyGameNote: String = "",
-    val board: List<BoardUnit> = emptyList()
+    val board: List<BoardUnit> = emptyList(),
+    val sampleSize: Int = 0
 )
 
 data class ItemComboStat(

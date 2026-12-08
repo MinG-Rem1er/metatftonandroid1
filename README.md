@@ -43,9 +43,10 @@ Pipeline (`backend/fetch_tft_meta.py`) lấy patch mới nhất từ Data Dragon
 
 Thứ tự ưu tiên số liệu:
 
-1. **Riot API** - nếu đặt secret `RIOT_API_KEY` (tuỳ chọn; `RIOT_REGION` mặc định `vn2`, `RIOT_ROUTING` mặc định `sea`). Dùng trận đấu xếp hạng cao để tính tỉ lệ thật.
-2. **META_STATS_URL** - endpoint JSON do bạn cấu hình; tự động bỏ qua khi 404/timeout/JSON sai. Giá trị `winRate`, `top4Rate`, `pickRate`, `avgPlace` thật (nếu có) sẽ ghi đè; `isHeuristic=false`.
-3. **Catalog heuristic** - chỉ khi không có mẫu xếp hạng. Mọi entry heuristic đều có `isHeuristic: true`, `sampleSize: 0` và `winRate`, `pickRate`, `avgPlace` **bằng 0.0**; `source` và `sources` ghi rõ `heuristic (no ranked sample)`. Không bịa số liệu. `top4Rate` cũng để `0.0`; tier trong trường hợp này chỉ là gợi ý theo hạng lõi và có `tierBasis` ghi rõ heuristic. Đội hình được tổng hợp từ kích hoạt tộc/hệ thật trong game, không phải meta xếp hạng.
+1. **Blitz analyzed comps (Platinum+, WORLD)** - nguồn chính hiện tại: đội hình thật người chơi dùng, kèm `avgPlace`, `winRate`, `top4Rate`, `pickRate`, số trận, vị trí đứng, trang bị theo từng tướng, lõi gợi ý và vòng đi chợ. Tướng/trang bị/lõi cũng được bổ sung stats từ Blitz `unit_stats` / `augments_stats`. Đây là dữ liệu meta thật, đa dạng tộc hệ (reroll, fast 8/9/10, hero augment...), không phải đội hình kích hệ mặc định.
+2. **Riot API** (`RIOT_API_KEY`) - pipeline kiểm tra key mỗi lần chạy. Lưu ý dev key hết hạn sau 24h; nếu nhận `401 Unknown apikey` thì tạo key mới ở developer.riotgames.com. Không commit key vào repo, chỉ đặt làm GitHub Secret.
+3. **META_STATS_URL** - endpoint JSON do bạn cấu hình; tự động bỏ qua khi 404/timeout/JSON sai và ghi đè stats nếu hợp lệ.
+4. **Catalog heuristic** - chỉ khi mọi nguồn trên không tải được. Mọi entry heuristic đều có `isHeuristic: true`, `sampleSize: 0` và stats `0.0`; UI hiện `—` thay vì số giả.
 
 Trường `sampleSize` ở payload là số trận đấu đã dùng (0 khi không có mẫu). Mỗi comp/profile/augment cũng có `sampleSize` riêng.
 

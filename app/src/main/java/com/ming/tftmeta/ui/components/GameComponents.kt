@@ -66,13 +66,14 @@ fun ChampionAvatar(
     patch: String,
     modifier: Modifier = Modifier,
     showName: Boolean = true,
-    locale: AppLocale = AppLocale.VI
+    locale: AppLocale = AppLocale.VI,
+    fixedSize: Int? = 46
 ) {
     val border = costColor(champion.cost)
-    Column(modifier = modifier.width(58.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            modifier = Modifier
-                .size(46.dp)
+            modifier = (if (fixedSize != null) Modifier.size(fixedSize.dp)
+            else Modifier.fillMaxWidth().aspectRatio(1f))
                 .clip(RoundedCornerShape(8.dp))
                 .background(border.copy(alpha = 0.22f), RoundedCornerShape(8.dp))
                 .border(2.dp, border, RoundedCornerShape(8.dp))

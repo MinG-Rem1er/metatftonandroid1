@@ -140,7 +140,7 @@ object MetaRepository {
                 id = id,
                 nameVi = o.optString("nameVi", o.optString("name", id)),
                 nameEn = o.optString("nameEn", o.optString("nameVi", o.optString("name", id))),
-                cost = o.optInt("cost", 3).coerceIn(1, 5),
+                cost = o.optInt("cost", 3).coerceIn(1, 7),
                 traits = o.optJSONArray("traits").toStringList(),
                 icon = o.optString("icon", o.optString("squareIcon", "")),
                 squareIcon = o.optString("squareIcon", o.optString("icon", "")),
@@ -197,8 +197,10 @@ object MetaRepository {
             val top4 = safeDouble(o, "top4Rate")
             val pick = safeDouble(o, "pickRate")
             val tierName = o.optString("tier", "").uppercase()
-            // A heuristic tier without a ranked sample would mislead the player during a game.
-            val tier = if (win <= 0.0 && top4 <= 0.0 && pick <= 0.0) AugmentTier.UNKNOWN
+            val sampleSize = o.optInt("sampleSize", 0)
+            // Keep the tier when the source provides a real sample, even if this
+            // augment has no comp-level win/top4 breakdown.
+            val tier = if (sampleSize <= 0 && win <= 0.0 && top4 <= 0.0 && pick <= 0.0) AugmentTier.UNKNOWN
             else runCatching { AugmentTier.valueOf(tierName) }.getOrDefault(AugmentTier.UNKNOWN)
             AugmentInfo(
                 id = id,
@@ -210,7 +212,8 @@ object MetaRepository {
                 winRate = win,
                 top4Rate = top4,
                 pickRate = pick,
-                avgPlace = safeDouble(o, "avgPlace")
+                avgPlace = safeDouble(o, "avgPlace"),
+                sampleSize = sampleSize
             )
         }
     }
@@ -228,7 +231,7 @@ object MetaRepository {
                     id = id,
                     nameVi = u.optString("name", id),
                     nameEn = u.optString("name", id),
-                    cost = u.optInt("cost", 3).coerceIn(1, 5),
+                    cost = u.optInt("cost", 3).coerceIn(1, 7),
                     traits = u.optJSONArray("traits").toStringList()
                 )
                 BoardUnit(
@@ -255,7 +258,8 @@ object MetaRepository {
                 augments = o.optJSONArray("augments").toStringList(),
                 carouselPriority = o.optJSONArray("carouselPriority").toStringList(),
                 earlyGameNote = o.optString("earlyGameNote", ""),
-                board = board
+                board = board,
+                sampleSize = o.optInt("sampleSize", 0)
             )
         }
     }
@@ -282,7 +286,7 @@ object MetaRepository {
             ChampionProfile(
                 championId = id.ifBlank { champion?.id ?: name },
                 championName = name.ifBlank { champion?.nameVi ?: id },
-                cost = o.optInt("cost", champion?.cost ?: 3).coerceIn(1, 5),
+                cost = o.optInt("cost", champion?.cost ?: 3).coerceIn(1, 7),
                 traits = o.optJSONArray("traits").toStringList().ifEmpty { champion?.traits ?: emptyList() },
                 top4Rate = safeDouble(o, "top4Rate", champion?.top4Rate ?: 0.0),
                 winRate = safeDouble(o, "winRate", champion?.winRate ?: 0.0),
@@ -354,9 +358,23 @@ object MetaRepository {
                 VietnameseText.normalize(it.championName) == VietnameseText.normalize(champion(championId)?.nameVi ?: "")
         }
 
-    fun compsForChampion(championId: String): List<TeamComp> =
-        comps.value.filter { comp -> comp.board.any { it.champion.id == championId } }
+    fun compsForChampion(championId: String): List<TeamComp> {
+        val champ = champion(championId) ?: return emptyList()
+        val exact = comps.value
+            .filter { comp -> comp.board.any { it.champion.id == championId } }
             .sortedBy { it.avgPlace }
+        if (exact.isNotEmpty()) return exact
+        // 7-cost / unlockable units may not appear in the sampled boards:
+        // suggest the strongest comps that activate the same traits.
+        val traitIds = champ.traits.toSet()
+        return comps.value
+            .filter { comp -> comp.board.any { unit -> unit.champion.traits.any { it in traitIds } } }
+            .sortedBy { it.avgPlace }
+            .take(4)
+    }
+
+    fun isExactCompForChampion(comp: TeamComp, championId: String): Boolean =
+        comp.board.any { it.champion.id == championId }
 
     fun championFromOcr(name: String): Champion? {
         val key = VietnameseText.normalizeOcr(name)

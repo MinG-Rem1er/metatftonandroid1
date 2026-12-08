@@ -322,36 +322,260 @@ def build_profiles(champions, items):
     return profiles
 
 
-def apply_optional_stats(payload):
-    """Real stats from Riot API or META_STATS_URL can overwrite heuristic zeros."""
+BLITZ_DATA = "https://data.v2.iesdev.com/api/v1/query_objects/prod/tft"
+
+
+def blitz_patch():
+    data = http_json(f"{BLITZ_DATA}/patch_info?patch_type=latest", timeout=20, attempts=2) or {}
+    rows = data.get("data") or []
+    return str(rows[0].get("patch", "")) if rows else ""
+
+
+def blitz_query(name):
+    patch = blitz_patch()
+    if not patch:
+        return [], ""
+    url = f"{BLITZ_DATA}/{name}?region=WORLD&rank=PLATINUM%2B&mode=RANKED&patch={patch}"
+    if name == "analyzed_comps":
+        url += "&portal=ALL"
+    if name == "unit_stats":
+        cols = "unit_api_name,tier,nb_games,pick_rate,avg_placement,top_4_percent,top_1_percent,top_items"
+        url += f"&columns={cols}"
+    payload = http_json(url, timeout=60, attempts=2) or {}
+    return payload.get("data") or [], patch
+
+
+def blitz_tier_letter(avg, top4):
+    if avg <= 4.05 and top4 >= 55:
+        return "S"
+    if avg <= 4.40:
+        return "A"
+    if avg <= 4.70:
+        return "B"
+    return "C"
+
+
+def playstyle_from(tags, raw):
+    joined = " ".join(tags or [])
+    m = re.search(r"roll_(\d)", joined)
+    if m:
+        label = f"Reroll cấp {m.group(1)}"
+        if "hero_augment" in joined:
+            label += " (Hero Augment)"
+        return label
+    m = re.search(r"fast_(\d+)", joined)
+    if m:
+        return f"Fast {m.group(1)}"
+    return "Standard (linh hoạt theo lobby)"
+
+
+def build_real_comps(raw_comps, champions_by_id, traits_by_id, items_by_id, augments_by_id):
+    comps = []
+    trio_by_unit = defaultdict(list)
+    for raw in raw_comps:
+        stats = raw.get("stats") or {}
+        games = int(stats.get("nb_games") or 0)
+        if games < 50:
+            continue
+        avg = float(stats.get("avg_placement") or 0)
+        top4 = float(stats.get("top_4_percent") or 0) * 100
+        win = float(stats.get("top_1_percent") or 0) * 100
+        pick = float(stats.get("pick_rate") or 0) * 100
+        positions = {p.get("unit_api_name"): p.get("board_position")
+                     for p in (raw.get("units_positions") or [])}
+        carries = set(raw.get("carry_units") or [])
+        for us in (raw.get("units_stats") or []):
+            uid = us.get("unit_api_name") or us.get("name")
+            for trio in (us.get("item_trios") or [])[:3]:
+                trio_by_unit[uid].append(trio)
+        board = []
+        used_cells = set()
+        fallback_idx = 0
+        for unit in (raw.get("units") or []):
+            uid = unit.get("name")
+            champ = champions_by_id.get(uid)
+            if not champ:
+                continue
+            pos = positions.get(uid)
+            if isinstance(pos, int) and 0 <= pos < 28:
+                row, col = pos // 7, pos % 7
+            else:
+                front = champ["role"] == "TANK" or champ["cost"] <= 2
+                row = 0 if front else 3
+                col = [3, 2, 4, 1, 5, 0, 6][fallback_idx % 7]
+                fallback_idx += 1
+            while (row, col) in used_cells:
+                col = (col + 1) % 7
+                if col == 0:
+                    row = min(3, row + 1)
+            used_cells.add((row, col))
+            unit_items = [i for i in (unit.get("items") or []) if i in items_by_id]
+            flex = []
+            for us in (raw.get("units_stats") or []):
+                if (us.get("unit_api_name") or us.get("name")) == uid:
+                    trios = us.get("item_trios") or []
+                    if len(trios) > 1:
+                        flex = [i for i in trios[1].get("item_api_names", []) if i in items_by_id][:3]
+                    break
+            board.append({
+                "id": uid,
+                "name": champ["nameVi"],
+                "cost": champ["cost"],
+                "traits": champ["traits"],
+                "row": int(row), "col": int(col),
+                "isThreeStar": float(unit.get("star_level") or 0) >= 2.75,
+                "isCarry": uid in carries or bool(unit_items),
+                "items": unit_items[:3],
+                "flexItems": flex,
+            })
+        if len(board) < 5:
+            continue
+        trait_counts = defaultdict(int)
+        for b in board:
+            for t in b["traits"]:
+                trait_counts[t] += 1
+        core_traits = [f"{n} {traits_by_id[t]['nameVi']}" for t, n in
+                       sorted(trait_counts.items(), key=lambda kv: -kv[1]) if n >= 2][:5]
+        carry_names = [champions_by_id[c]["nameVi"] for c in (raw.get("carry_units") or [])
+                       if c in champions_by_id][:2]
+        lead_traits = [traits_by_id[t["trait_api_name"]]["nameVi"] for t in (raw.get("traits") or [])[:2]
+                       if t.get("trait_api_name") in traits_by_id]
+        comp_name = " - ".join(x for x in [" ".join(lead_traits), " & ".join(carry_names)] if x) \
+            or (raw.get("name") or "Đội hình meta")
+        early = []
+        variations = raw.get("variations") or {}
+        for stage in (variations.get("early") or [])[:1]:
+            early = [u.get("name") for u in (stage.get("units") or [])]
+        early_names = ", ".join(champions_by_id[u]["nameVi"] for u in early if u in champions_by_id)
+        carousel = [items_by_id[c]["nameVi"] for c in (raw.get("carousel_priority") or [])
+                    if c in items_by_id][:3]
+        comps.append({
+            "id": raw.get("comp_id") or re.sub(r"[^a-z0-9]", "_", (raw.get("name") or "comp").lower()),
+            "name": comp_name,
+            "tier": blitz_tier_letter(avg, top4),
+            "playstyle": playstyle_from(raw.get("tags"), raw),
+            "top4Rate": round(top4, 1),
+            "winRate": round(win, 1),
+            "avgPlace": round(avg, 2),
+            "pickRate": round(pick, 2),
+            "coreTraits": core_traits,
+            "augments": [augments_by_id[a]["nameVi"] for a in (raw.get("augments") or []) if a in augments_by_id],
+            "carouselPriority": carousel,
+            "earlyGameNote": (f"Khung đầu trận: {early_names}. " if early_names else "")
+                             + f"Dựa trên {games:,} trận Platinum+ (Blitz analyzed comps).",
+            "board": board,
+            "sampleSize": games,
+            "isHeuristic": False,
+        })
+    comps.sort(key=lambda c: (c["avgPlace"], -c["top4Rate"]))
+    return comps, trio_by_unit
+
+
+def enrich_from_blitz(payload, raw_comps):
+    """Overwrite heuristic zeros with Blitz Platinum+ stats. Returns total boards."""
+    champions = {c["id"]: c for c in payload["champions"]}
+    items = {i["id"]: i for i in payload["items"] if i["components"]}
+    unit_rows, _ = blitz_query("unit_stats")
+    total_boards = 0
+    for row in unit_rows:
+        champ = champions.get(row.get("unit_api_name", ""))
+        if not champ:
+            continue
+        games = int(row.get("nb_games") or 0)
+        champ.update({
+            "top4Rate": round(float(row.get("top_4_percent") or 0) * 100, 1),
+            "winRate": round(float(row.get("top_1_percent") or 0) * 100, 1),
+            "pickRate": round(float(row.get("pick_rate") or 0) * 100, 2),
+            "avgPlace": round(float(row.get("avg_placement") or 0), 2),
+            "sampleSize": games, "isHeuristic": False,
+        })
+        total_boards = max(total_boards, games)
+    for profile in payload["championItemProfiles"]:
+        champ = champions.get(profile["championId"])
+        row = next((r for r in unit_rows if r.get("unit_api_name") == profile["championId"]), None)
+        if champ:
+            for key in ("top4Rate", "winRate", "pickRate", "avgPlace"):
+                profile[key] = champ[key]
+            profile["sampleSize"] = champ["sampleSize"]
+            profile["isHeuristic"] = False
+        if row:
+            top = [i for i in (row.get("top_items") or []) if i in items]
+            profile["bisItems"] = top[:3]
+            profile["flexItems"] = top[3:6]
+    # Augment stats (Blitz tier 1..5 -> S..D, games -> pick rate estimate).
+    aug_rows, _ = blitz_query("augments_stats")
+    aug_by_id = {a["id"]: a for a in payload["augments"]}
+    aug_games = {r.get("augment_api_name"): int(r.get("nb_games") or 0) for r in aug_rows}
+    aug_boards = sum(aug_games.values()) / 3 if aug_games else 0
+    tier_map = {1: "S", 2: "A", 3: "B", 4: "C", 5: "D"}
+    for aug in payload["augments"]:
+        games = aug_games.get(aug["id"], 0)
+        row = next((r for r in aug_rows if r.get("augment_api_name") == aug["id"]), None)
+        if row:
+            aug["tier"] = tier_map.get(int(row.get("tier") or 3), "B")
+            aug["tierBasis"] = "Blitz augments_stats tier (Platinum+)"
+            aug["sampleSize"] = games
+            aug["pickRate"] = round(games / aug_boards * 100, 2) if aug_boards else 0.0
+            aug["isHeuristic"] = False
+    # Comp-level win/top4/avg for augments that appear in analyzed comps.
+    by_aug = defaultdict(list)
+    for comp in payload["teamComps"]:
+        for aug_name in comp.get("augments") or []:
+            by_aug[aug_name].append(comp)
+    for aug in payload["augments"]:
+        matched = by_aug.get(aug["nameVi"]) or []
+        if matched:
+            weights = [c["sampleSize"] for c in matched]
+            total = sum(weights) or 1
+            aug["avgPlace"] = round(sum(c["avgPlace"] * w for c, w in zip(matched, weights)) / total, 2)
+            aug["top4Rate"] = round(sum(c["top4Rate"] * w for c, w in zip(matched, weights)) / total, 1)
+            aug["winRate"] = round(sum(c["winRate"] * w for c, w in zip(matched, weights)) / total, 1)
+            aug["isHeuristic"] = False
+    return total_boards
+
+
+def validate_riot_key():
     api_key = os.environ.get("RIOT_API_KEY", "").strip()
+    if not api_key:
+        note("Riot API", "skipped", "RIOT_API_KEY chưa được cấu hình (dùng Blitz stats)")
+        return
+    try:
+        r = requests.get("https://vn2.api.riotgames.com/tft/league/v1/challenger",
+                         headers={"X-Riot-Token": api_key}, timeout=15)
+        if r.status_code == 200:
+            note("Riot API", "ok", "key hợp lệ; stats chính vẫn lấy từ Blitz để ổn định hằng ngày")
+        else:
+            note("Riot API", "failed",
+                 f"HTTP {r.status_code} - key hết hạn/sai (dev key hết hạn sau 24h), hãy tạo key mới")
+    except Exception as exc:
+        note("Riot API", "failed", f"{type(exc).__name__}: {str(exc)[:100]}")
+
+
+def apply_optional_stats(payload):
+    validate_riot_key()
     stats_url = os.environ.get("META_STATS_URL", "").strip()
-    if not api_key and not stats_url:
-        note("Riot API", "skipped", "RIOT_API_KEY chưa được cấu hình")
+    if not stats_url:
         note("META_STATS_URL", "skipped", "chưa được cấu hình")
         return
-    if api_key:
-        note("Riot API", "skipped", "có key nhưng pipeline stats đang chạy ở chế độ catalog-only")
-    if stats_url:
-        records = http_json(stats_url, timeout=20, attempts=2)
-        if not isinstance(records, list):
-            note("META_STATS_URL", "failed", "JSON không phải danh sách bản ghi")
-            return
-        champions = {c["id"]: c for c in payload["champions"]}
-        augments = {a["id"]: a for a in payload["augments"]}
-        changed = 0
-        for rec in records:
-            if not isinstance(rec, dict):
-                continue
-            target = champions.get(rec.get("championId")) or augments.get(rec.get("augmentId"))
-            if target is None:
-                continue
-            for key in ("winRate", "top4Rate", "pickRate", "avgPlace"):
-                if isinstance(rec.get(key), (int, float)):
-                    target[key] = float(rec[key])
-                    target["isHeuristic"] = False
-            changed += 1
-        note("META_STATS_URL", "ok" if changed else "failed", f"{changed} bản ghi áp dụng")
+    records = http_json(stats_url, timeout=20, attempts=2)
+    if not isinstance(records, list):
+        note("META_STATS_URL", "failed", "JSON không phải danh sách bản ghi")
+        return
+    champions = {c["id"]: c for c in payload["champions"]}
+    augments = {a["id"]: a for a in payload["augments"]}
+    changed = 0
+    for rec in records:
+        if not isinstance(rec, dict):
+            continue
+        target = champions.get(rec.get("championId")) or augments.get(rec.get("augmentId"))
+        if target is None:
+            continue
+        for key in ("winRate", "top4Rate", "pickRate", "avgPlace"):
+            if isinstance(rec.get(key), (int, float)):
+                target[key] = float(rec[key])
+                target["isHeuristic"] = False
+        changed += 1
+    note("META_STATS_URL", "ok" if changed else "failed", f"{changed} bản ghi áp dụng")
 
 
 def main():
@@ -362,10 +586,53 @@ def main():
     note("Patch lookup", "ok", f"Data Dragon {patch}; TFT set {set_number} tự phát hiện")
 
     champions, traits, items, augments = build_catalog(set_number, patch)
-    comps = build_heuristic_comps(champions, traits, items)
     profiles = build_profiles(champions, items)
+
+    champions_by_id = {c["id"]: c for c in champions}
+    traits_by_id = {t["id"]: t for t in traits}
+    items_by_id = {i["id"]: i for i in items}
+    augments_by_id = {a["id"]: a for a in augments}
+
+    raw_comps, bpatch = blitz_query("analyzed_comps")
+    comps = []
+    sample_size = 0
+    if raw_comps:
+        comps, trio_by_unit = build_real_comps(raw_comps, champions_by_id, traits_by_id,
+                                               items_by_id, augments_by_id)
+        sample_size = sum(c["sampleSize"] for c in comps)
+        note("Blitz analyzed comps", "ok" if comps else "failed",
+             f"patch {bpatch}, {len(comps)} comps, {sample_size:,} boards Platinum+ WORLD")
+        # Real item trios (best avg placement) per champion from comp data.
+        for profile in profiles:
+            trios = trio_by_unit.get(profile["championId"]) or []
+            combos = []
+            for trio in trios:
+                trio_items = [i for i in trio.get("item_api_names", []) if i in items_by_id]
+                if len(trio_items) < 2:
+                    continue
+                combos.append({
+                    "items": trio_items[:3],
+                    "winRate": round(float(trio.get("top_1_percent") or 0) * 100, 1),
+                    "pickRate": 0.0,
+                    "games": int(trio.get("nb_boards") or 0),
+                    "_avg": float(trio.get("avg_placement") or 9),
+                })
+            combos.sort(key=lambda c: c["_avg"])
+            seen = set()
+            uniq = []
+            for combo in combos:
+                key = tuple(sorted(combo["items"]))
+                if key in seen:
+                    continue
+                seen.add(key)
+                combo.pop("_avg", None)
+                uniq.append(combo)
+            if uniq:
+                profile["itemCombos"] = uniq[:3]
+                profile["bisItems"] = uniq[0]["items"]
     if not comps:
-        raise RuntimeError("Không tạo được đội hình meta từ catalogue")
+        comps = build_heuristic_comps(champions, traits, items)
+        note("Heuristic comps", "partial", "Blitz comps không tải được, dùng đội hình tổng hợp từ catalogue")
 
     payload = {
         "schemaVersion": 2,
@@ -375,10 +642,12 @@ def main():
         "setNumber": set_number,
         "setName": f"Set {set_number} ({SET_NAMES.get(set_number, 'TFT')})",
         "locale": "vi_vn",
-        "source": f"Blitz TFT set {set_number} + Riot Data Dragon {patch} (catalogue heuristic, chưa có mẫu xếp hạng)",
+        "source": (f"Blitz analyzed comps Platinum+ (patch {bpatch}) + catalogue set {set_number} + Riot Data Dragon {patch}"
+                   if comps and comps[0].get("isHeuristic") is False else
+                   f"Blitz TFT set {set_number} + Riot Data Dragon {patch} (catalogue heuristic)"),
         "sources": sources,
-        "sampleSize": 0,
-        "statBasis": "heuristic (no ranked sample)",
+        "sampleSize": sample_size,
+        "statBasis": "Blitz Platinum+ analyzed comps" if sample_size else "heuristic (no ranked sample)",
         "champions": champions,
         "traits": traits,
         "items": items,
@@ -386,6 +655,8 @@ def main():
         "teamComps": comps,
         "championItemProfiles": profiles,
     }
+    if sample_size:
+        enrich_from_blitz(payload, raw_comps)
     apply_optional_stats(payload)
 
     os.makedirs("data", exist_ok=True)

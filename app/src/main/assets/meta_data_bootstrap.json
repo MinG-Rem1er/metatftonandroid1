@@ -1,27 +1,27 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-08T17:52:30.885297+00:00",
-  "patch": "16.23.1",
+  "updatedAt": "2026-12-09T07:31:21.913319+00:00",
+  "patch": "16.24.1",
   "tftPatch": "19.1",
   "setNumber": 19,
   "setName": "Set 19 (Prismatic Tour)",
   "locale": "vi_vn",
-  "source": "Blitz analyzed comps Platinum+ (patch 16.24) + catalogue set 19 + Riot Data Dragon 16.23.1",
+  "source": "Blitz analyzed comps Platinum+ (patch 16.24) + catalogue set 19 + Riot Data Dragon 16.24.1",
   "sources": [
     {
       "name": "Patch lookup",
       "status": "ok",
-      "detail": "Data Dragon 16.23.1; TFT set 19 tự phát hiện"
+      "detail": "Data Dragon 16.24.1; TFT set 19 tự phát hiện"
     },
     {
       "name": "Blitz TFT static JSON",
       "status": "ok",
-      "detail": "set 19; en=[101, 50, 183, 3], vi=[101, 50, 183, 3]"
+      "detail": "set 19; en=[108, 50, 183, 3], vi=[108, 50, 183, 3]"
     },
     {
       "name": "Riot Data Dragon TFT",
       "status": "ok",
-      "detail": "patch 16.23.1; champions=94, traits=50, items=171"
+      "detail": "patch 16.24.1; champions=94, traits=50, items=171"
     },
     {
       "name": "Team planner mapping",
@@ -31,7 +31,7 @@
     {
       "name": "Team planner mapping (Blitz code)",
       "status": "ok",
-      "detail": "101 champions từ field code"
+      "detail": "108 champions từ field code"
     },
     {
       "name": "Blitz analyzed comps",
@@ -40,8 +40,8 @@
     },
     {
       "name": "Riot API",
-      "status": "skipped",
-      "detail": "RIOT_API_KEY chưa được cấu hình (dùng Blitz stats)"
+      "status": "failed",
+      "detail": "HTTP 401 - key hết hạn/sai (dev key hết hạn sau 24h), hãy tạo key mới"
     },
     {
       "name": "META_STATS_URL",
@@ -61,8 +61,8 @@
         "DA_KDA19",
         "DA_Choreographer19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_19_Ahri_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_19_Ahri.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_19_Ahri_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_19_Ahri.png",
       "plannerCode": 1001,
       "role": "CASTER",
       "top4Rate": 58.0,
@@ -80,8 +80,8 @@
       "traits": [
         "DA_KDA19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_AkaliKDA19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_AkaliKDA19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_AkaliKDA19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_AkaliKDA19.png",
       "plannerCode": 1004,
       "role": "Flexible",
       "top4Rate": 61.4,
@@ -100,8 +100,8 @@
         "DA_TrueDamage19",
         "DA_Akali_TrueDamage19_UniqueTrait"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Akali_TrueDamage19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Akali_TrueDamage19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Akali_TrueDamage19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Akali_TrueDamage19.png",
       "plannerCode": 1002,
       "role": "CARRY",
       "top4Rate": 64.6,
@@ -119,8 +119,8 @@
       "traits": [
         "DA_Alistar19_UniqueTrait"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alistar19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alistar19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alistar19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alistar19.png",
       "plannerCode": 1005,
       "role": "TANK",
       "top4Rate": 50.8,
@@ -140,8 +140,8 @@
         "DA_Manager19",
         "DA_Prodigy19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alune19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alune19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png",
       "plannerCode": 1006,
       "role": "CASTER",
       "top4Rate": 56.5,
@@ -159,8 +159,8 @@
       "traits": [
         "DA_Amumu19_UniqueTrait"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Amumu19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Amumu19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Amumu19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Amumu19.png",
       "plannerCode": 1007,
       "role": "TANK",
       "top4Rate": 56.0,
@@ -180,8 +180,8 @@
         "DA_Arcanist19",
         "DA_Juggernaut19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Annie19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Annie19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Annie19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Annie19.png",
       "plannerCode": 1008,
       "role": "TANK",
       "top4Rate": 53.5,
@@ -199,8 +199,8 @@
       "traits": [
         "DA_Heartsteel19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aphelios19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aphelios19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aphelios19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aphelios19.png",
       "plannerCode": 1009,
       "role": "CARRY",
       "top4Rate": 60.3,
@@ -219,8 +219,8 @@
         "DA_OceanSong19",
         "DA_Swiftstriker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ashe19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ashe19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ashe19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ashe19.png",
       "plannerCode": 1010,
       "role": "CARRY",
       "top4Rate": 55.0,
@@ -239,8 +239,8 @@
         "DA_IonicSpark19",
         "DA_Renegade19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aurora19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aurora19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aurora19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aurora19.png",
       "plannerCode": 1011,
       "role": "CASTER",
       "top4Rate": 53.9,
@@ -259,8 +259,8 @@
         "DA_Jazz19",
         "DA_Swiftstriker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Bard19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Bard19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Bard19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Bard19.png",
       "plannerCode": 1012,
       "role": "CARRY",
       "top4Rate": 46.7,
@@ -278,8 +278,8 @@
       "traits": [
         "DA_BaronNashor19_UniqueTrait"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_BaronNashor19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_BaronNashor19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_BaronNashor19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_BaronNashor19.png",
       "plannerCode": 1013,
       "role": "CARRY",
       "top4Rate": 86.7,
@@ -298,8 +298,8 @@
         "DA_Illbeats19",
         "DA_Juggernaut19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Braum19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Braum19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Braum19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Braum19.png",
       "plannerCode": 1014,
       "role": "TANK",
       "top4Rate": 56.1,
@@ -318,8 +318,8 @@
         "DA_IonicSpark19",
         "DA_Mosher19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Briar19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Briar19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Briar19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Briar19.png",
       "plannerCode": 1015,
       "role": "Flexible",
       "top4Rate": 51.7,
@@ -338,8 +338,8 @@
         "DA_DemonVision19",
         "DA_Mosher19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Camille19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Camille19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Camille19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Camille19.png",
       "plannerCode": 1016,
       "role": "CARRY",
       "top4Rate": 53.8,
@@ -358,8 +358,8 @@
         "DA_DrMundo19_UniqueTrait",
         "DA_Manager19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_DrMundo19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_DrMundo19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_DrMundo19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_DrMundo19.png",
       "plannerCode": 1019,
       "role": "TANK",
       "top4Rate": 60.4,
@@ -378,8 +378,8 @@
         "DA_Illbeats19",
         "DA_Trickshot19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Draven19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Draven19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Draven19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Draven19.png",
       "plannerCode": 1018,
       "role": "CASTER",
       "top4Rate": 56.9,
@@ -399,8 +399,8 @@
         "DA_Juggernaut19",
         "DA_Prodigy19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ekko19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ekko19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ekko19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ekko19.png",
       "plannerCode": 1020,
       "role": "TANK",
       "top4Rate": 52.3,
@@ -419,8 +419,8 @@
         "DA_IonicSpark19",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Elise19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Elise19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Elise19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Elise19.png",
       "plannerCode": 1021,
       "role": "TANK",
       "top4Rate": 48.8,
@@ -439,8 +439,8 @@
         "DA_KDA19",
         "DA_Renegade19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Evelynn19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Evelynn19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Evelynn19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Evelynn19.png",
       "plannerCode": 1022,
       "role": "CARRY",
       "top4Rate": 49.8,
@@ -459,8 +459,8 @@
         "DA_Heartsteel19",
         "DA_Encore19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ezreal19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ezreal19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ezreal19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ezreal19.png",
       "plannerCode": 1023,
       "role": "CASTER",
       "top4Rate": 41.3,
@@ -479,8 +479,8 @@
         "DA_Jazz19",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Galio19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Galio19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Galio19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Galio19.png",
       "plannerCode": 1024,
       "role": "TANK",
       "top4Rate": 53.6,
@@ -499,8 +499,8 @@
         "DA_Garen19_UniqueTrait",
         "DA_Choreographer19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Garen19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Garen19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Garen19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Garen19.png",
       "plannerCode": 1025,
       "role": "TANK",
       "top4Rate": 63.1,
@@ -519,8 +519,8 @@
         "DA_Pentakill19",
         "DA_Trickshot19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gnar19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gnar19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gnar19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gnar19.png",
       "plannerCode": 1026,
       "role": "Flexible",
       "top4Rate": 57.3,
@@ -539,8 +539,8 @@
         "DA_KDA19",
         "DA_Juggernaut19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gragas19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gragas19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gragas19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gragas19.png",
       "plannerCode": 1027,
       "role": "TANK",
       "top4Rate": 47.0,
@@ -559,8 +559,8 @@
         "DA_OceanSong19",
         "DA_Renegade19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Graves19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Graves19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Graves19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Graves19.png",
       "plannerCode": 1097,
       "role": "CARRY",
       "top4Rate": 58.9,
@@ -579,8 +579,8 @@
         "DA_IonicSpark19",
         "DA_Gwen19_UniqueTrait"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gwen19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gwen19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gwen19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gwen19.png",
       "plannerCode": 1028,
       "role": "CARRY",
       "top4Rate": 58.7,
@@ -599,8 +599,8 @@
         "DA_Illbeats19",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Illaoi19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Illaoi19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Illaoi19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Illaoi19.png",
       "plannerCode": 1029,
       "role": "TANK",
       "top4Rate": 51.2,
@@ -620,8 +620,8 @@
         "DA_Heavenscale19",
         "DA_Prodigy19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Janna19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Janna19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Janna19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Janna19.png",
       "plannerCode": 1030,
       "role": "CASTER",
       "top4Rate": 55.0,
@@ -641,8 +641,8 @@
         "DA_Bodyguard19",
         "DA_Swiftstriker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jax19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jax19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jax19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jax19.png",
       "plannerCode": 1031,
       "role": "CARRY",
       "top4Rate": 49.6,
@@ -661,8 +661,8 @@
         "DA_Virtuosos19",
         "DA_Encore19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jhin19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jhin19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jhin19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jhin19.png",
       "plannerCode": 1032,
       "role": "Flexible",
       "top4Rate": 57.9,
@@ -681,8 +681,8 @@
         "DA_IonicSpark19",
         "DA_Hitmaker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jinx19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jinx19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jinx19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jinx19.png",
       "plannerCode": 1033,
       "role": "CARRY",
       "top4Rate": 55.0,
@@ -701,8 +701,8 @@
         "DA_Heartsteel19",
         "DA_Bodyguard19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_KSante19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_KSante19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_KSante19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_KSante19.png",
       "plannerCode": 1041,
       "role": "TANK",
       "top4Rate": 55.2,
@@ -721,8 +721,8 @@
         "DA_KDA19",
         "DA_Trickshot19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kaisa19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kaisa19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kaisa19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kaisa19.png",
       "plannerCode": 1034,
       "role": "CARRY",
       "top4Rate": 48.7,
@@ -741,8 +741,8 @@
         "DA_Pentakill19",
         "DA_Arcanist19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Karthus19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Karthus19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Karthus19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Karthus19.png",
       "plannerCode": 1035,
       "role": "CASTER",
       "top4Rate": 51.7,
@@ -761,8 +761,8 @@
         "DA_Virtuosos19",
         "DA_Mosher19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Katarina19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Katarina19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Katarina19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Katarina19.png",
       "plannerCode": 1036,
       "role": "CARRY",
       "top4Rate": 39.3,
@@ -781,8 +781,8 @@
         "DA_Pentakill19",
         "DA_Swiftstriker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayle19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayle19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayle19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayle19.png",
       "plannerCode": 1037,
       "role": "CARRY",
       "top4Rate": 56.2,
@@ -801,8 +801,8 @@
         "DA_Heartsteel19",
         "DA_Mosher19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayn19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayn19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayn19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayn19.png",
       "plannerCode": 1038,
       "role": "CARRY",
       "top4Rate": 48.6,
@@ -821,8 +821,8 @@
         "DA_TrueDamage19",
         "DA_Bodyguard19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kennen19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kennen19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kennen19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kennen19.png",
       "plannerCode": 1039,
       "role": "TANK",
       "top4Rate": 43.6,
@@ -841,8 +841,8 @@
         "DA_GlitterBomb19",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kobuko19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kobuko19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kobuko19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kobuko19.png",
       "plannerCode": 1040,
       "role": "TANK",
       "top4Rate": 55.9,
@@ -860,8 +860,8 @@
       "traits": [
         "DA_Heavenscale19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_LeeSin19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_LeeSin19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_LeeSin19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_LeeSin19.png",
       "plannerCode": 1103,
       "role": "CARRY",
       "top4Rate": 65.6,
@@ -881,8 +881,8 @@
         "DA_Bodyguard19",
         "DA_Manager19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Leona19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Leona19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Leona19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Leona19.png",
       "plannerCode": 1042,
       "role": "TANK",
       "top4Rate": 55.9,
@@ -901,8 +901,8 @@
         "DA_KDA19",
         "DA_Bodyguard19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lillia19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lillia19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lillia19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lillia19.png",
       "plannerCode": 1043,
       "role": "TANK",
       "top4Rate": 49.0,
@@ -921,8 +921,8 @@
         "DA_DemonVision19",
         "DA_Swiftstriker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Locke19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Locke19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Locke19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Locke19.png",
       "plannerCode": 1044,
       "role": "Flexible",
       "top4Rate": 56.4,
@@ -942,8 +942,8 @@
         "DA_Hitmaker19",
         "DA_Encore19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lucian19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lucian19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lucian19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lucian19.png",
       "plannerCode": 1045,
       "role": "CASTER",
       "top4Rate": 54.7,
@@ -962,8 +962,8 @@
         "DA_GlitterBomb19",
         "DA_Choreographer19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lulu19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lulu19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lulu19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lulu19.png",
       "plannerCode": 1046,
       "role": "CASTER",
       "top4Rate": 57.3,
@@ -982,8 +982,8 @@
         "DA_IonicSpark19",
         "DA_Prodigy19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lux19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lux19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lux19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lux19.png",
       "plannerCode": 1047,
       "role": "CASTER",
       "top4Rate": 51.2,
@@ -1002,8 +1002,8 @@
         "DA_Malzahar19_UniqueTrait",
         "DA_Prodigy19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Malzahar19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Malzahar19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Malzahar19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Malzahar19.png",
       "plannerCode": 1048,
       "role": "CASTER",
       "top4Rate": 58.3,
@@ -1022,8 +1022,8 @@
         "DA_RnB19",
         "DA_Arcanist19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mel19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mel19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mel19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mel19.png",
       "plannerCode": 1049,
       "role": "CASTER",
       "top4Rate": 58.4,
@@ -1042,8 +1042,8 @@
         "DA_MissFortune19_UniqueTrait",
         "DA_Hitmaker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_MissFortune19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_MissFortune19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_MissFortune19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_MissFortune19.png",
       "plannerCode": 1050,
       "role": "CASTER",
       "top4Rate": 60.0,
@@ -1061,8 +1061,8 @@
       "traits": [
         "DA_Pentakill19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mordekaiser19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mordekaiser19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mordekaiser19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mordekaiser19.png",
       "plannerCode": 1099,
       "role": "CARRY",
       "top4Rate": 61.3,
@@ -1081,8 +1081,8 @@
         "DA_Virtuosos19",
         "DA_Bodyguard19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nasus19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nasus19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nasus19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nasus19.png",
       "plannerCode": 1098,
       "role": "TANK",
       "top4Rate": 54.5,
@@ -1102,8 +1102,8 @@
         "DA_Encore19",
         "DA_Prodigy19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Neeko19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Neeko19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Neeko19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Neeko19.png",
       "plannerCode": 1052,
       "role": "CASTER",
       "top4Rate": 49.2,
@@ -1122,8 +1122,8 @@
         "DA_Nidalee19_UniqueTrait",
         "DA_Choreographer19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nidalee19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nidalee19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nidalee19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nidalee19.png",
       "plannerCode": 1053,
       "role": "CARRY",
       "top4Rate": 75.4,
@@ -1142,8 +1142,8 @@
         "DA_Nunu19_UniqueTrait",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nunu19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nunu19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nunu19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nunu19.png",
       "plannerCode": 1054,
       "role": "Flexible",
       "top4Rate": 61.6,
@@ -1163,8 +1163,8 @@
         "DA_DemonVision19",
         "DA_Juggernaut19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Olaf19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Olaf19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Olaf19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Olaf19.png",
       "plannerCode": 1095,
       "role": "TANK",
       "top4Rate": 56.6,
@@ -1183,8 +1183,8 @@
         "DA_DemonVision19",
         "DA_Renegade19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Pyke19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Pyke19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Pyke19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Pyke19.png",
       "plannerCode": 1056,
       "role": "CARRY",
       "top4Rate": 62.2,
@@ -1203,8 +1203,8 @@
         "DA_TrueDamage19",
         "DA_Renegade19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Qiyana19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Qiyana19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Qiyana19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Qiyana19.png",
       "plannerCode": 1057,
       "role": "CARRY",
       "top4Rate": 42.5,
@@ -1223,8 +1223,8 @@
         "DA_Rakan19_UniqueTrait",
         "DA_Choreographer19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rakan19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rakan19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rakan19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rakan19.png",
       "plannerCode": 1096,
       "role": "Flexible",
       "top4Rate": 96.0,
@@ -1243,8 +1243,8 @@
         "DA_RnB19",
         "DA_Rell19_UniqueTrait"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rell19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rell19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rell19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rell19.png",
       "plannerCode": 1058,
       "role": "TANK",
       "top4Rate": 62.9,
@@ -1263,8 +1263,8 @@
         "DA_Virtuosos19",
         "DA_Choreographer19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_RenataGlasc19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_RenataGlasc19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_RenataGlasc19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_RenataGlasc19.png",
       "plannerCode": 1059,
       "role": "CASTER",
       "top4Rate": 47.0,
@@ -1283,8 +1283,8 @@
         "DA_OceanSong19",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Renekton19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Renekton19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Renekton19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Renekton19.png",
       "plannerCode": 1060,
       "role": "TANK",
       "top4Rate": 52.6,
@@ -1304,8 +1304,8 @@
         "DA_Renegade19",
         "DA_Trickshot19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Samira19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Samira19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Samira19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Samira19.png",
       "plannerCode": 1061,
       "role": "CASTER",
       "top4Rate": 45.1,
@@ -1324,8 +1324,8 @@
         "DA_TrueDamage19",
         "DA_Hitmaker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Senna19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Senna19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Senna19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Senna19.png",
       "plannerCode": 1062,
       "role": "CASTER",
       "top4Rate": 38.8,
@@ -1343,8 +1343,8 @@
       "traits": [
         "DA_Seraphine19_IndieTrait"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Seraphine19_Indie_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Seraphine19_Indie.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Seraphine19_Indie_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Seraphine19_Indie.png",
       "plannerCode": 1063,
       "role": "CASTER",
       "top4Rate": 57.9,
@@ -1355,6 +1355,44 @@
       "isHeuristic": false
     },
     {
+      "id": "DA_SeraphineRisingStar19",
+      "nameVi": "Seraphine (Tân Binh)",
+      "nameEn": "Seraphine (Rising Star)",
+      "cost": 2,
+      "traits": [
+        "DA_Seraphine19_RisingStarTrait"
+      ],
+      "icon": "",
+      "squareIcon": "",
+      "plannerCode": 1063,
+      "role": "CASTER",
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "sampleSize": 0,
+      "isHeuristic": true
+    },
+    {
+      "id": "DA_SeraphineSuperstar19",
+      "nameVi": "Seraphine (Siêu Sao)",
+      "nameEn": "Seraphine (Superstar)",
+      "cost": 2,
+      "traits": [
+        "DA_Seraphine19_SuperstarTrait"
+      ],
+      "icon": "",
+      "squareIcon": "",
+      "plannerCode": 1063,
+      "role": "CASTER",
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "sampleSize": 0,
+      "isHeuristic": true
+    },
+    {
       "id": "DA_Sett19",
       "nameVi": "Sett",
       "nameEn": "Sett",
@@ -1363,8 +1401,8 @@
         "DA_Heartsteel19",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sett19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sett19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sett19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sett19.png",
       "plannerCode": 1064,
       "role": "TANK",
       "top4Rate": 40.9,
@@ -1383,8 +1421,8 @@
         "DA_IonicSpark19",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Shyvana19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Shyvana19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Shyvana19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Shyvana19.png",
       "plannerCode": 1065,
       "role": "TANK",
       "top4Rate": 56.8,
@@ -1403,8 +1441,8 @@
         "DA_Jazz19",
         "DA_Mosher19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Smeech19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Smeech19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19.png",
       "plannerCode": 1066,
       "role": "Flexible",
       "top4Rate": 83.2,
@@ -1423,8 +1461,8 @@
         "DA_Sona19_UniqueTrait",
         "DA_Collab19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sona19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sona19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sona19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sona19.png",
       "plannerCode": 1068,
       "role": "Flexible",
       "top4Rate": 83.2,
@@ -1433,6 +1471,111 @@
       "avgPlace": 2.46,
       "sampleSize": 7666,
       "isHeuristic": false
+    },
+    {
+      "id": "DA_Sona19_Heartsteel",
+      "nameVi": "Sona (Heartsteel)",
+      "nameEn": "Sona (Heartsteel)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_Heartsteel19",
+        "DA_Collab19"
+      ],
+      "icon": "",
+      "squareIcon": "",
+      "plannerCode": 1068,
+      "role": "Flexible",
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "sampleSize": 0,
+      "isHeuristic": true
+    },
+    {
+      "id": "DA_Sona19_IonicSpark",
+      "nameVi": "Sona (Ionic Spark)",
+      "nameEn": "Sona (Ionic Spark)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_IonicSpark19",
+        "DA_Collab19"
+      ],
+      "icon": "",
+      "squareIcon": "",
+      "plannerCode": 1068,
+      "role": "Flexible",
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "sampleSize": 0,
+      "isHeuristic": true
+    },
+    {
+      "id": "DA_Sona19_KDA",
+      "nameVi": "Sona (K/DA)",
+      "nameEn": "Sona (K/DA)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_KDA19",
+        "DA_Collab19"
+      ],
+      "icon": "",
+      "squareIcon": "",
+      "plannerCode": 1068,
+      "role": "Flexible",
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "sampleSize": 0,
+      "isHeuristic": true
+    },
+    {
+      "id": "DA_Sona19_Pentakill",
+      "nameVi": "Sona (Pentakill)",
+      "nameEn": "Sona (Pentakill)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_Pentakill19",
+        "DA_Collab19"
+      ],
+      "icon": "",
+      "squareIcon": "",
+      "plannerCode": 1068,
+      "role": "Flexible",
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "sampleSize": 0,
+      "isHeuristic": true
+    },
+    {
+      "id": "DA_Sona19_TrueDamage",
+      "nameVi": "Sona (True Damage)",
+      "nameEn": "Sona (True Damage)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_TrueDamage19",
+        "DA_Collab19"
+      ],
+      "icon": "",
+      "squareIcon": "",
+      "plannerCode": 1068,
+      "role": "Flexible",
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "sampleSize": 0,
+      "isHeuristic": true
     },
     {
       "id": "DA_Swain19",
@@ -1444,8 +1587,8 @@
         "DA_Arcanist19",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Swain19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Swain19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Swain19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Swain19.png",
       "plannerCode": 1069,
       "role": "TANK",
       "top4Rate": 53.4,
@@ -1464,8 +1607,8 @@
         "DA_OceanSong19",
         "DA_Choreographer19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Syndra19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Syndra19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Syndra19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Syndra19.png",
       "plannerCode": 1070,
       "role": "CASTER",
       "top4Rate": 56.3,
@@ -1484,8 +1627,8 @@
         "DA_OceanSong19",
         "DA_Encore19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taliyah19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taliyah19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taliyah19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taliyah19.png",
       "plannerCode": 1071,
       "role": "CASTER",
       "top4Rate": 63.9,
@@ -1504,8 +1647,8 @@
         "DA_OceanSong19",
         "DA_Juggernaut19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taric19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taric19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taric19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taric19.png",
       "plannerCode": 1072,
       "role": "TANK",
       "top4Rate": 54.4,
@@ -1524,8 +1667,8 @@
         "DA_GlitterBomb19",
         "DA_Teemo19_UniqueTrait"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Teemo19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Teemo19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Teemo19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Teemo19.png",
       "plannerCode": 1073,
       "role": "CASTER",
       "top4Rate": 73.5,
@@ -1544,8 +1687,8 @@
         "DA_Virtuosos19",
         "DA_Frontman19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Thresh19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Thresh19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Thresh19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Thresh19.png",
       "plannerCode": 1074,
       "role": "TANK",
       "top4Rate": 58.9,
@@ -1564,8 +1707,8 @@
         "DA_IonicSpark19",
         "DA_Bodyguard19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tibbers19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tibbers19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tibbers19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tibbers19.png",
       "plannerCode": 1075,
       "role": "TANK",
       "top4Rate": 56.0,
@@ -1584,8 +1727,8 @@
         "DA_GlitterBomb19",
         "DA_Hitmaker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tristana19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tristana19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tristana19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tristana19.png",
       "plannerCode": 1076,
       "role": "CASTER",
       "top4Rate": 57.2,
@@ -1604,8 +1747,8 @@
         "DA_TwistedFate19_UniqueTrait",
         "DA_Trickshot19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_TwistedFate19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_TwistedFate19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_TwistedFate19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_TwistedFate19.png",
       "plannerCode": 1077,
       "role": "CARRY",
       "top4Rate": 69.6,
@@ -1624,8 +1767,8 @@
         "DA_DemonVision19",
         "DA_Encore19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Varus19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Varus19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Varus19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Varus19.png",
       "plannerCode": 1078,
       "role": "CASTER",
       "top4Rate": 50.5,
@@ -1644,8 +1787,8 @@
         "DA_DemonVision19",
         "DA_Trickshot19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vayne19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vayne19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vayne19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vayne19.png",
       "plannerCode": 1079,
       "role": "CARRY",
       "top4Rate": 59.8,
@@ -1664,8 +1807,8 @@
         "DA_EDM19",
         "DA_Juggernaut19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vi19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vi19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vi19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vi19.png",
       "plannerCode": 1080,
       "role": "CARRY",
       "top4Rate": 60.7,
@@ -1685,8 +1828,8 @@
         "DA_Choreographer19",
         "DA_Mosher19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Viego19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Viego19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Viego19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Viego19.png",
       "plannerCode": 1081,
       "role": "CARRY",
       "top4Rate": 56.1,
@@ -1705,8 +1848,8 @@
         "DA_Virtuosos19",
         "DA_Arcanist19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vladimir19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vladimir19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vladimir19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vladimir19.png",
       "plannerCode": 1082,
       "role": "CARRY",
       "top4Rate": 60.0,
@@ -1724,8 +1867,8 @@
       "traits": [
         "DA_Heavenscale19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Wukong19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Wukong19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Wukong19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Wukong19.png",
       "plannerCode": 1083,
       "role": "TANK",
       "top4Rate": 48.7,
@@ -1744,8 +1887,8 @@
         "DA_Heavenscale19",
         "DA_Hitmaker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Xayah19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Xayah19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Xayah19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Xayah19.png",
       "plannerCode": 1084,
       "role": "CASTER",
       "top4Rate": 46.4,
@@ -1764,8 +1907,8 @@
         "DA_TrueDamage19",
         "DA_Mosher19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yasuo19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yasuo19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yasuo19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yasuo19.png",
       "plannerCode": 1085,
       "role": "CARRY",
       "top4Rate": 54.2,
@@ -1784,8 +1927,8 @@
         "DA_Heartsteel19",
         "DA_Mosher19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yone19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yone19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yone19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yone19.png",
       "plannerCode": 1086,
       "role": "CARRY",
       "top4Rate": 57.1,
@@ -1804,8 +1947,8 @@
         "DA_Pentakill19",
         "DA_Juggernaut19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yorick19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yorick19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yorick19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yorick19.png",
       "plannerCode": 1087,
       "role": "TANK",
       "top4Rate": 58.3,
@@ -1824,8 +1967,8 @@
         "DA_IonicSpark19",
         "DA_Swiftstriker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yunara19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yunara19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yunara19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yunara19.png",
       "plannerCode": 1088,
       "role": "CARRY",
       "top4Rate": 39.9,
@@ -1844,8 +1987,8 @@
         "DA_Illbeats19",
         "DA_Encore19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yuumi19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yuumi19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yuumi19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yuumi19.png",
       "plannerCode": 1089,
       "role": "CASTER",
       "top4Rate": 60.9,
@@ -1864,8 +2007,8 @@
         "DA_OceanSong19",
         "DA_Juggernaut19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zac19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zac19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zac19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zac19.png",
       "plannerCode": 1090,
       "role": "TANK",
       "top4Rate": 60.9,
@@ -1884,8 +2027,8 @@
         "DA_Zeri19_UniqueTrait",
         "DA_Swiftstriker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zeri19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zeri19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zeri19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zeri19.png",
       "plannerCode": 1091,
       "role": "CASTER",
       "top4Rate": 57.4,
@@ -1905,8 +2048,8 @@
         "DA_Arcanist19",
         "DA_Swiftstriker19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ziggs19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ziggs19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ziggs19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ziggs19.png",
       "plannerCode": 1092,
       "role": "CARRY",
       "top4Rate": 54.1,
@@ -1925,8 +2068,8 @@
         "DA_OceanSong19",
         "DA_Arcanist19"
       ],
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zoe19_Splash.png",
-      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zoe19.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zoe19_Splash.png",
+      "squareIcon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zoe19.png",
       "plannerCode": 1093,
       "role": "CASTER",
       "top4Rate": 47.9,
@@ -1942,301 +2085,301 @@
       "id": "DA_Akali_TrueDamage19_UniqueTrait",
       "nameVi": "Freestyle",
       "nameEn": "Freestyle",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Akali_TrueDamage19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Akali_TrueDamage19_UniqueTrait.png"
     },
     {
       "id": "DA_Alistar19_UniqueTrait",
       "nameVi": "Đồng Quê",
       "nameEn": "Country",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Alistar19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Alistar19_UniqueTrait.png"
     },
     {
       "id": "DA_Amumu19_UniqueTrait",
       "nameVi": "Emo",
       "nameEn": "Emo",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Amumu19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Amumu19_UniqueTrait.png"
     },
     {
       "id": "DA_Arcanist19",
       "nameVi": "Pháp Sư",
       "nameEn": "Arcanist",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Arcanist19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Arcanist19.png"
     },
     {
       "id": "DA_BaronNashor19_UniqueTrait",
       "nameVi": "Quái Vật Solo",
       "nameEn": "One Monster Band",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_BaronNashor19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_BaronNashor19_UniqueTrait.png"
     },
     {
       "id": "DA_Bodyguard19",
       "nameVi": "Vệ Sĩ",
       "nameEn": "Bodyguard",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Bodyguard19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Bodyguard19.png"
     },
     {
       "id": "DA_Choreographer19",
       "nameVi": "Biên Đạo",
       "nameEn": "Choreographer",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Choreographer19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Choreographer19.png"
     },
     {
       "id": "DA_Collab19",
       "nameVi": "Collab",
       "nameEn": "Collab",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Collab19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Collab19.png"
     },
     {
       "id": "DA_DemonVision19",
       "nameVi": "Rock",
       "nameEn": "Rock",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_DemonVision19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_DemonVision19.png"
     },
     {
       "id": "DA_DrMundo19_UniqueTrait",
       "nameVi": "Hãng Đĩa",
       "nameEn": "Record Mogul",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_DrMundo19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_DrMundo19_UniqueTrait.png"
     },
     {
       "id": "DA_EDM19",
       "nameVi": "EDM",
       "nameEn": "EDM",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_EDM19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_EDM19.png"
     },
     {
       "id": "DA_Encore19",
       "nameVi": "Encore",
       "nameEn": "Encore",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Encore19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Encore19.png"
     },
     {
       "id": "DA_Frontman19",
       "nameVi": "Hát Chính",
       "nameEn": "Frontman",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Frontman19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Frontman19.png"
     },
     {
       "id": "DA_Garen19_UniqueTrait",
       "nameVi": "Synthwave",
       "nameEn": "Synthwave",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Garen19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Garen19_UniqueTrait.png"
     },
     {
       "id": "DA_GlitterBomb19",
       "nameVi": "Hyperpop",
       "nameEn": "Hyperpop",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_GlitterBomb19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_GlitterBomb19.png"
     },
     {
       "id": "DA_Gwen19_UniqueTrait",
       "nameVi": "Du Dương",
       "nameEn": "Melodic Heart",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Gwen19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Gwen19_UniqueTrait.png"
     },
     {
       "id": "DA_Heartsteel19",
       "nameVi": "Heartsteel",
       "nameEn": "Heartsteel",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Heartsteel19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Heartsteel19.png"
     },
     {
       "id": "DA_Heavenscale19",
       "nameVi": "Cổ Phong",
       "nameEn": "Gu Feng",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Heavenscale19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Heavenscale19.png"
     },
     {
       "id": "DA_Hitmaker19",
       "nameVi": "Hitmaker",
       "nameEn": "Hitmaker",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Hitmaker19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Hitmaker19.png"
     },
     {
       "id": "DA_Illbeats19",
       "nameVi": "Illbeats",
       "nameEn": "Illbeats",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Illbeats19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Illbeats19.png"
     },
     {
       "id": "DA_IonicSpark19",
       "nameVi": "Ionic Spark",
       "nameEn": "Ionic Spark",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_IonicSpark19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_IonicSpark19.png"
     },
     {
       "id": "DA_Janna19_UniqueTrait",
       "nameVi": "Ân Phong",
       "nameEn": "Windblessed",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Janna19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Janna19_UniqueTrait.png"
     },
     {
       "id": "DA_Jazz19",
       "nameVi": "Jazz",
       "nameEn": "Jazz",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Jazz19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Jazz19.png"
     },
     {
       "id": "DA_Juggernaut19",
       "nameVi": "Dũng Sĩ",
       "nameEn": "Juggernaut",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Juggernaut19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Juggernaut19.png"
     },
     {
       "id": "DA_KDA19",
       "nameVi": "K/DA",
       "nameEn": "K/DA",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_KDA19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_KDA19.png"
     },
     {
       "id": "DA_Malzahar19_UniqueTrait",
       "nameVi": "Nhạc Sĩ",
       "nameEn": "Composer",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Malzahar19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Malzahar19_UniqueTrait.png"
     },
     {
       "id": "DA_Manager19",
       "nameVi": "Quản Lý",
       "nameEn": "Manager",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Manager19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Manager19.png"
     },
     {
       "id": "DA_MissFortune19_UniqueTrait",
       "nameVi": "8-Bit",
       "nameEn": "8-Bit",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_MissFortune19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_MissFortune19_UniqueTrait.png"
     },
     {
       "id": "DA_Mosher19",
       "nameVi": "Đồ Tể",
       "nameEn": "Slayer",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Mosher19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Mosher19.png"
     },
     {
       "id": "DA_MysticInstrument19",
       "nameVi": "Nhạc Cụ",
       "nameEn": "Mystical Instrument",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_MysticInstrument19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_MysticInstrument19.png"
     },
     {
       "id": "DA_Nidalee19_UniqueTrait",
       "nameVi": "Mariachi",
       "nameEn": "Mariachi",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Nidalee19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Nidalee19_UniqueTrait.png"
     },
     {
       "id": "DA_Nunu19_UniqueTrait",
       "nameVi": "Disco",
       "nameEn": "Disco",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Nunu19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Nunu19_UniqueTrait.png"
     },
     {
       "id": "DA_OceanSong19",
       "nameVi": "Beach Pop",
       "nameEn": "Beach Pop",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_OceanSong19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_OceanSong19.png"
     },
     {
       "id": "DA_Pentakill19",
       "nameVi": "Pentakill",
       "nameEn": "Pentakill",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Pentakill19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Pentakill19.png"
     },
     {
       "id": "DA_Prodigy19",
       "nameVi": "Phi Thường",
       "nameEn": "Prodigy",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Prodigy19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Prodigy19.png"
     },
     {
       "id": "DA_Rakan19_UniqueTrait",
       "nameVi": "Boy Band",
       "nameEn": "Boy Band",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Rakan19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Rakan19_UniqueTrait.png"
     },
     {
       "id": "DA_Rell19_UniqueTrait",
       "nameVi": "Phối Nhịp",
       "nameEn": "Beat Master",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Rell19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Rell19_UniqueTrait.png"
     },
     {
       "id": "DA_Renegade19",
       "nameVi": "Ngoại Đạo",
       "nameEn": "Renegade",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Renegade19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Renegade19.png"
     },
     {
       "id": "DA_RnB19",
       "nameVi": "R&B",
       "nameEn": "R&B",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_RnB19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_RnB19.png"
     },
     {
       "id": "DA_Seraphine19_IndieTrait",
       "nameVi": "Indie",
       "nameEn": "Indie",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Seraphine19_IndieTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Seraphine19_IndieTrait.png"
     },
     {
       "id": "DA_Seraphine19_RisingStarTrait",
       "nameVi": "Tân Binh",
       "nameEn": "Rising Star",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Seraphine19_RisingStarTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Seraphine19_RisingStarTrait.png"
     },
     {
       "id": "DA_Seraphine19_SuperstarTrait",
       "nameVi": "Siêu Sao",
       "nameEn": "Superstar",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Seraphine19_SuperstarTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Seraphine19_SuperstarTrait.png"
     },
     {
       "id": "DA_Sona19_UniqueTrait",
       "nameVi": "Nhà Sản Xuất",
       "nameEn": "Producer",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Sona19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Sona19_UniqueTrait.png"
     },
     {
       "id": "DA_Swiftstriker19",
       "nameVi": "Tốc Kích",
       "nameEn": "Swiftstriker",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Swiftstriker19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Swiftstriker19.png"
     },
     {
       "id": "DA_Teemo19_UniqueTrait",
       "nameVi": "Khuấy Động",
       "nameEn": "Hype Man",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Teemo19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Teemo19_UniqueTrait.png"
     },
     {
       "id": "DA_Trickshot19",
       "nameVi": "Xạ Thuật Sư",
       "nameEn": "Trickshot",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Trickshot19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Trickshot19.png"
     },
     {
       "id": "DA_TrueDamage19",
       "nameVi": "True Damage",
       "nameEn": "True Damage",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_TrueDamage19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_TrueDamage19.png"
     },
     {
       "id": "DA_TwistedFate19_UniqueTrait",
       "nameVi": "Tango",
       "nameEn": "Tango",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_TwistedFate19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_TwistedFate19_UniqueTrait.png"
     },
     {
       "id": "DA_Virtuosos19",
       "nameVi": "Cổ Điển",
       "nameEn": "Classical",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Virtuosos19.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Virtuosos19.png"
     },
     {
       "id": "DA_Zeri19_UniqueTrait",
       "nameVi": "Goth",
       "nameEn": "Goth",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-trait/DA_Zeri19_UniqueTrait.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Zeri19_UniqueTrait.png"
     }
   ],
   "items": [
@@ -2244,7 +2387,7 @@
       "id": "DA_AdaptiveHelm",
       "nameVi": "Mũ Thích Nghi",
       "nameEn": "Adaptive Helm",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_AdaptiveHelm.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_AdaptiveHelm.png",
       "components": [
         "DA_Component_NegatronCloak",
         "DA_Component_TearOfTheGoddess"
@@ -2255,7 +2398,7 @@
       "id": "DA_AdaptiveHelm_Radiant",
       "nameVi": "Mũ Thích Nghi Ánh Sáng",
       "nameEn": "Radiant Adaptive Helm",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_AdaptiveHelm_Radiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_AdaptiveHelm_Radiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2263,7 +2406,7 @@
       "id": "DA_Arcanist19_Emblem",
       "nameVi": "Ấn Pháp Sư",
       "nameEn": "Arcanist Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Arcanist19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Arcanist19_Emblem.png",
       "components": [
         "DA_Component_FryingPan",
         "DA_Component_NeedlesslyLargeRod"
@@ -2274,7 +2417,7 @@
       "id": "DA_ArchangelsStaff",
       "nameVi": "Quyền Trượng Thiên Thần",
       "nameEn": "Archangel's Staff",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_ArchangelsStaff.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ArchangelsStaff.png",
       "components": [
         "DA_Component_NeedlesslyLargeRod",
         "DA_Component_TearOfTheGoddess"
@@ -2285,7 +2428,7 @@
       "id": "DA_ArchangelsStaffRadiant",
       "nameVi": "Quyền Trượng Thiên Thần Ánh Sáng",
       "nameEn": "Radiant Archangel's Staff",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_ArchangelsStaffRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ArchangelsStaffRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2293,7 +2436,7 @@
       "id": "DA_Artifact_AegisOfDawn",
       "nameVi": "Khiên Hừng Đông",
       "nameEn": "Aegis of Dawn",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_AegisOfDawn.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_AegisOfDawn.png",
       "components": [],
       "isAugment": false
     },
@@ -2301,7 +2444,7 @@
       "id": "DA_Artifact_AegisOfDusk",
       "nameVi": "Khiên Hoàng Hôn",
       "nameEn": "Aegis of Dusk",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_AegisOfDusk.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_AegisOfDusk.png",
       "components": [],
       "isAugment": false
     },
@@ -2309,7 +2452,7 @@
       "id": "DA_Artifact_BlightingJewel",
       "nameVi": "Đá Hắc Hóa",
       "nameEn": "Blighting Jewel",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_BlightingJewel.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_BlightingJewel.png",
       "components": [],
       "isAugment": false
     },
@@ -2317,7 +2460,7 @@
       "id": "DA_Artifact_CappaJuice",
       "nameVi": "Nước Cappa",
       "nameEn": "Cappa Juice",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_CappaJuice.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_CappaJuice.png",
       "components": [],
       "isAugment": false
     },
@@ -2325,7 +2468,7 @@
       "id": "DA_Artifact_Dawncore",
       "nameVi": "Lõi Bình Minh",
       "nameEn": "Dawncore",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_Dawncore.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_Dawncore.png",
       "components": [],
       "isAugment": false
     },
@@ -2333,7 +2476,7 @@
       "id": "DA_Artifact_DeathsDefiance",
       "nameVi": "Vũ Khúc Tử Thần",
       "nameEn": "Death's Defiance",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_DeathsDefiance.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_DeathsDefiance.png",
       "components": [],
       "isAugment": false
     },
@@ -2341,7 +2484,7 @@
       "id": "DA_Artifact_EternalPact",
       "nameVi": "Khế Ước Vĩnh Hằng",
       "nameEn": "Eternal Pact",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_EternalPact.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_EternalPact.png",
       "components": [],
       "isAugment": false
     },
@@ -2349,7 +2492,7 @@
       "id": "DA_Artifact_Fishbones",
       "nameVi": "Pháo Xương Cá",
       "nameEn": "Fishbones",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_Fishbones.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_Fishbones.png",
       "components": [],
       "isAugment": false
     },
@@ -2357,7 +2500,7 @@
       "id": "DA_Artifact_ForbiddenIdol",
       "nameVi": "Dị Vật Tai Ương",
       "nameEn": "Forbidden Idol",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_ForbiddenIdol.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_ForbiddenIdol.png",
       "components": [],
       "isAugment": false
     },
@@ -2365,7 +2508,7 @@
       "id": "DA_Artifact_GamblersBlade",
       "nameVi": "Kiếm Của Tay Bạc",
       "nameEn": "Gambler's Blade",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_GamblersBlade.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_GamblersBlade.png",
       "components": [],
       "isAugment": false
     },
@@ -2373,7 +2516,7 @@
       "id": "DA_Artifact_GoldCollector",
       "nameVi": "Đại Bác Hải Tặc",
       "nameEn": "Gold Collector",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_GoldCollector.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_GoldCollector.png",
       "components": [],
       "isAugment": false
     },
@@ -2381,7 +2524,7 @@
       "id": "DA_Artifact_HellfireHatchet",
       "nameVi": "Rìu Hỏa Ngục",
       "nameEn": "Hellfire Hatchet",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_HellfireHatchet.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_HellfireHatchet.png",
       "components": [],
       "isAugment": false
     },
@@ -2389,7 +2532,7 @@
       "id": "DA_Artifact_HorizonFocus",
       "nameVi": "Kính Nhắm Ma Pháp",
       "nameEn": "Horizon Focus",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_HorizonFocus.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_HorizonFocus.png",
       "components": [],
       "isAugment": false
     },
@@ -2397,7 +2540,7 @@
       "id": "DA_Artifact_Hullcrusher",
       "nameVi": "Thần Búa Tiến Công",
       "nameEn": "Hullcrusher",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_Hullcrusher.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_Hullcrusher.png",
       "components": [],
       "isAugment": false
     },
@@ -2405,7 +2548,7 @@
       "id": "DA_Artifact_InfinityForce",
       "nameVi": "Tam Luyện Kiếm",
       "nameEn": "Infinity Force",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_InfinityForce.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_InfinityForce.png",
       "components": [],
       "isAugment": false
     },
@@ -2413,7 +2556,7 @@
       "id": "DA_Artifact_LichBane",
       "nameVi": "Kiếm Tai Ương",
       "nameEn": "Lich Bane",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_LichBane.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_LichBane.png",
       "components": [],
       "isAugment": false
     },
@@ -2421,7 +2564,7 @@
       "id": "DA_Artifact_LightshieldCrest",
       "nameVi": "Huy Hiệu Thánh Khiên",
       "nameEn": "Lightshield Crest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_LightshieldCrest.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_LightshieldCrest.png",
       "components": [],
       "isAugment": false
     },
@@ -2429,7 +2572,7 @@
       "id": "DA_Artifact_LudensTempest",
       "nameVi": "Bão Tố Luden",
       "nameEn": "Luden's Tempest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_LudensTempest.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_LudensTempest.png",
       "components": [],
       "isAugment": false
     },
@@ -2437,7 +2580,7 @@
       "id": "DA_Artifact_Manazane",
       "nameVi": "Thánh Kiếm Manazane",
       "nameEn": "Manazane",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_Manazane.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_Manazane.png",
       "components": [],
       "isAugment": false
     },
@@ -2445,7 +2588,7 @@
       "id": "DA_Artifact_Mittens",
       "nameVi": "Găng Đấu Sĩ",
       "nameEn": "Mittens",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_Mittens.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_Mittens.png",
       "components": [],
       "isAugment": false
     },
@@ -2453,7 +2596,7 @@
       "id": "DA_Artifact_MogulsMail",
       "nameVi": "Giáp Đại Hãn",
       "nameEn": "Mogul's Mail",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_MogulsMail.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_MogulsMail.png",
       "components": [],
       "isAugment": false
     },
@@ -2461,7 +2604,7 @@
       "id": "DA_Artifact_NavoriFlickerblade",
       "nameVi": "Đao Chớp",
       "nameEn": "Flickerblades",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_NavoriFlickerblade.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_NavoriFlickerblade.png",
       "components": [],
       "isAugment": false
     },
@@ -2469,7 +2612,7 @@
       "id": "DA_Artifact_RapidFireCannon",
       "nameVi": "Đại Bác Liên Thanh",
       "nameEn": "Rapid Firecannon",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_RapidFireCannon.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_RapidFireCannon.png",
       "components": [],
       "isAugment": false
     },
@@ -2477,7 +2620,7 @@
       "id": "DA_Artifact_SeekersArmguard",
       "nameVi": "Giáp Tay Seeker",
       "nameEn": "Seeker's Armguard",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_SeekersArmguard.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_SeekersArmguard.png",
       "components": [],
       "isAugment": false
     },
@@ -2485,7 +2628,7 @@
       "id": "DA_Artifact_SilvermereDawn",
       "nameVi": "Chùy Bạch Ngân",
       "nameEn": "Silvermere Dawn",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_SilvermereDawn.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_SilvermereDawn.png",
       "components": [],
       "isAugment": false
     },
@@ -2501,7 +2644,7 @@
       "id": "DA_Artifact_StatikkShiv",
       "nameVi": "Dao Điện Statikk",
       "nameEn": "Statikk Shiv",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_StatikkShiv.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_StatikkShiv.png",
       "components": [],
       "isAugment": false
     },
@@ -2509,7 +2652,7 @@
       "id": "DA_Artifact_TheIndomitable",
       "nameVi": "Bất Khuất",
       "nameEn": "The Indomitable",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_TheIndomitable.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_TheIndomitable.png",
       "components": [],
       "isAugment": false
     },
@@ -2517,7 +2660,7 @@
       "id": "DA_Artifact_TitanicHydra",
       "nameVi": "Rìu Đại Mãng Xà",
       "nameEn": "Titanic Hydra",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_TitanicHydra.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_TitanicHydra.png",
       "components": [],
       "isAugment": false
     },
@@ -2525,7 +2668,7 @@
       "id": "DA_Artifact_VoidGauntlet",
       "nameVi": "Găng Hư Không",
       "nameEn": "Void Gauntlet",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_VoidGauntlet.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_VoidGauntlet.png",
       "components": [],
       "isAugment": false
     },
@@ -2533,7 +2676,7 @@
       "id": "DA_Artifact_WitsEnd",
       "nameVi": "Đao Tím",
       "nameEn": "Wit's End",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_WitsEnd.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_WitsEnd.png",
       "components": [],
       "isAugment": false
     },
@@ -2541,7 +2684,7 @@
       "id": "DA_Artifact_ZhonyasParadox",
       "nameVi": "Lưỡng Cực Zhonya",
       "nameEn": "Zhonya's Paradox",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Artifact_ZhonyasParadox.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Artifact_ZhonyasParadox.png",
       "components": [],
       "isAugment": false
     },
@@ -2549,7 +2692,7 @@
       "id": "DA_Bard19_UniqueItem",
       "nameVi": "Tù Và Lữ Khách Của Bard",
       "nameEn": "Bard's Horn of the Traveler",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Bard19_UniqueItem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Bard19_UniqueItem.png",
       "components": [],
       "isAugment": false
     },
@@ -2557,7 +2700,7 @@
       "id": "DA_Bloodthirster",
       "nameVi": "Huyết Kiếm",
       "nameEn": "Bloodthirster",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Bloodthirster.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Bloodthirster.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_NegatronCloak"
@@ -2568,7 +2711,7 @@
       "id": "DA_BloodthirsterRadiant",
       "nameVi": "Huyết Kiếm Ánh Sáng",
       "nameEn": "Radiant Bloodthirster",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_BloodthirsterRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BloodthirsterRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2576,7 +2719,7 @@
       "id": "DA_BlueBuff",
       "nameVi": "Bùa Xanh",
       "nameEn": "Blue Buff",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_BlueBuff.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BlueBuff.png",
       "components": [
         "DA_Component_TearOfTheGoddess",
         "DA_Component_TearOfTheGoddess"
@@ -2587,7 +2730,7 @@
       "id": "DA_BlueBuffRadiant",
       "nameVi": "Bùa Xanh Ánh Sáng",
       "nameEn": "Radiant Blue Buff",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_BlueBuffRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BlueBuffRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2595,7 +2738,7 @@
       "id": "DA_Bodyguard19_Emblem",
       "nameVi": "Ấn Vệ Sĩ",
       "nameEn": "Bodyguard Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Bodyguard19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Bodyguard19_Emblem.png",
       "components": [
         "DA_Component_ChainVest",
         "DA_Component_FryingPan"
@@ -2606,7 +2749,7 @@
       "id": "DA_BrambleVest",
       "nameVi": "Áo Choàng Gai",
       "nameEn": "Bramble Vest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_BrambleVest.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BrambleVest.png",
       "components": [
         "DA_Component_ChainVest",
         "DA_Component_ChainVest"
@@ -2617,7 +2760,7 @@
       "id": "DA_BrambleVestRadiant",
       "nameVi": "Áo Choàng Gai Ánh Sáng",
       "nameEn": "Radiant Bramble Vest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_BrambleVestRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BrambleVestRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2625,7 +2768,7 @@
       "id": "DA_ChaliceOfPower",
       "nameVi": "Cốc Sức Mạnh",
       "nameEn": "Chalice of Power",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_ChaliceOfPower.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ChaliceOfPower.png",
       "components": [],
       "isAugment": false
     },
@@ -2633,7 +2776,7 @@
       "id": "DA_Choreographer19_Emblem",
       "nameVi": "Ấn Biên Đạo",
       "nameEn": "Choreographer Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Choreographer19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Choreographer19_Emblem.png",
       "components": [],
       "isAugment": false
     },
@@ -2641,7 +2784,7 @@
       "id": "DA_Component_BFSword",
       "nameVi": "Kiếm B.F.",
       "nameEn": "B.F. Sword",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_BFSword.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_BFSword.png",
       "components": [],
       "isAugment": false
     },
@@ -2649,7 +2792,7 @@
       "id": "DA_Component_ChainVest",
       "nameVi": "Giáp Lưới",
       "nameEn": "Chain Vest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_ChainVest.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_ChainVest.png",
       "components": [],
       "isAugment": false
     },
@@ -2657,7 +2800,7 @@
       "id": "DA_Component_FryingPan",
       "nameVi": "Chảo Vàng",
       "nameEn": "Frying Pan",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_FryingPan.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_FryingPan.png",
       "components": [],
       "isAugment": false
     },
@@ -2665,7 +2808,7 @@
       "id": "DA_Component_GiantsBelt",
       "nameVi": "Đai Khổng Lồ",
       "nameEn": "Giant's Belt",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_GiantsBelt.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_GiantsBelt.png",
       "components": [],
       "isAugment": false
     },
@@ -2673,7 +2816,7 @@
       "id": "DA_Component_NeedlesslyLargeRod",
       "nameVi": "Gậy Quá Khổ",
       "nameEn": "Needlessly Large Rod",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_NeedlesslyLargeRod.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_NeedlesslyLargeRod.png",
       "components": [],
       "isAugment": false
     },
@@ -2681,7 +2824,7 @@
       "id": "DA_Component_NegatronCloak",
       "nameVi": "Áo Choàng Bạc",
       "nameEn": "Negatron Cloak",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_NegatronCloak.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_NegatronCloak.png",
       "components": [],
       "isAugment": false
     },
@@ -2689,7 +2832,7 @@
       "id": "DA_Component_RecurveBow",
       "nameVi": "Cung Gỗ",
       "nameEn": "Recurve Bow",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_RecurveBow.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_RecurveBow.png",
       "components": [],
       "isAugment": false
     },
@@ -2697,7 +2840,7 @@
       "id": "DA_Component_SparringGloves",
       "nameVi": "Găng Đấu Tập",
       "nameEn": "Sparring Gloves",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_SparringGloves.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_SparringGloves.png",
       "components": [],
       "isAugment": false
     },
@@ -2705,7 +2848,7 @@
       "id": "DA_Component_Spatula",
       "nameVi": "Xẻng Vàng",
       "nameEn": "Spatula",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_Spatula.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_Spatula.png",
       "components": [],
       "isAugment": false
     },
@@ -2713,7 +2856,7 @@
       "id": "DA_Component_TearOfTheGoddess",
       "nameVi": "Nước Mắt Nữ Thần",
       "nameEn": "Tear Of The Goddess",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Component_TearOfTheGoddess.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_TearOfTheGoddess.png",
       "components": [],
       "isAugment": false
     },
@@ -2721,7 +2864,7 @@
       "id": "DA_Crownguard",
       "nameVi": "Vương Miện Hoàng Gia",
       "nameEn": "Crownguard",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Crownguard.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Crownguard.png",
       "components": [
         "DA_Component_ChainVest",
         "DA_Component_NeedlesslyLargeRod"
@@ -2732,7 +2875,7 @@
       "id": "DA_CrownguardRadiant",
       "nameVi": "Vương Miện Hoàng Gia Kim Cương",
       "nameEn": "Prismatic Crownguard",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_CrownguardRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_CrownguardRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2740,7 +2883,7 @@
       "id": "DA_Deathblade",
       "nameVi": "Kiếm Tử Thần",
       "nameEn": "Deathblade",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Deathblade.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Deathblade.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_BFSword"
@@ -2751,7 +2894,7 @@
       "id": "DA_DeathbladeRadiant",
       "nameVi": "Kiếm Tử Thần Ánh Sáng",
       "nameEn": "Radiant Deathblade",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_DeathbladeRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_DeathbladeRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2759,7 +2902,7 @@
       "id": "DA_DemonVision19_Emblem",
       "nameVi": "Ấn Rock",
       "nameEn": "Rock Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_DemonVision19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_DemonVision19_Emblem.png",
       "components": [
         "DA_Component_SparringGloves",
         "DA_Component_Spatula"
@@ -2770,7 +2913,7 @@
       "id": "DA_DragonsClaw",
       "nameVi": "Vuốt Rồng",
       "nameEn": "Dragon's Claw",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_DragonsClaw.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_DragonsClaw.png",
       "components": [
         "DA_Component_NegatronCloak",
         "DA_Component_NegatronCloak"
@@ -2781,7 +2924,7 @@
       "id": "DA_DragonsClawRadiant",
       "nameVi": "Vuốt Rồng Ánh Sáng",
       "nameEn": "Radiant Dragon's Claw",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_DragonsClawRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_DragonsClawRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2789,7 +2932,7 @@
       "id": "DA_EdgeOfNight",
       "nameVi": "Áo Choàng Bóng Tối",
       "nameEn": "Edge of Night",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_EdgeOfNight.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_EdgeOfNight.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_ChainVest"
@@ -2800,7 +2943,7 @@
       "id": "DA_EdgeOfNightRadiant",
       "nameVi": "Áo Choàng Bóng Tối Ánh Sáng",
       "nameEn": "Radiant Edge of Night",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_EdgeOfNightRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_EdgeOfNightRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2808,7 +2951,7 @@
       "id": "DA_Evenshroud",
       "nameVi": "Giáp Vai Nguyệt Thần",
       "nameEn": "Evenshroud",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Evenshroud.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Evenshroud.png",
       "components": [
         "DA_Component_GiantsBelt",
         "DA_Component_NegatronCloak"
@@ -2819,7 +2962,7 @@
       "id": "DA_EvenshroudRadiant",
       "nameVi": "Giáp Vai Nguyệt Thần Ánh Sáng",
       "nameEn": "Radiant Evenshroud",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_EvenshroudRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_EvenshroudRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2827,7 +2970,7 @@
       "id": "DA_Frontman19_Emblem",
       "nameVi": "Ấn Hát Chính",
       "nameEn": "Frontman Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Frontman19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Frontman19_Emblem.png",
       "components": [
         "DA_Component_FryingPan",
         "DA_Component_GiantsBelt"
@@ -2838,7 +2981,7 @@
       "id": "DA_GargoyleStoneplate",
       "nameVi": "Thú Tượng Thạch Giáp",
       "nameEn": "Gargoyle Stoneplate",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_GargoyleStoneplate.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GargoyleStoneplate.png",
       "components": [
         "DA_Component_ChainVest",
         "DA_Component_NegatronCloak"
@@ -2849,7 +2992,7 @@
       "id": "DA_GargoyleStoneplate_Radiant",
       "nameVi": "Thú Tượng Thạch Giáp Ánh Sáng",
       "nameEn": "Radiant Gargoyle Stoneplate",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_GargoyleStoneplate_Radiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GargoyleStoneplate_Radiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2857,7 +3000,7 @@
       "id": "DA_GiantSlayer",
       "nameVi": "Diệt Khổng Lồ",
       "nameEn": "Giant Slayer",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_GiantSlayer.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GiantSlayer.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_RecurveBow"
@@ -2868,7 +3011,7 @@
       "id": "DA_GiantSlayer_Radiant",
       "nameVi": "Diệt Khổng Lồ Ánh Sáng",
       "nameEn": "Radiant Giant Slayer",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_GiantSlayer_Radiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GiantSlayer_Radiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2884,7 +3027,7 @@
       "id": "DA_GuinsoosRageblade",
       "nameVi": "Cuồng Đao Guinsoo",
       "nameEn": "Guinsoo's Rageblade",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_GuinsoosRageblade.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GuinsoosRageblade.png",
       "components": [
         "DA_Component_NeedlesslyLargeRod",
         "DA_Component_RecurveBow"
@@ -2895,7 +3038,7 @@
       "id": "DA_GuinsoosRagebladeRadiant",
       "nameVi": "Cuồng Đao Guinsoo Ánh Sáng",
       "nameEn": "Radiant Guinsoo's Rageblade",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_GuinsoosRagebladeRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GuinsoosRagebladeRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2903,7 +3046,7 @@
       "id": "DA_HandOfJustice",
       "nameVi": "Bàn Tay Công Lý",
       "nameEn": "Hand Of Justice",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_HandOfJustice.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HandOfJustice.png",
       "components": [
         "DA_Component_SparringGloves",
         "DA_Component_TearOfTheGoddess"
@@ -2914,7 +3057,7 @@
       "id": "DA_HandOfJusticeRadiant",
       "nameVi": "Bàn Tay Công Lý Ánh Sáng",
       "nameEn": "Radiant Hand of Justice",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_HandOfJusticeRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HandOfJusticeRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2922,7 +3065,7 @@
       "id": "DA_Heartsteel19_Emblem",
       "nameVi": "Ấn Heartsteel",
       "nameEn": "Heartsteel Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Heartsteel19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Heartsteel19_Emblem.png",
       "components": [
         "DA_Component_ChainVest",
         "DA_Component_Spatula"
@@ -2933,7 +3076,7 @@
       "id": "DA_Heartsteel19_PrismaticQuestItem",
       "nameVi": "Nhiệm Vụ Kim Cương Heartsteel",
       "nameEn": "Heartsteel Prismatic Quest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Heartsteel19_PrismaticQuestItem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Heartsteel19_PrismaticQuestItem.png",
       "components": [],
       "isAugment": false
     },
@@ -2957,7 +3100,7 @@
       "id": "DA_Heavenscale19_DangerousItem",
       "nameVi": "Cuộn Quái Thú",
       "nameEn": "Scroll of The Beast",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Heavenscale19_DangerousItem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Heavenscale19_DangerousItem.png",
       "components": [],
       "isAugment": false
     },
@@ -2965,7 +3108,7 @@
       "id": "DA_Heavenscale19_HeavenlyPrayer",
       "nameVi": "Cuộn Thỉnh Nguyện Thiên Giới",
       "nameEn": "Scroll of Heavenly Prayer",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Heavenscale19_HeavenlyPrayer.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Heavenscale19_HeavenlyPrayer.png",
       "components": [],
       "isAugment": false
     },
@@ -2973,7 +3116,7 @@
       "id": "DA_HextechGunblade",
       "nameVi": "Kiếm Súng Hextech",
       "nameEn": "Hextech Gunblade",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_HextechGunblade.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HextechGunblade.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_NeedlesslyLargeRod"
@@ -2984,7 +3127,7 @@
       "id": "DA_HextechGunbladeRadiant",
       "nameVi": "Kiếm Súng Hextech Ánh Sáng",
       "nameEn": "Radiant Hextech Gunblade",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_HextechGunbladeRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HextechGunbladeRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -2992,7 +3135,7 @@
       "id": "DA_Hitmaker19_Emblem",
       "nameVi": "Ấn Hitmaker",
       "nameEn": "Hitmaker Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Hitmaker19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Hitmaker19_Emblem.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_FryingPan"
@@ -3003,7 +3146,7 @@
       "id": "DA_IllBeats19_Emblem",
       "nameVi": "Ấn IllBeats",
       "nameEn": "IllBeats Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_IllBeats19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_IllBeats19_Emblem.png",
       "components": [
         "DA_Component_GiantsBelt",
         "DA_Component_Spatula"
@@ -3014,7 +3157,7 @@
       "id": "DA_InfinityEdge",
       "nameVi": "Vô Cực Kiếm",
       "nameEn": "Infinity Edge",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_InfinityEdge.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_InfinityEdge.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_SparringGloves"
@@ -3025,7 +3168,7 @@
       "id": "DA_InfinityEdgeRadiant",
       "nameVi": "Vô Cực Kiếm Ánh Sáng",
       "nameEn": "Radiant Infinity Edge",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_InfinityEdgeRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_InfinityEdgeRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3033,7 +3176,7 @@
       "id": "DA_IonicSpark",
       "nameVi": "Nỏ Sét",
       "nameEn": "Ionic Spark",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_IonicSpark.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_IonicSpark.png",
       "components": [
         "DA_Component_NeedlesslyLargeRod",
         "DA_Component_NegatronCloak"
@@ -3044,7 +3187,7 @@
       "id": "DA_IonicSpark19_Emblem",
       "nameVi": "Ấn Ionic Spark",
       "nameEn": "Ionic Spark Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_IonicSpark19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_IonicSpark19_Emblem.png",
       "components": [
         "DA_Component_NegatronCloak",
         "DA_Component_Spatula"
@@ -3055,7 +3198,7 @@
       "id": "DA_IonicSpark19_PrismaticQuestItem",
       "nameVi": "Nhiệm Vụ Kim Cương Ionic Spark",
       "nameEn": "Ionic Spark Prismatic Quest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_IonicSpark19_PrismaticQuestItem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_IonicSpark19_PrismaticQuestItem.png",
       "components": [],
       "isAugment": false
     },
@@ -3063,7 +3206,7 @@
       "id": "DA_IonicSparkRadiant",
       "nameVi": "Nỏ Sét Ánh Sáng",
       "nameEn": "Radiant Ionic Spark",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_IonicSparkRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_IonicSparkRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3071,7 +3214,7 @@
       "id": "DA_Item_Artifact_TalismanOfAscension",
       "nameVi": "Bùa Thăng Hoa",
       "nameEn": "Talisman of Ascension",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Item_Artifact_TalismanOfAscension.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Item_Artifact_TalismanOfAscension.png",
       "components": [],
       "isAugment": false
     },
@@ -3079,7 +3222,7 @@
       "id": "DA_Jazz19_Emblem",
       "nameVi": "Ấn Jazz",
       "nameEn": "Jazz Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Jazz19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Jazz19_Emblem.png",
       "components": [],
       "isAugment": false
     },
@@ -3087,7 +3230,7 @@
       "id": "DA_JeweledGauntlet",
       "nameVi": "Găng Bảo Thạch",
       "nameEn": "Jeweled Gauntlet",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_JeweledGauntlet.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_JeweledGauntlet.png",
       "components": [
         "DA_Component_NeedlesslyLargeRod",
         "DA_Component_SparringGloves"
@@ -3098,7 +3241,7 @@
       "id": "DA_JeweledGauntletRadiant",
       "nameVi": "Găng Bảo Thạch Ánh Sáng",
       "nameEn": "Radiant Jeweled Gauntlet",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_JeweledGauntletRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_JeweledGauntletRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3106,7 +3249,7 @@
       "id": "DA_Juggernaut19_Emblem",
       "nameVi": "Ấn Dũng Sĩ",
       "nameEn": "Juggernaut Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Juggernaut19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Juggernaut19_Emblem.png",
       "components": [],
       "isAugment": false
     },
@@ -3114,7 +3257,7 @@
       "id": "DA_KDA19_Emblem",
       "nameVi": "Ấn K/DA",
       "nameEn": "K/DA Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_KDA19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_KDA19_Emblem.png",
       "components": [
         "DA_Component_NeedlesslyLargeRod",
         "DA_Component_Spatula"
@@ -3125,7 +3268,7 @@
       "id": "DA_KDA19_PrismaticQuestItem",
       "nameVi": "Nhiệm Vụ Kim Cương KDA",
       "nameEn": "KDA Prismatic Quest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_KDA19_PrismaticQuestItem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_KDA19_PrismaticQuestItem.png",
       "components": [],
       "isAugment": false
     },
@@ -3133,7 +3276,7 @@
       "id": "DA_KrakensFury",
       "nameVi": "Thịnh Nộ Thủy Quái",
       "nameEn": "Kraken's Fury",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_KrakensFury.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_KrakensFury.png",
       "components": [
         "DA_Component_NegatronCloak",
         "DA_Component_RecurveBow"
@@ -3144,7 +3287,7 @@
       "id": "DA_KrakensFury_Radiant",
       "nameVi": "Thịnh Nộ Thủy Quái Ánh Sáng",
       "nameEn": "Radiant Kraken's Fury",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_KrakensFury_Radiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_KrakensFury_Radiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3152,7 +3295,7 @@
       "id": "DA_LastWhisper",
       "nameVi": "Cung Xanh",
       "nameEn": "Last Whisper",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_LastWhisper.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_LastWhisper.png",
       "components": [
         "DA_Component_RecurveBow",
         "DA_Component_SparringGloves"
@@ -3163,7 +3306,7 @@
       "id": "DA_LastWhisperRadiant",
       "nameVi": "Cung Xanh Ánh Sáng",
       "nameEn": "Radiant Last Whisper",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_LastWhisperRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_LastWhisperRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3171,7 +3314,7 @@
       "id": "DA_Manager19_Emblem",
       "nameVi": "Ấn Quản Lý",
       "nameEn": "Manager Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Manager19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Manager19_Emblem.png",
       "components": [],
       "isAugment": false
     },
@@ -3179,7 +3322,7 @@
       "id": "DA_Morellonomicon",
       "nameVi": "Quỷ Thư Morello",
       "nameEn": "Morellonomicon",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Morellonomicon.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Morellonomicon.png",
       "components": [
         "DA_Component_GiantsBelt",
         "DA_Component_NeedlesslyLargeRod"
@@ -3190,7 +3333,7 @@
       "id": "DA_MorellonomiconRadiant",
       "nameVi": "Quỷ Thư Morello Ánh Sáng",
       "nameEn": "Radiant Morellonomicon",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_MorellonomiconRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_MorellonomiconRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3198,7 +3341,7 @@
       "id": "DA_Mosher19_Emblem",
       "nameVi": "Ấn Đồ Tể",
       "nameEn": "Slayer Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Mosher19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Mosher19_Emblem.png",
       "components": [
         "DA_Component_FryingPan",
         "DA_Component_NegatronCloak"
@@ -3209,7 +3352,7 @@
       "id": "DA_NashorsTooth",
       "nameVi": "Nanh Nashor",
       "nameEn": "Nashor's Tooth",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_NashorsTooth.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_NashorsTooth.png",
       "components": [
         "DA_Component_GiantsBelt",
         "DA_Component_RecurveBow"
@@ -3220,7 +3363,7 @@
       "id": "DA_NashorsToothRadiant",
       "nameVi": "Nanh Nashor Ánh Sáng",
       "nameEn": "Radiant Nashor's Tooth",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_NashorsToothRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_NashorsToothRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3228,7 +3371,7 @@
       "id": "DA_Oceansong19_Emblem",
       "nameVi": "Ấn Beach Pop",
       "nameEn": "Beach Pop Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Oceansong19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Oceansong19_Emblem.png",
       "components": [
         "DA_Component_Spatula",
         "DA_Component_TearOfTheGoddess"
@@ -3239,7 +3382,7 @@
       "id": "DA_Pentakill19_Emblem",
       "nameVi": "Ấn Pentakill",
       "nameEn": "Pentakill Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Pentakill19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Pentakill19_Emblem.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_Spatula"
@@ -3250,7 +3393,7 @@
       "id": "DA_Pentakill19_PrismaticQuestItem",
       "nameVi": "Nhiệm Vụ Kim Cương Pentakill",
       "nameEn": "Pentakill Prismatic Quest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Pentakill19_PrismaticQuestItem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Pentakill19_PrismaticQuestItem.png",
       "components": [],
       "isAugment": false
     },
@@ -3269,7 +3412,7 @@
       "id": "DA_ProtectorsVow",
       "nameVi": "Lời Thề Hộ Vệ",
       "nameEn": "Protector's Vow",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_ProtectorsVow.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ProtectorsVow.png",
       "components": [
         "DA_Component_ChainVest",
         "DA_Component_TearOfTheGoddess"
@@ -3280,7 +3423,7 @@
       "id": "DA_ProtectorsVowRadiant",
       "nameVi": "Lời Thề Hộ Vệ Ánh Sáng",
       "nameEn": "Radiant Protector's Vow",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_ProtectorsVowRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ProtectorsVowRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3288,7 +3431,7 @@
       "id": "DA_Quicksilver",
       "nameVi": "Áo Choàng Thủy Ngân",
       "nameEn": "Quicksilver",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Quicksilver.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Quicksilver.png",
       "components": [
         "DA_Component_NegatronCloak",
         "DA_Component_SparringGloves"
@@ -3299,7 +3442,7 @@
       "id": "DA_QuicksilverRadiant",
       "nameVi": "Áo Choàng Thủy Ngân Ánh Sáng",
       "nameEn": "Radiant Quicksilver",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_QuicksilverRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_QuicksilverRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3307,7 +3450,7 @@
       "id": "DA_RabadonsDeathcap",
       "nameVi": "Mũ Phù Thủy Rabadon",
       "nameEn": "Rabadon's Deathcap",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_RabadonsDeathcap.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RabadonsDeathcap.png",
       "components": [
         "DA_Component_NeedlesslyLargeRod",
         "DA_Component_NeedlesslyLargeRod"
@@ -3318,7 +3461,7 @@
       "id": "DA_RabadonsDeathcap_Radiant",
       "nameVi": "Mũ Phù Thủy Rabadon Ánh Sáng",
       "nameEn": "Radiant Rabadon's Deathcap",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_RabadonsDeathcap_Radiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RabadonsDeathcap_Radiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3326,7 +3469,7 @@
       "id": "DA_RadiantLuckyItemChest",
       "nameVi": "Rương Trang Bị Ánh Sáng May Mắn",
       "nameEn": "Radiant Lucky Item Chest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_RadiantLuckyItemChest.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RadiantLuckyItemChest.png",
       "components": [],
       "isAugment": false
     },
@@ -3334,7 +3477,7 @@
       "id": "DA_RanduinsOmen",
       "nameVi": "Khiên Băng Randuin",
       "nameEn": "Randuin's Omen",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_RanduinsOmen.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RanduinsOmen.png",
       "components": [],
       "isAugment": false
     },
@@ -3342,7 +3485,7 @@
       "id": "DA_RedBuff",
       "nameVi": "Bùa Đỏ",
       "nameEn": "Red Buff",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_RedBuff.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RedBuff.png",
       "components": [
         "DA_Component_RecurveBow",
         "DA_Component_RecurveBow"
@@ -3353,7 +3496,7 @@
       "id": "DA_RedBuffRadiant",
       "nameVi": "Bùa Đỏ Ánh Sáng",
       "nameEn": "Radiant Red Buff",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_RedBuffRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RedBuffRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3361,7 +3504,7 @@
       "id": "DA_Renegade19_Emblem",
       "nameVi": "Ấn Ngoại Đạo",
       "nameEn": "Renegade Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Renegade19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Renegade19_Emblem.png",
       "components": [
         "DA_Component_FryingPan",
         "DA_Component_SparringGloves"
@@ -3372,7 +3515,7 @@
       "id": "DA_SpearOfShojin",
       "nameVi": "Ngọn Giáo Shojin",
       "nameEn": "Spear of Shojin",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SpearOfShojin.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpearOfShojin.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_TearOfTheGoddess"
@@ -3383,7 +3526,7 @@
       "id": "DA_SpearOfShojinRadiant",
       "nameVi": "Ngọn Giáo Shojin Ánh Sáng",
       "nameEn": "Radiant Spear of Shojin",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SpearOfShojinRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpearOfShojinRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3391,7 +3534,7 @@
       "id": "DA_SpiritVisage",
       "nameVi": "Giáp Tâm Linh",
       "nameEn": "Spirit Visage",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SpiritVisage.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpiritVisage.png",
       "components": [
         "DA_Component_GiantsBelt",
         "DA_Component_TearOfTheGoddess"
@@ -3402,7 +3545,7 @@
       "id": "DA_SpiritVisage_Radiant",
       "nameVi": "Giáp Tâm Linh Ánh Sáng",
       "nameEn": "Radiant Spirit Visage",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SpiritVisage_Radiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpiritVisage_Radiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3410,7 +3553,7 @@
       "id": "DA_SteadfastHeart",
       "nameVi": "Trái Tim Kiên Định",
       "nameEn": "Steadfast Heart",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SteadfastHeart.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteadfastHeart.png",
       "components": [
         "DA_Component_ChainVest",
         "DA_Component_SparringGloves"
@@ -3421,7 +3564,7 @@
       "id": "DA_SteadfastHeartRadiant",
       "nameVi": "Trái Tim Kiên Định Ánh Sáng",
       "nameEn": "Radiant Steadfast Heart",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SteadfastHeartRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteadfastHeartRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3429,7 +3572,7 @@
       "id": "DA_SteraksGage",
       "nameVi": "Móng Vuốt Sterak",
       "nameEn": "Sterak's Gage",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SteraksGage.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteraksGage.png",
       "components": [
         "DA_Component_BFSword",
         "DA_Component_GiantsBelt"
@@ -3440,7 +3583,7 @@
       "id": "DA_SteraksGageRadiant",
       "nameVi": "Móng Vuốt Sterak Ánh Sáng",
       "nameEn": "Radiant Sterak's Gage",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SteraksGageRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteraksGageRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3448,7 +3591,7 @@
       "id": "DA_StrikersFlail",
       "nameVi": "Chùy Đoản Côn",
       "nameEn": "Striker's Flail",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_StrikersFlail.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_StrikersFlail.png",
       "components": [
         "DA_Component_GiantsBelt",
         "DA_Component_SparringGloves"
@@ -3459,7 +3602,7 @@
       "id": "DA_StrikersFlailRadiant",
       "nameVi": "Chùy Đoản Côn Ánh Sáng",
       "nameEn": "Radiant Striker's Flail",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_StrikersFlailRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_StrikersFlailRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3467,7 +3610,7 @@
       "id": "DA_SunfireCape",
       "nameVi": "Áo Choàng Lửa",
       "nameEn": "Sunfire Cape",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SunfireCape.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SunfireCape.png",
       "components": [
         "DA_Component_ChainVest",
         "DA_Component_GiantsBelt"
@@ -3478,7 +3621,7 @@
       "id": "DA_SunfireCape_Radiant",
       "nameVi": "Áo Choàng Lửa Ánh Sáng",
       "nameEn": "Radiant Sunfire Cape",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_SunfireCape_Radiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SunfireCape_Radiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3486,7 +3629,7 @@
       "id": "DA_Swiftstriker19_Emblem",
       "nameVi": "Ấn Tốc Kích",
       "nameEn": "Swiftstriker Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Swiftstriker19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Swiftstriker19_Emblem.png",
       "components": [
         "DA_Component_FryingPan",
         "DA_Component_RecurveBow"
@@ -3497,7 +3640,7 @@
       "id": "DA_TacticiansCape",
       "nameVi": "Áo Choàng Chiến Thuật",
       "nameEn": "Tactician's Cape",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_TacticiansCape.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TacticiansCape.png",
       "components": [
         "DA_Component_FryingPan",
         "DA_Component_Spatula"
@@ -3508,7 +3651,7 @@
       "id": "DA_TacticiansCrown",
       "nameVi": "Vương Miện Chiến Thuật",
       "nameEn": "Tacticians Crown",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_TacticiansCrown.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TacticiansCrown.png",
       "components": [
         "DA_Component_Spatula",
         "DA_Component_Spatula"
@@ -3519,7 +3662,7 @@
       "id": "DA_TacticiansShield",
       "nameVi": "Lá Chắn Chiến Thuật",
       "nameEn": "Tacticians Shield",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_TacticiansShield.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TacticiansShield.png",
       "components": [
         "DA_Component_FryingPan",
         "DA_Component_FryingPan"
@@ -3530,7 +3673,7 @@
       "id": "DA_ThiefsGloves",
       "nameVi": "Găng Đạo Tặc",
       "nameEn": "Thief's Gloves",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_ThiefsGloves.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ThiefsGloves.png",
       "components": [
         "DA_Component_SparringGloves",
         "DA_Component_SparringGloves"
@@ -3541,7 +3684,7 @@
       "id": "DA_ThiefsGlovesRadiant",
       "nameVi": "Găng Đạo Tặc Ánh Sáng",
       "nameEn": "Radiant Thief's Gloves",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_ThiefsGlovesRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ThiefsGlovesRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3549,7 +3692,7 @@
       "id": "DA_TitansResolve",
       "nameVi": "Quyền Năng Khổng Lồ",
       "nameEn": "Titan's Resolve",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_TitansResolve.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TitansResolve.png",
       "components": [
         "DA_Component_ChainVest",
         "DA_Component_RecurveBow"
@@ -3560,7 +3703,7 @@
       "id": "DA_TitansResolve_Radiant",
       "nameVi": "Quyền Năng Khổng Lồ Ánh Sáng",
       "nameEn": "Radiant Titan's Resolve",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_TitansResolve_Radiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TitansResolve_Radiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3568,7 +3711,7 @@
       "id": "DA_TrueDamage19_Emblem",
       "nameVi": "Ấn True Damage",
       "nameEn": "True Damage Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_TrueDamage19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TrueDamage19_Emblem.png",
       "components": [],
       "isAugment": false
     },
@@ -3576,7 +3719,7 @@
       "id": "DA_TrueDamage19_PrismaticQuestItem",
       "nameVi": "Nhiệm Vụ Kim Cương True Damage",
       "nameEn": "True Damage Prismatic Quest",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_TrueDamage19_PrismaticQuestItem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TrueDamage19_PrismaticQuestItem.png",
       "components": [],
       "isAugment": false
     },
@@ -3584,7 +3727,7 @@
       "id": "DA_Virtuosos19_Emblem",
       "nameVi": "Ấn Cổ Điển",
       "nameEn": "Classical Emblem",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_Virtuosos19_Emblem.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Virtuosos19_Emblem.png",
       "components": [
         "DA_Component_RecurveBow",
         "DA_Component_Spatula"
@@ -3595,7 +3738,7 @@
       "id": "DA_VoidStaff",
       "nameVi": "Trượng Hư Vô",
       "nameEn": "Void Staff",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_VoidStaff.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_VoidStaff.png",
       "components": [
         "DA_Component_RecurveBow",
         "DA_Component_TearOfTheGoddess"
@@ -3606,7 +3749,7 @@
       "id": "DA_VoidStaffRadiant",
       "nameVi": "Trượng Hư Vô Ánh Sáng",
       "nameEn": "Radiant Void Staff",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_VoidStaffRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_VoidStaffRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3614,7 +3757,7 @@
       "id": "DA_WarmogsArmor",
       "nameVi": "Giáp Máu Warmog",
       "nameEn": "Warmog's Armor",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_WarmogsArmor.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_WarmogsArmor.png",
       "components": [
         "DA_Component_GiantsBelt",
         "DA_Component_GiantsBelt"
@@ -3625,7 +3768,7 @@
       "id": "DA_WarmogsArmorRadiant",
       "nameVi": "Giáp Máu Warmog Ánh Sáng",
       "nameEn": "Radiant Warmog's Armor",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_WarmogsArmorRadiant.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_WarmogsArmorRadiant.png",
       "components": [],
       "isAugment": false
     },
@@ -3633,7 +3776,7 @@
       "id": "DA_ZZRotPortal",
       "nameVi": "Thông Đạo Zz'rot",
       "nameEn": "Zz'Rot Portal",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_ZZRotPortal.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ZZRotPortal.png",
       "components": [],
       "isAugment": false
     },
@@ -3641,7 +3784,7 @@
       "id": "DA_ZekesHerald",
       "nameVi": "Tụ Bão Zeke",
       "nameEn": "Zeke's Herald",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-item/DA_ZekesHerald.png",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ZekesHerald.png",
       "components": [],
       "isAugment": false
     }
@@ -21110,6 +21253,48 @@
       "isHeuristic": false
     },
     {
+      "championId": "DA_SeraphineRisingStar19",
+      "championName": "Seraphine (Rising Star)",
+      "cost": 2,
+      "traits": [
+        "DA_Seraphine19_RisingStarTrait"
+      ],
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "bisItems": [
+        "DA_JeweledGauntlet",
+        "DA_RabadonsDeathcap",
+        "DA_SpearOfShojin"
+      ],
+      "flexItems": [],
+      "itemCombos": [],
+      "sampleSize": 0,
+      "isHeuristic": false
+    },
+    {
+      "championId": "DA_SeraphineSuperstar19",
+      "championName": "Seraphine (Superstar)",
+      "cost": 2,
+      "traits": [
+        "DA_Seraphine19_SuperstarTrait"
+      ],
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "bisItems": [
+        "DA_JeweledGauntlet",
+        "DA_RabadonsDeathcap",
+        "DA_SpearOfShojin"
+      ],
+      "flexItems": [],
+      "itemCombos": [],
+      "sampleSize": 0,
+      "isHeuristic": false
+    },
+    {
       "championId": "DA_Sett19",
       "championName": "Sett",
       "cost": 1,
@@ -21304,6 +21489,121 @@
       ],
       "itemCombos": [],
       "sampleSize": 7666,
+      "isHeuristic": false
+    },
+    {
+      "championId": "DA_Sona19_Heartsteel",
+      "championName": "Sona (Heartsteel)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_Heartsteel19",
+        "DA_Collab19"
+      ],
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "bisItems": [
+        "DA_InfinityEdge",
+        "DA_LastWhisper",
+        "DA_GiantSlayer"
+      ],
+      "flexItems": [],
+      "itemCombos": [],
+      "sampleSize": 0,
+      "isHeuristic": false
+    },
+    {
+      "championId": "DA_Sona19_IonicSpark",
+      "championName": "Sona (Ionic Spark)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_IonicSpark19",
+        "DA_Collab19"
+      ],
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "bisItems": [
+        "DA_InfinityEdge",
+        "DA_LastWhisper",
+        "DA_GiantSlayer"
+      ],
+      "flexItems": [],
+      "itemCombos": [],
+      "sampleSize": 0,
+      "isHeuristic": false
+    },
+    {
+      "championId": "DA_Sona19_KDA",
+      "championName": "Sona (K/DA)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_KDA19",
+        "DA_Collab19"
+      ],
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "bisItems": [
+        "DA_InfinityEdge",
+        "DA_LastWhisper",
+        "DA_GiantSlayer"
+      ],
+      "flexItems": [],
+      "itemCombos": [],
+      "sampleSize": 0,
+      "isHeuristic": false
+    },
+    {
+      "championId": "DA_Sona19_Pentakill",
+      "championName": "Sona (Pentakill)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_Pentakill19",
+        "DA_Collab19"
+      ],
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "bisItems": [
+        "DA_InfinityEdge",
+        "DA_LastWhisper",
+        "DA_GiantSlayer"
+      ],
+      "flexItems": [],
+      "itemCombos": [],
+      "sampleSize": 0,
+      "isHeuristic": false
+    },
+    {
+      "championId": "DA_Sona19_TrueDamage",
+      "championName": "Sona (True Damage)",
+      "cost": 7,
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_TrueDamage19",
+        "DA_Collab19"
+      ],
+      "top4Rate": 0.0,
+      "winRate": 0.0,
+      "pickRate": 0.0,
+      "avgPlace": 0.0,
+      "bisItems": [
+        "DA_InfinityEdge",
+        "DA_LastWhisper",
+        "DA_GiantSlayer"
+      ],
+      "flexItems": [],
+      "itemCombos": [],
+      "sampleSize": 0,
       "isHeuristic": false
     },
     {

@@ -20,6 +20,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
+import android.util.Log
 import android.view.WindowManager
 import androidx.core.app.ServiceCompat
 import androidx.core.app.NotificationCompat
@@ -51,6 +52,7 @@ class ScreenCaptureService : LifecycleService() {
         private const val CHANNEL_ID = "tft_capture_channel"
         private const val NOTIF_ID = 1002
         private const val SCAN_INTERVAL_MS = 2400L
+        private const val TAG = "TFT-OCR"
         const val ACTION_QUICK_SCAN = "com.ming.tftmeta.ocr.QUICK_SCAN"
     }
 
@@ -122,14 +124,10 @@ class ScreenCaptureService : LifecycleService() {
         handlerThread = HandlerThread("tft-ocr").also { it.start() }
         val handler = Handler(handlerThread!!.looper)
 
-        imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 4).apply {
-            setOnImageAvailableListener({ reader ->
-                // Keep only the newest frame; performScan() will consume it.
-                var img: Image? = null
-                try { while (true) { val next = reader.acquireLatestImage() ?: break; img?.close(); img = next } } catch (_: Exception) {}
-                img?.close()
-            }, handler)
-        }
+        // No OnImageAvailableListener: it used to drain and close every frame before
+        // performScan() could acquire one, so live OCR never ran. acquireLatestImage()
+        // already discards older queued frames.
+        imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 4)
         virtualDisplay = projection!!.createVirtualDisplay(
             "TFTMetaScan", width, height, resources.displayMetrics.densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
@@ -182,20 +180,29 @@ class ScreenCaptureService : LifecycleService() {
     private suspend fun performScan() = scanMutex.withLock {
         val reader = imageReader ?: return@withLock
         val currentRegions = regions ?: return@withLock
-        val image = reader.acquireLatestImage() ?: return@withLock
+        val image = reader.acquireLatestImage() ?: run {
+            Log.d(TAG, "Chưa có khung hình từ MediaProjection")
+            return@withLock
+        }
         val bitmap = try {
             imageToBitmap(image)
         } finally {
             image.close()
         }
-        if (bitmap == null) return@withLock
+        if (bitmap == null) {
+            Log.w(TAG, "Không chuyển được khung hình sang Bitmap")
+            return@withLock
+        }
+        val size = "${bitmap.width}x${bitmap.height}"
         val snapshot = try {
             GameStateAnalyzer.analyze(bitmap, currentRegions)
         } catch (e: Exception) {
+            Log.w(TAG, "Lỗi phân tích khung hình: ${e.message}")
             GameSnapshot(capturedAt = System.currentTimeMillis())
         } finally {
             bitmap.recycle()
         }
+        Log.d(TAG, "Quét xong $size: ${snapshot.kind}, lõi=${snapshot.augments.size}")
         GameStateBus.post(snapshot)
     }
 

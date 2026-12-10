@@ -131,17 +131,18 @@ class ScreenCaptureService : LifecycleService() {
         // performScan() could acquire one, so live OCR never ran. acquireLatestImage()
         // already discards older queued frames.
         imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 4)
+        // Android 14+ requires the callback to be registered BEFORE createVirtualDisplay.
+        projection!!.registerCallback(object : MediaProjection.Callback() {
+            override fun onStop() {
+                stopSelf()
+            }
+        }, Handler(Looper.getMainLooper()))
         virtualDisplay = projection!!.createVirtualDisplay(
             "TFTMetaScan", width, height, resources.displayMetrics.densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             imageReader!!.surface, null, handler
         )
         Log.i(TAG, "Virtual display: $virtualDisplay")
-        projection!!.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() {
-                stopSelf()
-            }
-        }, Handler(Looper.getMainLooper()))
 
         GameStateBus.setRunning(true)
         startScanLoop()

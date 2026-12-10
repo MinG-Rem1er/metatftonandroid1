@@ -131,7 +131,7 @@ class ScreenCaptureService : LifecycleService() {
             }, handler)
         }
         virtualDisplay = projection!!.createVirtualDisplay(
-            "TFTMetaScan", width, height, metrics.densityDpi,
+            "TFTMetaScan", width, height, resources.displayMetrics.densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             imageReader!!.surface, null, handler
         )

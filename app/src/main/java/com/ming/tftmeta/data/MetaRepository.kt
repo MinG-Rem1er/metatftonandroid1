@@ -421,16 +421,21 @@ object MetaRepository {
             for (candidate in listOf(aug.nameVi, aug.nameEn)) {
                 val n = VietnameseText.normalize(candidate)
                 if (n.isEmpty()) continue
+                // Prefer the exact variant ("Silver Destiny" vs "Silver Destiny++").
+                if (raw.contains(candidate, ignoreCase = true)) score = maxOf(score, 0.95)
                 score = maxOf(score, when {
                     VietnameseText.normalizeOcr(candidate) == key -> 1.0
                     n == norm -> 1.0
-                    n.length >= 4 && (norm.contains(n) || n.contains(norm)) -> 0.92
+                    // Full augment name found inside the OCR text (name + description).
+                    n.length >= 4 && norm.contains(n) -> 0.92
+                    // OCR fragment covering most of the name (never a short word like "Wait").
+                    n.length >= 10 && n.contains(norm) && norm.length >= n.length * 0.6 -> 0.85
                     else -> {
                         val coverage = VietnameseText.tokenCoverage(candidate, raw)
                         val similarity = VietnameseText.similarity(candidate, raw)
                         maxOf(
-                            if (coverage >= 0.6) 0.55 + coverage * 0.3 else 0.0,
-                            if (similarity >= 0.55) similarity * 0.85 else 0.0
+                            if (coverage >= 0.7) 0.65 + coverage * 0.25 else 0.0,
+                            if (similarity >= 0.7) similarity * 0.9 else 0.0
                         )
                     }
                 })
@@ -444,7 +449,7 @@ object MetaRepository {
                 best = aug
             }
         }
-        return best?.takeIf { bestScore >= 0.68 }?.let { it to bestScore }
+        return best?.takeIf { bestScore >= 0.8 }?.let { it to bestScore }
     }
 
     // ---------------------------------------------------------------- actions

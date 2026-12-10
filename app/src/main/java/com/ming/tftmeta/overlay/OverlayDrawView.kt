@@ -38,10 +38,10 @@ class OverlayDrawView @JvmOverloads constructor(
 
     init {
         setWillNotDraw(false)
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null)
     }
 
     fun update(augmentBadges: List<AugmentBadge>) {
+        if (augmentBadges == badges) return
         badges = augmentBadges
         visibility = if (augmentBadges.isEmpty()) GONE else VISIBLE
         invalidate()

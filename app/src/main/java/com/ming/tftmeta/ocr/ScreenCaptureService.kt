@@ -51,7 +51,7 @@ class ScreenCaptureService : LifecycleService() {
         const val EXTRA_RESULT_DATA = "extra_result_data"
         private const val CHANNEL_ID = "tft_capture_channel"
         private const val NOTIF_ID = 1002
-        private const val SCAN_INTERVAL_MS = 2400L
+        private const val SCAN_INTERVAL_MS = 3500L
         private const val TAG = "TFT-OCR"
         const val ACTION_QUICK_SCAN = "com.ming.tftmeta.ocr.QUICK_SCAN"
     }
@@ -228,19 +228,31 @@ class ScreenCaptureService : LifecycleService() {
         val rowStride = plane.rowStride
         val pixelStride = plane.pixelStride.coerceAtLeast(1)
         val pixels = IntArray(width * height)
-        var idx = 0
         try {
-            for (y in 0 until height) {
-                buffer.position(y * rowStride)
-                for (x in 0 until width) {
-                    val r = buffer.get().toInt() and 0xFF
-                    val g = buffer.get().toInt() and 0xFF
-                    val b = buffer.get().toInt() and 0xFF
-                    val a = buffer.get().toInt() and 0xFF
-                    pixels[idx++] = (a shl 24) or (r shl 16) or (g shl 8) or b
+            if (pixelStride == 4 && rowStride == width * 4) {
+                // Fast path: rows are tightly packed, read 4 bytes at once.
+                buffer.asIntBuffer().get(pixels)
+                // RGBA in memory is AABBGGRR as a little-endian int; Bitmap wants ARGB.
+                for (i in pixels.indices) {
+                    val v = pixels[i]
+                    pixels[i] = (v and 0xFF00FF00.toInt()) or
+                        ((v and 0x00FF0000) ushr 16) or ((v and 0x000000FF) shl 16)
+                }
+            } else {
+                var idx = 0
+                for (y in 0 until height) {
+                    buffer.position(y * rowStride)
+                    for (x in 0 until width) {
+                        val r = buffer.get().toInt() and 0xFF
+                        val g = buffer.get().toInt() and 0xFF
+                        val b = buffer.get().toInt() and 0xFF
+                        val a = buffer.get().toInt() and 0xFF
+                        pixels[idx++] = (a shl 24) or (r shl 16) or (g shl 8) or b
+                    }
                 }
             }
         } catch (e: Exception) {
+            Log.w(TAG, "imageToBitmap lỗi: ${e.message}")
             return null
         }
         return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
@@ -255,7 +267,7 @@ class ScreenCaptureService : LifecycleService() {
 
     private fun buildNotification(): Notification = NotificationCompat.Builder(this, CHANNEL_ID)
         .setContentTitle("Đọc màn hình TFT đang bật")
-        .setContentText("Quét mỗi 1.8 giây để gợi ý xoay bài và đánh giá lõi.")
+        .setContentText("Quét màn hình định kỳ để gợi ý xoay bài và đánh giá lõi.")
         .setSmallIcon(R.drawable.ic_launcher_foreground)
         .setOngoing(true)
         .build()

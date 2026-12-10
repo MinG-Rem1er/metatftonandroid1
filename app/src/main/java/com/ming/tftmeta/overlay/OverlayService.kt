@@ -82,6 +82,7 @@ class OverlayService : LifecycleService() {
     private lateinit var bubbleParams: WindowManager.LayoutParams
     private lateinit var panelParams: WindowManager.LayoutParams
     private val tab = MutableStateFlow(QuickTab.PINNED)
+    private var lastRenderKey: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -179,6 +180,18 @@ class OverlayService : LifecycleService() {
 
     private fun applyState(state: OverlayUiState) {
         drawer?.update(state.badges)
+        // Rebuilding the whole panel every scan is expensive; only re-render when the
+        // visible content actually changed (the settings tab shows the scan time).
+        val key = buildString {
+            append(state.tab).append('|').append(state.pinned?.id).append('|')
+            append(state.badges).append('|').append(state.pivots.map { it.id }).append('|')
+            append(state.screenKind).append('|').append(state.shopRead).append('|')
+            append(state.augmentRead).append('|').append(state.captureRunning).append('|')
+            append(state.status)
+            if (state.tab == QuickTab.SETTINGS) append('|').append(state.lastScan)
+        }
+        if (key == lastRenderKey) return
+        lastRenderKey = key
         val content = panel?.findViewById<LinearLayout>(R.id.overlay_panel_content) ?: return
         content.removeAllViews()
         when (state.tab) {
@@ -381,6 +394,7 @@ class OverlayService : LifecycleService() {
 
     @SuppressLint("InflateParams", "ClickableViewAccessibility")
     private fun setupViews() {
+        lastRenderKey = null
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY

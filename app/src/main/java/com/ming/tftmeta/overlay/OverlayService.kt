@@ -184,7 +184,7 @@ class OverlayService : LifecycleService() {
         // visible content actually changed (the settings tab shows the scan time).
         val key = buildString {
             append(state.tab).append('|').append(state.pinned?.id).append('|')
-            append(state.badges).append('|').append(state.pivots.map { it.id }).append('|')
+            append(state.badges).append('|').append(state.pivots.map { it.comp.id }).append('|')
             append(state.screenKind).append('|').append(state.shopRead).append('|')
             append(state.augmentRead).append('|').append(state.captureRunning).append('|')
             append(state.status)

@@ -403,10 +403,23 @@ object MetaRepository {
     fun augmentFromOcr(name: String): AugmentInfo? {
         val key = VietnameseText.normalizeOcr(name)
         if (key.isEmpty()) return null
-        return catalog.value.augments.firstOrNull { VietnameseText.normalizeOcr(it.nameVi) == key } ?:
-            catalog.value.augments.firstOrNull { aug ->
-                VietnameseText.normalizeOcr(aug.nameVi).let { it.length >= 5 && (it.contains(key) || key.contains(it)) }
-            }
+        val exact = catalog.value.augments.firstOrNull {
+            VietnameseText.normalizeOcr(it.nameVi) == key ||
+                VietnameseText.normalizeOcr(it.nameEn) == key ||
+                it.id.equals(name.trim(), ignoreCase = true)
+        }
+        if (exact != null) return exact
+        // Token-overlap fallback: "Item Grab Bag" / "Branching Out" etc. in English too.
+        val keyTokens = key.split(" ").filter { it.length >= 3 }.toSet()
+        return catalog.value.augments.firstOrNull { aug ->
+            val a = VietnameseText.normalizeOcr(aug.nameVi)
+            val b = VietnameseText.normalizeOcr(aug.nameEn)
+            (a.length >= 5 && (a.contains(key) || key.contains(a))) ||
+                (b.length >= 5 && (b.contains(key) || key.contains(b))) ||
+                (keyTokens.isNotEmpty() &&
+                    (keyTokens.intersect(a.split(" ").toSet()).size >= 2 ||
+                        keyTokens.intersect(b.split(" ").toSet()).size >= 2))
+        }
     }
 
     // ---------------------------------------------------------------- actions

@@ -5,17 +5,16 @@ import com.ming.tftmeta.model.CompMatchResult
 import com.ming.tftmeta.model.ScreenKind
 import com.ming.tftmeta.model.TeamComp
 
-data class ShopHighlight(
-    val bounds: Rect,
-    val label: String,
-    val color: Int
-)
-
+/**
+ * Tier badge (S/A/B/C/D) painted on each augment card in game.
+ * No shop highlights anymore — see OverlayDrawView.
+ */
 data class AugmentBadge(
     val bounds: Rect,
     val tier: String,
     val color: Int,
-    val stats: String
+    val stats: String,
+    val name: String = ""
 )
 
 enum class QuickTab { PINNED, PIVOT, SETTINGS }
@@ -23,7 +22,6 @@ enum class QuickTab { PINNED, PIVOT, SETTINGS }
 data class OverlayUiState(
     val pinned: TeamComp? = null,
     val screenKind: ScreenKind = ScreenKind.UNKNOWN,
-    val highlights: List<ShopHighlight> = emptyList(),
     val badges: List<AugmentBadge> = emptyList(),
     val pivots: List<CompMatchResult> = emptyList(),
     val tab: QuickTab = QuickTab.PINNED,

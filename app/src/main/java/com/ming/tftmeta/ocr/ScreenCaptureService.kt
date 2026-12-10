@@ -20,6 +20,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
+import android.view.WindowManager
 import androidx.core.app.ServiceCompat
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
@@ -111,15 +112,23 @@ class ScreenCaptureService : LifecycleService() {
             return START_NOT_STICKY
         }
 
-        val metrics = resources.displayMetrics
-        val width = metrics.widthPixels
-        val height = metrics.heightPixels
+        val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val point = android.graphics.Point()
+        @Suppress("DEPRECATION")
+        wm.defaultDisplay.getSize(point)
+        val width = point.x.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val height = point.y.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
         regions = ScreenRegionCalibrator.calibrate(width, height)
         handlerThread = HandlerThread("tft-ocr").also { it.start() }
         val handler = Handler(handlerThread!!.looper)
 
-        imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2).apply {
-            setOnImageAvailableListener({ reader -> reader.acquireLatestImage()?.close() }, handler)
+        imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 4).apply {
+            setOnImageAvailableListener({ reader ->
+                // Keep only the newest frame; performScan() will consume it.
+                var img: Image? = null
+                try { while (true) { val next = reader.acquireLatestImage() ?: break; img?.close(); img = next } } catch (_: Exception) {}
+                img?.close()
+            }, handler)
         }
         virtualDisplay = projection!!.createVirtualDisplay(
             "TFTMetaScan", width, height, metrics.densityDpi,

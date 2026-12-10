@@ -3,103 +3,86 @@ package com.ming.tftmeta.overlay
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 
-/** Transparent, non-touchable view that paints shop frames and augment tier badges. */
+/** Transparent, non-touchable layer that paints ONLY augment tier badges (no shop frames). */
 class OverlayDrawView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
 
-    private var highlights: List<ShopHighlight> = emptyList()
     private var badges: List<AugmentBadge> = emptyList()
 
-    private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.parseColor("#E612182E")
+    }
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 6f
+        strokeWidth = 4f
     }
-    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val tierPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        isFakeBoldText = true
+    }
+    private val statsPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = android.graphics.Color.WHITE
-        textSize = 30f
-        textAlign = Paint.Align.CENTER
+        textAlign = Paint.Align.LEFT
         isFakeBoldText = true
     }
-    private val badgeBg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.parseColor("#E6161B29")
-    }
-    private val badgeText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.WHITE
-        textSize = 26f
-        textAlign = Paint.Align.CENTER
-        isFakeBoldText = true
-    }
-    private val tierText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textAlign = Paint.Align.CENTER
-        textSize = 44f
-        isFakeBoldText = true
+    private val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.parseColor("#C9D4F2")
+        textAlign = Paint.Align.LEFT
     }
 
     init {
         setWillNotDraw(false)
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null)
     }
 
-    fun update(items: List<ShopHighlight>, augmentBadges: List<AugmentBadge>) {
-        highlights = items
+    fun update(augmentBadges: List<AugmentBadge>) {
         badges = augmentBadges
-        visibility = if (items.isEmpty() && augmentBadges.isEmpty()) GONE else VISIBLE
+        visibility = if (augmentBadges.isEmpty()) GONE else VISIBLE
         invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val density = resources.displayMetrics.density
-        val corner = 14f * density
-        for (h in highlights) {
-            framePaint.color = h.color
-            framePaint.setShadowLayer(16f * density, 0f, 0f, h.color)
-            val rect = RectF(h.bounds).apply {
-                left += 3f; top += 3f; right -= 3f; bottom -= 3f
-            }
-            canvas.drawRoundRect(rect, corner, corner, framePaint)
-            framePaint.setShadowLayer(0f, 0f, 0f, 0)
-
-            val labelW = labelPaint.measureText(h.label) + 24f * density
-            val labelBox = RectF(
-                rect.left,
-                (rect.top - 40f * density).coerceAtLeast(4f),
-                rect.left + labelW,
-                rect.top
-            )
-            canvas.drawRoundRect(labelBox, 8f * density, 8f * density, Paint(badgeBg).apply { color = h.color })
-            val fm = labelPaint.fontMetrics
-            canvas.drawText(
-                h.label,
-                labelBox.centerX(),
-                labelBox.centerY() - (fm.ascent + fm.descent) / 2f,
-                labelPaint
-            )
-        }
-
+        val d = resources.displayMetrics.density
         for (b in badges) {
-            val left = b.bounds.left.toFloat()
-            val top = b.bounds.top.toFloat()
-            val width = b.bounds.width().toFloat().coerceAtMost(280f * density)
-            val height = 92f * density
-            val box = RectF(left, top - height - 6f, left + width, top - 6f)
-            canvas.drawRoundRect(box, 12f * density, 12f * density, badgeBg)
-            framePaint.setShadowLayer(0f, 0f, 0f, 0)
-            framePaint.color = b.color
-            framePaint.strokeWidth = 4f
-            canvas.drawRoundRect(box, 12f * density, 12f * density, framePaint)
+            val card = b.bounds
+            val badgeW = (card.width() * 0.92f).coerceAtMost(320f * d)
+            val badgeH = 64f * d
+            val left = card.left + (card.width() - badgeW) / 2f
+            // Đặt ngay phía trên đỉnh thẻ, kẹp trong màn hình.
+            val top = (card.top - badgeH - 10f * d).coerceAtLeast(6f)
+            val box = RectF(left, top, left + badgeW, top + badgeH)
+            val radius = 14f * d
 
-            tierText.color = b.color
-            canvas.drawText(b.tier, box.left + 34f * density, box.centerY() + 12f * density, tierText)
-            badgeText.textAlign = Paint.Align.LEFT
-            badgeText.textSize = 21f * density
-            canvas.drawText(b.stats, box.left + 74f * density, box.centerY() + 6f * density, badgeText)
+            strokePaint.color = b.color
+            strokePaint.strokeWidth = 3.5f * d
+            canvas.drawRoundRect(box, radius, radius, bgPaint)
+            canvas.drawRoundRect(box, radius, radius, strokePaint)
+
+            val cx = box.left + 34f * d
+            tierPaint.color = b.color
+            tierPaint.textSize = 34f * d
+            val fm = tierPaint.fontMetrics
+            canvas.drawText(b.tier, cx, box.centerY() - (fm.ascent + fm.descent) / 2f, tierPaint)
+
+            namePaint.textSize = 13f * d
+            statsPaint.textSize = 17f * d
+            val tx = box.left + 62f * d
+            if (b.name.isNotBlank()) {
+                val nfm = namePaint.fontMetrics
+                canvas.drawText(b.name, tx, box.top + badgeH * 0.36f - (nfm.ascent + nfm.descent) / 2f, namePaint)
+                val sfm = statsPaint.fontMetrics
+                canvas.drawText(b.stats, tx, box.top + badgeH * 0.72f - (sfm.ascent + sfm.descent) / 2f, statsPaint)
+            } else {
+                val sfm = statsPaint.fontMetrics
+                canvas.drawText(b.stats, tx, box.centerY() - (sfm.ascent + sfm.descent) / 2f, statsPaint)
+            }
         }
     }
 }

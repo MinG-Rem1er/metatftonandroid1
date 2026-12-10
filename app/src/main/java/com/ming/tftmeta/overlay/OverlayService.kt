@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -18,10 +20,12 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.app.NotificationCompat
@@ -29,10 +33,11 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.ming.tftmeta.R
 import com.ming.tftmeta.data.MetaRepository
+import com.ming.tftmeta.model.CompTier
 import com.ming.tftmeta.model.ScreenKind
+import com.ming.tftmeta.model.TeamComp
 import com.ming.tftmeta.ocr.GameStateBus
 import com.ming.tftmeta.ui.theme.*
-import androidx.compose.ui.graphics.toArgb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +45,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * Floating in-game panel styled like the in-app "Đội hình" tab:
+ * tier chip + comp name + playstyle, stat chips (Top4/Win/AVP/Pick/Trận),
+ * champion row tinted by cost, core traits, best items, augments and a copy-code button.
+ *
+ * No shop highlights are drawn anymore. The only full-screen drawing is the
+ * augment tier badge (S/A/B/C/D) above each card on the augment-choice screen.
+ */
 class OverlayService : LifecycleService() {
 
     companion object {
@@ -47,9 +60,18 @@ class OverlayService : LifecycleService() {
         const val ACTION_QUICK_SCAN = "com.ming.tftmeta.overlay.QUICK_SCAN"
         var isRunning = false
             private set
-        val runningFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
+        val runningFlow = MutableStateFlow(false)
         private const val CHANNEL_ID = "tft_overlay_channel"
         private const val NOTIF_ID = 1001
+
+        private val GOLD_BTN = Color.parseColor("#F0B90B")
+        private val CYAN = Color.parseColor("#00E5FF")
+        private val GREEN = Color.parseColor("#4ADE80")
+        private val RED = Color.parseColor("#FFFF6B6B")
+        private val MUTED = Color.parseColor("#9CA3AF")
+        private val WHITE = Color.WHITE
+        private val CARD_EDGE = Color.parseColor("#2E375C")
+        private val PANEL_BG = Color.parseColor("#F2111628")
     }
 
     private lateinit var windowManager: WindowManager
@@ -97,7 +119,7 @@ class OverlayService : LifecycleService() {
     }
 
     private data class CoreState(
-        val pinned: com.ming.tftmeta.model.TeamComp?,
+        val pinned: TeamComp?,
         val snapshot: com.ming.tftmeta.ocr.GameSnapshot,
         val shopOn: Boolean,
         val augmentOn: Boolean,
@@ -106,21 +128,13 @@ class OverlayService : LifecycleService() {
 
     private fun buildState(core: CoreState, currentTab: QuickTab): OverlayUiState {
         val snapshot = core.snapshot
-        val pinnedIds = core.pinned?.board?.map { it.champion.id }?.toSet().orEmpty()
-        val highlights = if (core.shopOn && snapshot.kind == ScreenKind.BOARD_OR_SHOP) {
-            snapshot.shop.filter { it.championId != null && it.championId in pinnedIds }
-                .map { slot ->
-                    ShopHighlight(
-                        bounds = slot.bounds,
-                        label = MetaRepository.champion(slot.championId!!)?.nameVi ?: slot.name,
-                        color = Color.parseColor("#F0B90B")
-                    )
-                }
-        } else emptyList()
 
+        // Tier badges: only on the augment-choice screen. Match by id first, then by name.
         val badges = if (core.augmentOn && snapshot.kind == ScreenKind.AUGMENT_SELECTION) {
             snapshot.augments.mapNotNull { detected ->
-                val info = MetaRepository.augment(detected.augmentId ?: detected.name) ?: return@mapNotNull null
+                val info = MetaRepository.augment(detected.augmentId ?: detected.name)
+                    ?: MetaRepository.augmentFromOcr(detected.name)
+                    ?: return@mapNotNull null
                 AugmentBadge(
                     bounds = detected.bounds,
                     tier = info.tier.label,
@@ -130,20 +144,22 @@ class OverlayService : LifecycleService() {
                         if (info.winRate > 0) add("Win ${fmt(info.winRate)}%")
                         if (info.top4Rate > 0) add("Top4 ${fmt(info.top4Rate)}%")
                         if (isEmpty()) add("Tier ${info.tier.label}")
-                    }.joinToString(" • ")
+                    }.joinToString(" • "),
+                    name = info.nameVi
                 )
             }
         } else emptyList()
 
         val hasResources = snapshot.ownedChampionIds.isNotEmpty() || snapshot.ownedItems.isNotEmpty()
         val pivots = if (hasResources) {
-            MetaRepository.recommendComps(snapshot.ownedChampionIds.toSet(), snapshot.ownedItems.toSet()).take(3)
+            runCatching {
+                MetaRepository.recommendComps(snapshot.ownedChampionIds.toSet(), snapshot.ownedItems.toSet()).take(3)
+            }.getOrDefault(emptyList())
         } else emptyList()
 
         return OverlayUiState(
             pinned = core.pinned,
             screenKind = snapshot.kind,
-            highlights = highlights,
             badges = badges,
             pivots = pivots,
             tab = currentTab,
@@ -160,7 +176,7 @@ class OverlayService : LifecycleService() {
     }
 
     private fun applyState(state: OverlayUiState) {
-        drawer?.update(state.highlights, state.badges)
+        drawer?.update(state.badges)
         val content = panel?.findViewById<LinearLayout>(R.id.overlay_panel_content) ?: return
         content.removeAllViews()
         when (state.tab) {
@@ -168,51 +184,195 @@ class OverlayService : LifecycleService() {
             QuickTab.PIVOT -> renderPivots(content, state)
             QuickTab.SETTINGS -> renderSettings(content, state)
         }
+        refreshTabColors()
     }
+
+    // ------------------------------------------------------------ pinned comp (like in-app card)
 
     private fun renderPinned(content: LinearLayout, state: OverlayUiState) {
         val comp = state.pinned
         if (comp == null) {
-            content.addView(line("Chưa có đội hình nào. Ghim trong tab Đội hình Meta.", TextSecondary.toArgb()))
+            content.addView(hint("Chưa có đội hình nào. Ghim một đội hình trong tab Đội hình của app."))
             return
         }
-        content.addView(line("[${comp.tier.label}] ${comp.name}", Color.parseColor("#00E5FF"), bold = true))
-        content.addView(line("Top 4 ${fmt(comp.top4Rate)}% • Win ${fmt(comp.winRate)}% • AVP ${fmt(comp.avgPlace)}", TextSecondary.toArgb()))
-        content.addView(line("Tướng: ${comp.board.joinToString(", ") { it.champion.nameVi }}", Color.WHITE))
-        content.addView(line("Trang bị chủ lực:", Color.parseColor("#F0B90B"), bold = true))
-        comp.board.filter { it.items.isNotEmpty() }.forEach { unit ->
-            content.addView(line("• ${unit.champion.nameVi}: ${unit.items.joinToString(", ") { MetaRepository.displayItem(it) }}", Color.WHITE))
+
+        // Header: tier chip + name/playstyle + ‹ › to cycle pinned comps
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
         }
-        content.addView(line("Lõi: ${comp.augments.joinToString(" • ")}", Color.parseColor("#4ADE80")))
-        content.addView(line("Trạng thái: ${state.status}", TextSecondary.toArgb()))
+        header.addView(tierChip(comp.tier))
+        val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        titles.addView(TextView(this@OverlayService).apply {
+            text = comp.name
+            setTextColor(WHITE)
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            maxLines = 2
+        })
+        titles.addView(TextView(this@OverlayService).apply {
+            text = listOfNotNull(comp.playstyle.takeIf { it.isNotBlank() }, state.status.takeIf { it.isNotBlank() })
+                .joinToString(" • ")
+            setTextColor(MUTED)
+            textSize = 10f
+            maxLines = 1
+        })
+        titles.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        header.addView(titles)
+        header.addView(navButton("‹") { MetaRepository.cyclePinnedComp(-1) })
+        header.addView(navButton("›") { MetaRepository.cyclePinnedComp(1) })
+        content.addView(header)
+
+        SpacerVer(content, 8)
+
+        // Stats row (chips, scrollable if needed)
+        val stats = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            isBaselineAligned = false
+        }
+        if (comp.top4Rate > 0) stats.addView(statChip("Top 4", "${fmt(comp.top4Rate)}%", GREEN))
+        if (comp.winRate > 0) stats.addView(statChip("Win", "${fmt(comp.winRate)}%", GOLD_BTN))
+        if (comp.avgPlace > 0) stats.addView(statChip("AVP", fmt(comp.avgPlace), CYAN))
+        if (comp.pickRate > 0) stats.addView(statChip("Pick", "${fmt(comp.pickRate)}%", WHITE))
+        if (comp.sampleSize > 0) stats.addView(statChip("Trận", "%,d".format(comp.sampleSize), MUTED))
+        content.addView(stats)
+
+        SpacerVer(content, 10)
+
+        // Champion row — avatar boxes tinted by cost (1-5 gold, 7 gold accent)
+        val champRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        comp.board.forEach { unit ->
+            val champ = unit.champion
+            val box = TextView(this@OverlayService).apply {
+                text = "${champ.cost}"
+                textSize = 10f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(WHITE)
+                gravity = Gravity.CENTER
+                setPadding(dp(2), dp(10), dp(2), dp(10))
+                background = rounded(costColorInt(champ.cost).let { c ->
+                    android.graphics.drawable.GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dp(8).toFloat()
+                        setColor(Color.argb(70, Color.red(c), Color.green(c), Color.blue(c)))
+                        setStroke(dp(2), c)
+                    }
+                }, dp(8))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(4)
+                }
+            }
+            champRow.addView(box)
+        }
+        content.addView(champRow)
+
+        // Champion names (wrapped)
+        content.addView(line(
+            comp.board.joinToString(", ") { it.champion.nameVi },
+            WHITE, size = 11f
+        ))
+
+        if (comp.coreTraits.isNotEmpty()) {
+            content.addView(line(comp.coreTraits.joinToString(" • "), CYAN, size = 10.5f))
+        }
+
+        SpacerVer(content, 6)
+
+        // Best items per carry / frontline — mirrors the in-app card
+        val itemUnits = comp.board.filter { it.items.isNotEmpty() }
+        if (itemUnits.isNotEmpty()) {
+            content.addView(sectionLabel("Trang bị chủ lực"))
+            itemUnits.forEach { unit ->
+                content.addView(line(
+                    "• ${unit.champion.nameVi}: ${unit.items.joinToString(", ") { MetaRepository.displayItem(it) }}",
+                    WHITE, size = 11f
+                ))
+            }
+        }
+
+        if (comp.augments.isNotEmpty()) {
+            SpacerVer(content, 4)
+            content.addView(line("Lõi: ${comp.augments.joinToString(" • ")}", GREEN, size = 11f))
+        }
+        if (comp.carouselPriority.isNotEmpty()) {
+            content.addView(line("Vòng đi chợ: ${comp.carouselPriority.joinToString(" > ")}", MUTED, size = 10.5f))
+        }
+        if (comp.earlyGameNote.isNotBlank()) {
+            content.addView(line(comp.earlyGameNote, MUTED, size = 10.5f))
+        }
+
+        SpacerVer(content, 8)
+
+        // Copy team code + quick scan
+        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        actions.addView(actionButton("⧉ Copy code", GOLD_BTN, dark = true) {
+            copyTeamCode(MetaRepository.teamCodeFor(comp))
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) }
+        })
+        actions.addView(actionButton("Quét ngay", CYAN, dark = false) {
+            GameStateBus.requestQuickScan()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        content.addView(actions)
+
+        val feat = state.lastScan.takeIf { it > 0 }?.let { "Quét lúc ${java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date(it))}" }
+        content.addView(line(
+            listOfNotNull(state.status, feat).joinToString(" • "),
+            MUTED, size = 10f
+        ))
     }
 
     private fun renderPivots(content: LinearLayout, state: OverlayUiState) {
         if (state.pivots.isEmpty()) {
-            content.addView(line("Bật quyền ghi màn hình để tự động đọc tướng/đồ đang có.", TextSecondary.toArgb()))
-            content.addView(line("Hoặc tích chọn thủ công trong tab Gợi ý bài của app.", TextSecondary.toArgb()))
+            content.addView(hint("Bật quyền ghi màn hình để tự động đọc tướng/đồ đang có."))
+            content.addView(hint("Hoặc tích chọn thủ công trong tab Xoay bài của app."))
             return
         }
         state.pivots.forEachIndexed { index, result ->
-            content.addView(line("${index + 1}. [${result.comp.tier.label}] ${result.comp.name}", Color.parseColor("#00E5FF"), bold = true))
-            content.addView(line("Khớp ${result.matchPercent}% • AVP ${fmt(result.comp.avgPlace)}", Color.parseColor("#F0B90B")))
-            content.addView(line("Cần bắt: ${result.missingChampions.take(5).joinToString(", ") { it.nameVi }}", TextSecondary.toArgb()))
-            result.itemHolder?.let { holder ->
-                content.addView(line("Cầm đồ hộ: ${holder.nameVi}", Color.parseColor("#4ADE80")))
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = roundedSolid(Color.parseColor("#1A213F"), dp(1), CARD_EDGE)
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = if (index == 0) 0 else dp(8) }
             }
+            val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            head.addView(tierChip(result.comp.tier))
+            head.addView(TextView(this@OverlayService).apply {
+                text = result.comp.name
+                setTextColor(WHITE); textSize = 12f; typeface = Typeface.DEFAULT_BOLD; maxLines = 2
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8) }
+            })
+            card.addView(head)
+            card.addView(line("Khớp ${result.matchPercent}% • AVP ${fmt(result.comp.avgPlace)} • Top4 ${fmt(result.comp.top4Rate)}%", GOLD_BTN, size = 11f, bold = true))
+            if (result.matchedChampions.isNotEmpty()) {
+                card.addView(line("Đã có: ${result.matchedChampions.joinToString(", ") { it.nameVi }}", CYAN, size = 11f))
+            }
+            if (result.matchedItems.isNotEmpty()) {
+                card.addView(line("Đồ khớp: ${result.matchedItems.joinToString(", ")}", GREEN, size = 11f))
+            }
+            card.addView(line("Cần bắt: ${result.missingChampions.take(6).joinToString(", ") { it.nameVi }}", MUTED, size = 11f))
+            result.itemHolder?.let { holder ->
+                card.addView(line("Cầm đồ hộ: ${holder.nameVi}", GREEN, size = 11f))
+            }
+            content.addView(card)
         }
     }
 
     private fun renderSettings(content: LinearLayout, state: OverlayUiState) {
-        content.addView(actionLine(if (state.shopRead) "✓ Đọc cửa hàng (bật)" else "○ Đọc cửa hàng (tắt)") {
-            GameStateBus.setShopRead(!state.shopRead)
+        content.addView(actionLine(
+            if (state.augmentRead) "✓ Tier lõi nâng cấp (bật)" else "○ Tier lõi nâng cấp (tắt)",
+            iconRes = R.drawable.ic_overlay_scan
+        ) { GameStateBus.setAugmentRead(!state.augmentRead) })
+        content.addView(actionLine("⚡ Quét ngay", iconRes = R.drawable.ic_overlay_scan) {
+            GameStateBus.requestQuickScan()
         })
-        content.addView(actionLine(if (state.augmentRead) "✓ Đọc lõi nâng cấp (bật)" else "○ Đọc lõi nâng cấp (tắt)") {
-            GameStateBus.setAugmentRead(!state.augmentRead)
-        })
-        content.addView(actionLine("⚡ Quét ngay") { GameStateBus.requestQuickScan() })
-        content.addView(line("Quét tự động mỗi 1.8s • ${state.status}", TextSecondary.toArgb()))
-        content.addView(line("Bong bóng kéo thả, bắn vào mép màn hình.", TextSecondary.toArgb()))
+        content.addView(line("Quét tự động mỗi 1.8s • ${state.status}", MUTED, size = 10.5f))
+        content.addView(line("Đã bỏ đánh dấu cửa hàng theo yêu cầu.", MUTED, size = 10.5f))
+        content.addView(line("Bong bóng kéo thả, bắn vào mép màn hình.", MUTED, size = 10.5f))
     }
 
     // ------------------------------------------------------------------ views
@@ -232,7 +392,7 @@ class OverlayService : LifecycleService() {
             x = 16; y = 240
         }
         panelParams = WindowManager.LayoutParams(
-            dp(320), WindowManager.LayoutParams.WRAP_CONTENT,
+            dp(352), WindowManager.LayoutParams.WRAP_CONTENT,
             type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -254,7 +414,7 @@ class OverlayService : LifecycleService() {
             setTextColor(Color.parseColor("#0B0E1A"))
             gravity = Gravity.CENTER
             width = dp(56); height = dp(56)
-            background = ContextCompat.getDrawable(this@OverlayService, com.ming.tftmeta.R.drawable.ic_overlay_bubble_bg)
+            background = ContextCompat.getDrawable(this@OverlayService, R.drawable.ic_overlay_bubble_bg)
             elevation = dp(4).toFloat()
         }
         this.bubble = bubble
@@ -279,8 +439,8 @@ class OverlayService : LifecycleService() {
                     } else {
                         val mid = resources.displayMetrics.widthPixels / 2
                         bubbleParams.x = if (bubbleParams.x + dp(26) < mid) 8
-                        else resources.displayMetrics.widthPixels - dp(52) - 8
-                        bubbleParams.y = bubbleParams.y.coerceIn(8, resources.displayMetrics.heightPixels - dp(52) - 8)
+                        else resources.displayMetrics.widthPixels - dp(56) - 8
+                        bubbleParams.y = bubbleParams.y.coerceIn(8, resources.displayMetrics.heightPixels - dp(56) - 8)
                         windowManager.updateViewLayout(bubble, bubbleParams)
                     }
                     true
@@ -292,7 +452,7 @@ class OverlayService : LifecycleService() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            background = ContextCompat.getDrawable(this@OverlayService, com.ming.tftmeta.R.drawable.ic_overlay_panel_bg)
+            background = ContextCompat.getDrawable(this@OverlayService, R.drawable.ic_overlay_panel_bg)
             elevation = dp(2).toFloat()
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
@@ -307,7 +467,7 @@ class OverlayService : LifecycleService() {
                 orientation = LinearLayout.VERTICAL
             })
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(300)
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(360)
             )
         })
         this.panel = panel
@@ -323,13 +483,13 @@ class OverlayService : LifecycleService() {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         addView(ImageView(this@OverlayService).apply {
-            setImageResource(com.ming.tftmeta.R.drawable.ic_overlay_layers)
+            setImageResource(R.drawable.ic_overlay_layers)
             contentDescription = null
             layoutParams = LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginEnd = dp(6) }
         })
         addView(TextView(this@OverlayService).apply {
             text = "TFT META OVERLAY"
-            setTextColor(Color.parseColor("#F0B90B"))
+            setTextColor(GOLD_BTN)
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
             letterSpacing = 0.08f
@@ -337,7 +497,7 @@ class OverlayService : LifecycleService() {
         })
         addView(TextView(this@OverlayService).apply {
             text = "✕"
-            setTextColor(Color.parseColor("#FF4D4F"))
+            setTextColor(RED)
             textSize = 15f
             setPadding(dp(8), 0, dp(4), 0)
             setOnClickListener { stopSelf() }
@@ -350,27 +510,53 @@ class OverlayService : LifecycleService() {
             setPadding(0, dp(8), 0, dp(6))
         }
         val labels = listOf(
-            Triple(QuickTab.PINNED, "Đội hình", com.ming.tftmeta.R.drawable.ic_overlay_pin),
-            Triple(QuickTab.PIVOT, "Xoay bài", com.ming.tftmeta.R.drawable.ic_overlay_pivot),
-            Triple(QuickTab.SETTINGS, "Cài đặt", com.ming.tftmeta.R.drawable.ic_overlay_scan)
+            Triple(QuickTab.PINNED, "Đội hình", R.drawable.ic_overlay_pin),
+            Triple(QuickTab.PIVOT, "Xoay bài", R.drawable.ic_overlay_pivot),
+            Triple(QuickTab.SETTINGS, "Cài đặt", R.drawable.ic_overlay_scan)
         )
         labels.forEach { (value, label, iconRes) ->
             row.addView(TextView(this).apply {
+                tag = value.name
                 text = label
-                setTextColor(if (tab.value == value) Color.parseColor("#00E5FF") else Color.parseColor("#9CA3AF"))
                 textSize = 11.5f
                 typeface = Typeface.DEFAULT_BOLD
-                background = ContextCompat.getDrawable(this@OverlayService, com.ming.tftmeta.R.drawable.ic_overlay_action_bg)
+                gravity = Gravity.CENTER
+                background = ContextCompat.getDrawable(this@OverlayService, R.drawable.ic_overlay_action_bg)
                 setCompoundDrawablesWithIntrinsicBounds(iconRes, 0, 0, 0)
                 compoundDrawablePadding = dp(4)
-                setPadding(dp(10), dp(6), dp(10), dp(6))
+                setPadding(dp(8), dp(7), dp(8), dp(7))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     setMargins(dp(3), 0, dp(3), 0)
                 }
                 setOnClickListener { tab.value = value }
             })
         }
+        refreshTabColors(row)
         return row
+    }
+
+    private fun refreshTabColors() {
+        val p = panel ?: return
+        refreshTabColors(p)
+    }
+
+    private fun refreshTabColors(root: View) {
+        val row = findTabRow(root) ?: return
+        for (i in 0 until row.childCount) {
+            val child = row.getChildAt(i) as? TextView ?: continue
+            val selected = child.tag == tab.value.name
+            child.setTextColor(if (selected) CYAN else MUTED)
+        }
+    }
+
+    private fun findTabRow(v: View): LinearLayout? {
+        if (v is LinearLayout && v.childCount >= 3 && v.getChildAt(0) is TextView &&
+            (v.getChildAt(0) as TextView).tag in QuickTab.entries.map { it.name }
+        ) return v
+        if (v is android.view.ViewGroup) {
+            for (i in 0 until v.childCount) findTabRow(v.getChildAt(i))?.let { return it }
+        }
+        return null
     }
 
     private fun togglePanel() {
@@ -378,29 +564,147 @@ class OverlayService : LifecycleService() {
         val next = if (view.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         view.visibility = next
         if (next == View.VISIBLE) {
-            val bubbleX = bubbleParams.x.coerceAtMost(resources.displayMetrics.widthPixels - dp(320) - 8)
-            panelParams.x = bubbleX
-            panelParams.y = (bubbleParams.y + dp(54)).coerceAtMost(resources.displayMetrics.heightPixels - dp(380))
+            val bubbleX = bubbleParams.x.coerceAtMost(resources.displayMetrics.widthPixels - dp(352) - 8)
+            panelParams.x = bubbleX.coerceAtLeast(8)
+            panelParams.y = (bubbleParams.y + dp(60)).coerceAtMost(
+                (resources.displayMetrics.heightPixels - dp(460)).coerceAtLeast(dp(60))
+            )
             windowManager.updateViewLayout(view, panelParams)
         }
     }
 
-    private fun line(text: String, color: Int, bold: Boolean = false): TextView = TextView(this).apply {
-        this.text = text
-        setTextColor(color)
-        textSize = 11.5f
-        if (bold) typeface = Typeface.DEFAULT_BOLD
-        setPadding(0, dp(3), 0, 0)
+    // ------------------------------------------------------------------ helpers
+
+    private fun tierChip(tier: CompTier): TextView {
+        val color = tierColorInt(tier.label)
+        return TextView(this).apply {
+            text = tier.label
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            background = roundedSolid(color, radiusDp = 8)
+            layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(10) }
+        }
     }
 
-    private fun actionLine(text: String, onClick: () -> Unit): TextView = TextView(this).apply {
+    private fun tierColorInt(label: String): Int = when (label.uppercase()) {
+        "S" -> Color.parseColor("#FFC83D")
+        "A" -> Color.parseColor("#A855F7")
+        "B" -> Color.parseColor("#22C55E")
+        "C" -> Color.parseColor("#9CA3AF")
+        else -> Color.parseColor("#8B5E3C")
+    }
+
+    private fun costColorInt(cost: Int): Int = when (cost) {
+        1 -> Color.parseColor("#9CA3AF")
+        2 -> Color.parseColor("#22C55E")
+        3 -> Color.parseColor("#3B82F6")
+        4 -> Color.parseColor("#A855F7")
+        5 -> Color.parseColor("#F59E0B")
+        7 -> Color.parseColor("#FFD700")
+        else -> Color.GRAY
+    }
+
+    private fun statChip(label: String, value: String, color: Int): TextView =
+        TextView(this).apply {
+            text = "$label $value"
+            setTextColor(color)
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            background = ContextCompat.getDrawable(this@OverlayService, R.drawable.ic_overlay_chip_bg)
+            setPadding(dp(9), dp(4), dp(9), dp(4))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(6) }
+        }
+
+    private fun navButton(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        textSize = 18f
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(CYAN)
+        gravity = Gravity.CENTER
+        setPadding(dp(10), dp(4), dp(10), dp(4))
+        background = ContextCompat.getDrawable(this@OverlayService, R.drawable.ic_overlay_action_bg)
+        layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginStart = dp(4) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun sectionLabel(text: String): TextView = TextView(this).apply {
+        this.text = text.uppercase()
+        setTextColor(GOLD_BTN)
+        textSize = 10.5f
+        typeface = Typeface.DEFAULT_BOLD
+        letterSpacing = 0.08f
+        setPadding(0, dp(6), 0, dp(2))
+    }
+
+    private fun line(text: String, color: Int, size: Float = 11f, bold: Boolean = false): TextView = TextView(this).apply {
         this.text = text
-        setTextColor(Color.parseColor("#00E5FF"))
+        setTextColor(color)
+        textSize = size
+        if (bold) typeface = Typeface.DEFAULT_BOLD
+        setPadding(0, dp(2), 0, 0)
+    }
+
+    private fun hint(text: String): TextView = line(text, MUTED, size = 11f)
+
+    private fun actionButton(label: String, accent: Int, dark: Boolean, onClick: () -> Unit): TextView =
+        TextView(this).apply {
+            text = label
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(if (dark) Color.parseColor("#0B0E1A") else accent)
+            background = if (dark) roundedSolid(accent, radiusDp = 12)
+            else ContextCompat.getDrawable(this@OverlayService, R.drawable.ic_overlay_action_bg)
+            setPadding(dp(10), dp(9), dp(10), dp(9))
+            setOnClickListener { onClick() }
+        }
+
+    private fun actionLine(label: String, iconRes: Int, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        setTextColor(CYAN)
         textSize = 12f
         typeface = Typeface.DEFAULT_BOLD
-        setPadding(dp(8), dp(7), dp(8), dp(7))
-        background = ContextCompat.getDrawable(this@OverlayService, com.ming.tftmeta.R.drawable.ic_overlay_action_bg)
+        setCompoundDrawablesWithIntrinsicBounds(iconRes, 0, 0, 0)
+        compoundDrawablePadding = dp(8)
+        setPadding(dp(10), dp(9), dp(10), dp(9))
+        background = ContextCompat.getDrawable(this@OverlayService, R.drawable.ic_overlay_action_bg)
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(6) }
         setOnClickListener { onClick() }
+    }
+
+    private fun roundedSolid(color: Int, strokeDp: Int = 0, strokeColor: Int = 0, radiusDp: Int = 12): GradientDrawable =
+        GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(color)
+            if (strokeDp > 0) setStroke(dp(strokeDp), strokeColor)
+        }
+
+    private fun rounded(drawable: GradientDrawable, radiusDp: Int): GradientDrawable {
+        drawable.cornerRadius = dp(radiusDp).toFloat()
+        return drawable
+    }
+
+    private fun copyTeamCode(code: String) {
+        if (code.isBlank()) {
+            Toast.makeText(this, "Chưa có code cho đội hình này (Riot chưa công bố mapping)", Toast.LENGTH_LONG).show()
+            return
+        }
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("TFT Team Code", code))
+        Toast.makeText(this, "Đã copy code! Mở TFT → Team Planner → Dán đội hình", Toast.LENGTH_LONG).show()
+    }
+
+    private fun SpacerVer(parent: LinearLayout, hDp: Int) {
+        parent.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(hDp))
+        })
     }
 
     private fun fmt(value: Double): String = String.format(java.util.Locale.US, "%.1f", value)

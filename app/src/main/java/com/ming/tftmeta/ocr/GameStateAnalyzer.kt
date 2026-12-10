@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import com.ming.tftmeta.data.MetaRepository
 import kotlin.math.roundToInt
-import com.ming.tftmeta.model.AugmentInfo
 import com.ming.tftmeta.model.ScreenKind
 import com.ming.tftmeta.util.VietnameseText
 
@@ -12,38 +11,44 @@ import com.ming.tftmeta.util.VietnameseText
 object GameStateAnalyzer {
 
     suspend fun analyze(bitmap: Bitmap, regions: ScreenRegions): GameSnapshot {
-        val fullTexts = OcrEngine.recognize(bitmap, 1.25f)
+        val fullTexts = OcrEngine.recognize(bitmap)
         if (fullTexts.isEmpty()) return GameSnapshot(capturedAt = System.currentTimeMillis())
 
-        // Màn hình chọn lõi: nhận diện từng thẻ tỉ lệ cao hơn bằng cắt + quy phóng.
-        val augmentCards = regions.augmentCards.mapNotNull { rect ->
-            val text = regionText(bitmap, rect, 2f)
-            MetaRepository.augmentFromOcr(text)?.let { DetectedAugment(text, it.id, rect) }
+        // Augment choice: three centred cards. Prefer per-card crops; fall back to
+        // full-screen lines inside each card so a weak crop never hides the badges.
+        val fromCards = regions.augmentCards.mapNotNull { rect ->
+            val text = regionText(bitmap, rect, 1f)
+            val matchedText = text.ifBlank {
+                fullTexts.filter { it.bounds.centerInside(rect) }
+                    .sortedByDescending { it.text.length }
+                    .joinToString(" ") { it.text }
+            }
+            MetaRepository.augmentFromOcr(matchedText)?.let { DetectedAugment(matchedText, it.id, rect) }
         }
-        val hasAugmentTitle = fullTexts.any {
-            val n = VietnameseText.normalize(it.text)
-            n.contains("nang cap") || n.contains("chon loi") || n.contains("augment") || n.contains("hexcore")
-        }
-        if (augmentCards.size >= 2 || (hasAugmentTitle && augmentCards.isNotEmpty())) {
+        val hasAugmentTitle = fullTexts.any { t ->
+            val n = VietnameseText.normalize(t.text)
+            n.contains("choose one") || n.contains("chon loi") || n.contains("nang cap") ||
+                n.contains("augment") || n.contains("hexcore")
+        } || fromCards.size >= 2
+        if (fromCards.size >= 2 || (hasAugmentTitle && fromCards.isNotEmpty())) {
             return GameSnapshot(
                 kind = ScreenKind.AUGMENT_SELECTION,
-                augments = augmentCards,
+                augments = fromCards,
                 capturedAt = System.currentTimeMillis()
             )
         }
 
-        // Cửa hàng: nhận diện từng ôShop đơn lẻ để tênチャンピオン không bị sai chữ.
+        // Shop / bench / board are only used for pivot hints now (no drawing).
         val shop = regions.shop.mapIndexed { index, rect ->
-            val text = regionText(bitmap, rect, 2f)
+            val candidates = fullTexts.filter { it.bounds.centerInside(rect) }
+            val label = candidates.maxByOrNull { it.text.length }?.text?.trim().orEmpty()
             ShopSlot(
                 index = index,
-                name = text,
-                championId = MetaRepository.championFromOcr(text)?.id,
+                name = label,
+                championId = MetaRepository.championFromOcr(label)?.id,
                 bounds = rect
             )
         }
-
-        // Bàn cờ + hàng chờ: nhận diện từ toàn màn hình, lọc theo vùng.
         val owned = (fullTexts.filter { it.bounds.centerInside(regions.board) } +
             fullTexts.filter { it.bounds.centerInside(regions.bench) })
             .mapNotNull { MetaRepository.championFromOcr(it.text)?.id }
@@ -72,18 +77,14 @@ object GameStateAnalyzer {
         return cx in other.left..other.right && cy in other.top..other.bottom
     }
 
-    /** Cắt vùng, quy phóng và nhận dạng, trả về chuỗi văn bản tốt nhất trong vùng. */
-    private suspend fun regionText(bitmap: Bitmap, rect: Rect, scale: Float): String {
+    /** Cắt vùng và nhận diện ở độ phân giải gốc (không tự phóng to đè lên bounds). */
+    private suspend fun regionText(bitmap: Bitmap, rect: Rect, @Suppress("UNUSED_PARAMETER") scale: Float): String {
         val crop = ScreenRegionCalibrator.crop(bitmap, rect) ?: return ""
-        val scaled = if (scale != 1f) {
-            Bitmap.createScaledBitmap(crop, (crop.width * scale).roundToInt(), (crop.height * scale).roundToInt(), true)
-        } else crop
-        val texts = try {
-            OcrEngine.recognize(scaled, 1f).map { it.text.trim() }.filter { it.isNotEmpty() }
+        return try {
+            OcrEngine.recognize(crop, 1f).map { it.text.trim() }.filter { it.isNotEmpty() }
+                .joinToString(" ")
         } finally {
             crop.recycle()
-            if (scaled != crop) scaled.recycle()
         }
-        return texts.joinToString(" ")
     }
 }

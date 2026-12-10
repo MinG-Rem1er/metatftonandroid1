@@ -3,16 +3,25 @@ package com.ming.tftmeta
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import com.ming.tftmeta.data.MetaRepository
+import com.ming.tftmeta.ocr.GameStateAnalyzer
+import com.ming.tftmeta.ocr.ScreenRegionCalibrator
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -88,6 +97,35 @@ class MainActivity : ComponentActivity() {
             }
         }
         vm.initialize(this)
+        intent?.getStringExtra(EXTRA_DEBUG_IMAGE)?.let { runDebugImage(it) }
+    }
+
+    /** Dev helper: analyze a screenshot file with the same OCR pipeline as the live capture. */
+    private fun runDebugImage(path: String) {
+        lifecycleScope.launch {
+            withTimeoutOrNull(20_000) {
+                MetaRepository.catalog.first { it.augments.isNotEmpty() }
+            }
+            val bitmap = runCatching { BitmapFactory.decodeFile(path) }.getOrNull()
+            if (bitmap == null) {
+                Log.w("TFT-OCR", "DEBUG không đọc được ảnh: $path")
+                return@launch
+            }
+            val regions = ScreenRegionCalibrator.calibrate(bitmap.width, bitmap.height)
+            val snapshot = GameStateAnalyzer.analyze(bitmap, regions)
+            GameStateBus.post(snapshot)
+            val badges = snapshot.augments.mapNotNull { detected ->
+                val info = MetaRepository.augment(detected.augmentId ?: detected.name)
+                    ?: MetaRepository.augmentFromOcr(detected.name)
+                info?.let { "${it.tier.label} ${it.nameVi}" }
+            }
+            Log.i(
+                "TFT-OCR",
+                "DEBUG IMAGE ${bitmap.width}x${bitmap.height} kind=${snapshot.kind} " +
+                    "augments=${snapshot.augments.size} badges=$badges"
+            )
+            bitmap.recycle()
+        }
     }
 
     private fun toggleOverlay() {
@@ -149,6 +187,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        const val EXTRA_DEBUG_IMAGE = "debug_image"
         val PermissionDialogState = mutableStateOf<Pair<PermissionPrompt, Intent>?>(null)
     }
 }

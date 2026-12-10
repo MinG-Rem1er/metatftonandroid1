@@ -16,6 +16,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
+import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -149,6 +150,7 @@ class OverlayService : LifecycleService() {
                 )
             }
         } else emptyList()
+        Log.d("TFT-OCR", "overlay kind=${snapshot.kind} badges=${badges.map { "${it.tier} ${it.name}" }}")
 
         val hasResources = snapshot.ownedChampionIds.isNotEmpty() || snapshot.ownedItems.isNotEmpty()
         val pivots = if (hasResources) {

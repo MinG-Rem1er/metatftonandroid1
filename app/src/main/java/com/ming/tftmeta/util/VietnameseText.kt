@@ -30,4 +30,28 @@ object VietnameseText {
             .replace('1', 'l')
             .replace('5', 's')
             .replace(" ", "")
+
+    /** Character-bigram Dice similarity (0..1) on normalized, space-free text. */
+    fun similarity(a: String, b: String): Double {
+        val x = normalize(a).replace(" ", "")
+        val y = normalize(b).replace(" ", "")
+        if (x.isEmpty() || y.isEmpty()) return 0.0
+        if (x == y) return 1.0
+        if (x.length < 2 || y.length < 2) return 0.0
+        fun grams(s: String): Map<String, Int> =
+            (0 until s.length - 1).groupingBy { s.substring(it, it + 2) }.eachCount()
+        val gx = grams(x)
+        val gy = grams(y)
+        var overlap = 0
+        for ((gram, count) in gx) overlap += minOf(count, gy[gram] ?: 0)
+        return 2.0 * overlap / ((x.length - 1) + (y.length - 1))
+    }
+
+    /** Fraction of the tokens of [name] that also appear in [haystack] (0..1). */
+    fun tokenCoverage(name: String, haystack: String): Double {
+        val tokens = normalize(name).split(' ').filter { it.length >= 2 }
+        if (tokens.isEmpty()) return 0.0
+        val hay = normalize(haystack).split(' ').toSet()
+        return tokens.count { hay.contains(it) }.toDouble() / tokens.size
+    }
 }

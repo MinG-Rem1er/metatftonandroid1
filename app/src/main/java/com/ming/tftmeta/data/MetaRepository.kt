@@ -400,26 +400,51 @@ object MetaRepository {
         }
     }
 
-    fun augmentFromOcr(name: String): AugmentInfo? {
-        val key = VietnameseText.normalizeOcr(name)
+    fun augmentFromOcr(name: String): AugmentInfo? = augmentMatchFromOcr(name)?.first
+
+    /**
+     * Fuzzy-matches OCR text from an augment card against the catalog.
+     * The card usually contains the augment name plus a long description, so
+     * token coverage (how many name tokens appear in the OCR text) is weighted
+     * above raw string similarity. Returns the best augment and its score.
+     */
+    fun augmentMatchFromOcr(name: String): Pair<AugmentInfo, Double>? {
+        val raw = name.trim()
+        if (raw.length < 3) return null
+        val key = VietnameseText.normalizeOcr(raw)
+        val norm = VietnameseText.normalize(raw)
         if (key.isEmpty()) return null
-        val exact = catalog.value.augments.firstOrNull {
-            VietnameseText.normalizeOcr(it.nameVi) == key ||
-                VietnameseText.normalizeOcr(it.nameEn) == key ||
-                it.id.equals(name.trim(), ignoreCase = true)
+        var best: AugmentInfo? = null
+        var bestScore = 0.0
+        for (aug in catalog.value.augments) {
+            var score = if (aug.id.equals(raw, ignoreCase = true)) 1.0 else 0.0
+            for (candidate in listOf(aug.nameVi, aug.nameEn)) {
+                val n = VietnameseText.normalize(candidate)
+                if (n.isEmpty()) continue
+                score = maxOf(score, when {
+                    VietnameseText.normalizeOcr(candidate) == key -> 1.0
+                    n == norm -> 1.0
+                    n.length >= 4 && (norm.contains(n) || n.contains(norm)) -> 0.92
+                    else -> {
+                        val coverage = VietnameseText.tokenCoverage(candidate, raw)
+                        val similarity = VietnameseText.similarity(candidate, raw)
+                        maxOf(
+                            if (coverage >= 0.6) 0.55 + coverage * 0.3 else 0.0,
+                            if (similarity >= 0.55) similarity * 0.85 else 0.0
+                        )
+                    }
+                })
+            }
+            // Longer names win ties: "Mô Hình Đa Cấp Độ, Cấp 2" beats a generic prefix.
+            if (score > bestScore + 0.001 ||
+                (kotlin.math.abs(score - bestScore) <= 0.001 && best != null &&
+                    maxOf(aug.nameVi.length, aug.nameEn.length) > maxOf(best.nameVi.length, best.nameEn.length))
+            ) {
+                bestScore = score
+                best = aug
+            }
         }
-        if (exact != null) return exact
-        // Token-overlap fallback: "Item Grab Bag" / "Branching Out" etc. in English too.
-        val keyTokens = key.split(" ").filter { it.length >= 3 }.toSet()
-        return catalog.value.augments.firstOrNull { aug ->
-            val a = VietnameseText.normalizeOcr(aug.nameVi)
-            val b = VietnameseText.normalizeOcr(aug.nameEn)
-            (a.length >= 5 && (a.contains(key) || key.contains(a))) ||
-                (b.length >= 5 && (b.contains(key) || key.contains(b))) ||
-                (keyTokens.isNotEmpty() &&
-                    (keyTokens.intersect(a.split(" ").toSet()).size >= 2 ||
-                        keyTokens.intersect(b.split(" ").toSet()).size >= 2))
-        }
+        return best?.takeIf { bestScore >= 0.68 }?.let { it to bestScore }
     }
 
     // ---------------------------------------------------------------- actions

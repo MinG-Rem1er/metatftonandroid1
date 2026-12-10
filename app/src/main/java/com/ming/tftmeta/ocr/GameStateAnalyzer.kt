@@ -2,6 +2,7 @@ package com.ming.tftmeta.ocr
 
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.util.Log
 import com.ming.tftmeta.data.MetaRepository
 import kotlin.math.roundToInt
 import com.ming.tftmeta.model.ScreenKind
@@ -10,26 +11,59 @@ import com.ming.tftmeta.util.VietnameseText
 /** Turns one OCR pass into a structured, UI-agnostic game snapshot. */
 object GameStateAnalyzer {
 
+    private const val TAG = "TFT-OCR"
+
     suspend fun analyze(bitmap: Bitmap, regions: ScreenRegions): GameSnapshot {
         val fullTexts = OcrEngine.recognize(bitmap)
-        if (fullTexts.isEmpty()) return GameSnapshot(capturedAt = System.currentTimeMillis())
-
-        // Augment choice: three centred cards. Prefer per-card crops; fall back to
-        // full-screen lines inside each card so a weak crop never hides the badges.
-        val fromCards = regions.augmentCards.mapNotNull { rect ->
-            val text = regionText(bitmap, rect, 1f)
-            val matchedText = text.ifBlank {
-                fullTexts.filter { it.bounds.centerInside(rect) }
-                    .sortedByDescending { it.text.length }
-                    .joinToString(" ") { it.text }
-            }
-            MetaRepository.augmentFromOcr(matchedText)?.let { DetectedAugment(matchedText, it.id, rect) }
+        if (fullTexts.isEmpty()) {
+            Log.d(TAG, "OCR rỗng cho khung ${bitmap.width}x${bitmap.height}")
+            return GameSnapshot(capturedAt = System.currentTimeMillis())
         }
+        Log.d(TAG, "OCR ${fullTexts.size} dòng: " + fullTexts.joinToString(" | ") { it.text }.take(600))
+
+        // Augment choice: three centred cards. For each card try the crop OCR and the
+        // full-screen lines inside it, keeping whichever matches an augment better.
+        val matches = arrayOfNulls<DetectedAugment>(regions.augmentCards.size)
+        val matchScores = DoubleArray(regions.augmentCards.size)
+        regions.augmentCards.forEachIndexed { index, rect ->
+            val cropText = regionText(bitmap, rect, 1f)
+            val linesText = fullTexts.filter { it.bounds.centerInside(rect) }
+                .sortedByDescending { it.text.length }
+                .joinToString(" ") { it.text }
+            val best = listOf(cropText, linesText).filter { it.isNotBlank() }
+                .mapNotNull { text ->
+                    MetaRepository.augmentMatchFromOcr(text)?.let { (info, score) -> Triple(text, info, score) }
+                }
+                .maxByOrNull { it.third }
+            if (best != null) {
+                matches[index] = DetectedAugment(best.first, best.second.id, rect)
+                matchScores[index] = best.third
+            }
+        }
+
+        // Fallback: match augment names from the whole OCR output and assign them to the
+        // card column they sit in. This survives wrong crop regions.
+        fullTexts.forEach { line ->
+            val cx = line.bounds.centerX()
+            val cy = line.bounds.centerY()
+            if (cy < bitmap.height * 0.10f || cy > bitmap.height * 0.85f) return@forEach
+            val index = regions.augmentCards.indexOfFirst { cx in it.left..it.right }
+            if (index < 0 || (matches[index] != null && matchScores[index] >= 0.9)) return@forEach
+            val matched = MetaRepository.augmentMatchFromOcr(line.text) ?: return@forEach
+            if (matches[index] == null || matched.second > matchScores[index]) {
+                matches[index] = DetectedAugment(line.text, matched.first.id, regions.augmentCards[index])
+                matchScores[index] = matched.second
+            }
+        }
+        val fromCards = matches.filterNotNull()
+
         val hasAugmentTitle = fullTexts.any { t ->
             val n = VietnameseText.normalize(t.text)
-            n.contains("choose one") || n.contains("chon loi") || n.contains("nang cap") ||
-                n.contains("augment") || n.contains("hexcore")
-        } || fromCards.size >= 2
+            n.contains("choose one") || n.contains("chon mot") || n.contains("chon loi") ||
+                n.contains("chon 1") || n.contains("nang cap") || n.contains("augment") ||
+                n.contains("hexcore")
+        }
+        Log.i(TAG, "augment title=$hasAugmentTitle cards=${fromCards.map { "${it.augmentId}@${it.bounds.left}" }}")
         if (fromCards.size >= 2 || (hasAugmentTitle && fromCards.isNotEmpty())) {
             return GameSnapshot(
                 kind = ScreenKind.AUGMENT_SELECTION,

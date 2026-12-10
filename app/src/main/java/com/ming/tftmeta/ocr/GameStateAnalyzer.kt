@@ -3,6 +3,7 @@ package com.ming.tftmeta.ocr
 import android.graphics.Bitmap
 import android.graphics.Rect
 import com.ming.tftmeta.data.MetaRepository
+import kotlin.math.roundToInt
 import com.ming.tftmeta.model.AugmentInfo
 import com.ming.tftmeta.model.ScreenKind
 import com.ming.tftmeta.util.VietnameseText
@@ -62,6 +63,13 @@ object GameStateAnalyzer {
             ownedItems = ownedItems,
             capturedAt = System.currentTimeMillis()
         )
+    }
+
+    /** Kiểm tra điểm giữa của một bounds có nằm trong vùng. */
+    private fun Rect.centerInside(other: Rect): Boolean {
+        val cx = (left + right) / 2
+        val cy = (top + bottom) / 2
+        return cx in other.left..other.right && cy in other.top..other.bottom
     }
 
     /** Cắt vùng, quy phóng và nhận dạng, trả về chuỗi văn bản tốt nhất trong vùng. */

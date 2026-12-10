@@ -50,6 +50,7 @@ class ScreenCaptureService : LifecycleService() {
         private const val CHANNEL_ID = "tft_capture_channel"
         private const val NOTIF_ID = 1002
         private const val SCAN_INTERVAL_MS = 1800L
+        const val ACTION_QUICK_SCAN = "com.ming.tftmeta.ocr.QUICK_SCAN"
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -194,7 +195,7 @@ class ScreenCaptureService : LifecycleService() {
      * devices with padded rows don't crash or produce skewed images.
      */
     private fun imageToBitmap(image: Image): Bitmap? {
-        if (image.format != ImageFormat.RGBA_8888) return null
+        if (image.format != PixelFormat.RGBA_8888) return null
         val plane = image.planes[0] ?: return null
         val buffer = plane.buffer.duplicate()
         buffer.rewind()

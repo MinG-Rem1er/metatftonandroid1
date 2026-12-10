@@ -21,28 +21,10 @@ object GameStateAnalyzer {
         }
         Log.d(TAG, "OCR ${fullTexts.size} dòng: " + fullTexts.joinToString(" | ") { it.text }.take(600))
 
-        // Augment choice: three centred cards. For each card try the crop OCR and the
-        // full-screen lines inside it, keeping whichever matches an augment better.
+        // Augment choice: three centred cards. First the cheap full-screen pass: match
+        // augment names and assign each hit to the card column it sits in.
         val matches = arrayOfNulls<DetectedAugment>(regions.augmentCards.size)
         val matchScores = DoubleArray(regions.augmentCards.size)
-        regions.augmentCards.forEachIndexed { index, rect ->
-            val cropText = regionText(bitmap, rect, 1f)
-            val linesText = fullTexts.filter { it.bounds.centerInside(rect) }
-                .sortedByDescending { it.text.length }
-                .joinToString(" ") { it.text }
-            val best = listOf(cropText, linesText).filter { it.isNotBlank() }
-                .mapNotNull { text ->
-                    MetaRepository.augmentMatchFromOcr(text)?.let { (info, score) -> Triple(text, info, score) }
-                }
-                .maxByOrNull { it.third }
-            if (best != null) {
-                matches[index] = DetectedAugment(best.first, best.second.id, rect)
-                matchScores[index] = best.third
-            }
-        }
-
-        // Fallback: match augment names from the whole OCR output and assign them to the
-        // card column they sit in. This survives wrong crop regions.
         fullTexts.forEach { line ->
             val cx = line.bounds.centerX()
             val cy = line.bounds.centerY()
@@ -55,7 +37,6 @@ object GameStateAnalyzer {
                 matchScores[index] = matched.second
             }
         }
-        val fromCards = matches.filterNotNull()
 
         val hasAugmentTitle = fullTexts.any { t ->
             val n = VietnameseText.normalize(t.text)
@@ -63,6 +44,22 @@ object GameStateAnalyzer {
                 n.contains("chon 1") || n.contains("nang cap") || n.contains("augment") ||
                 n.contains("hexcore")
         }
+
+        // Only on the augment-choice screen, run per-card crop OCR as a fallback for
+        // cards the full-screen pass could not match (saves three ML Kit calls per scan
+        // during normal gameplay).
+        if (hasAugmentTitle || matches.count { it != null } >= 2) {
+            regions.augmentCards.forEachIndexed { index, rect ->
+                if (matches[index] != null) return@forEachIndexed
+                val cropText = regionText(bitmap, rect, 1f)
+                if (cropText.isBlank()) return@forEachIndexed
+                val matched = MetaRepository.augmentMatchFromOcr(cropText) ?: return@forEachIndexed
+                matches[index] = DetectedAugment(cropText, matched.first.id, rect)
+                matchScores[index] = matched.second
+            }
+        }
+        val fromCards = matches.filterNotNull()
+
         Log.i(TAG, "augment title=$hasAugmentTitle cards=${fromCards.map { "${it.augmentId}@${it.bounds.left}" }}")
         if (fromCards.size >= 2 || (hasAugmentTitle && fromCards.isNotEmpty())) {
             return GameSnapshot(

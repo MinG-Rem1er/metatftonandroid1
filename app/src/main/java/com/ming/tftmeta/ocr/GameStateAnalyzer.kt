@@ -11,11 +11,15 @@ import com.ming.tftmeta.util.VietnameseText
 object GameStateAnalyzer {
 
     suspend fun analyze(bitmap: Bitmap, regions: ScreenRegions): GameSnapshot {
-        val texts = OcrEngine.recognize(bitmap)
-        if (texts.isEmpty()) return GameSnapshot(capturedAt = System.currentTimeMillis())
+        val fullTexts = OcrEngine.recognize(bitmap, 1.25f)
+        if (fullTexts.isEmpty()) return GameSnapshot(capturedAt = System.currentTimeMillis())
 
-        val augmentCards = detectAugments(texts, regions.augmentCards)
-        val hasAugmentTitle = texts.any {
+        // Màn hình chọn lõi: nhận diện từng thẻ tỉ lệ cao hơn bằng cắt + quy phóng.
+        val augmentCards = regions.augmentCards.mapNotNull { rect ->
+            val text = regionText(bitmap, rect, 2f)
+            MetaRepository.augmentFromOcr(text)?.let { DetectedAugment(text, it.id, rect) }
+        }
+        val hasAugmentTitle = fullTexts.any {
             val n = VietnameseText.normalize(it.text)
             n.contains("nang cap") || n.contains("chon loi") || n.contains("augment") || n.contains("hexcore")
         }
@@ -27,22 +31,23 @@ object GameStateAnalyzer {
             )
         }
 
+        // Cửa hàng: nhận diện từng ôShop đơn lẻ để tênチャンピオン không bị sai chữ.
         val shop = regions.shop.mapIndexed { index, rect ->
-            val candidates = texts.filter { it.bounds.centerInside(rect) }
-                .sortedByDescending { it.text.length }
-            val label = candidates.firstOrNull()?.text?.trim().orEmpty()
+            val text = regionText(bitmap, rect, 2f)
             ShopSlot(
                 index = index,
-                name = label,
-                championId = MetaRepository.championFromOcr(label)?.id,
+                name = text,
+                championId = MetaRepository.championFromOcr(text)?.id,
                 bounds = rect
             )
         }
-        val owned = (texts.filter { it.bounds.centerInside(regions.board) } +
-            texts.filter { it.bounds.centerInside(regions.bench) })
+
+        // Bàn cờ + hàng chờ: nhận diện từ toàn màn hình, lọc theo vùng.
+        val owned = (fullTexts.filter { it.bounds.centerInside(regions.board) } +
+            fullTexts.filter { it.bounds.centerInside(regions.bench) })
             .mapNotNull { MetaRepository.championFromOcr(it.text)?.id }
             .distinct()
-        val ownedItems = texts.filter { it.bounds.centerInside(regions.itemPanel) }
+        val ownedItems = fullTexts.filter { it.bounds.centerInside(regions.itemPanel) }
             .mapNotNull { text ->
                 val key = VietnameseText.normalize(text.text)
                 MetaRepository.catalog.value.items.firstOrNull {
@@ -59,23 +64,18 @@ object GameStateAnalyzer {
         )
     }
 
-    private fun detectAugments(texts: List<RecognizedText>, cards: List<Rect>): List<DetectedAugment> {
-        val found = mutableListOf<DetectedAugment>()
-        for (card in cards) {
-            val inside = texts.filter { it.bounds.centerInside(card) }
-            val match: Pair<RecognizedText, AugmentInfo>? = inside.asSequence()
-                .mapNotNull { text -> MetaRepository.augmentFromOcr(text.text)?.let { text to it } }
-                .firstOrNull()
-            if (match != null) {
-                found.add(DetectedAugment(match.first.text, match.second.id, card))
-            }
+    /** Cắt vùng, quy phóng và nhận dạng, trả về chuỗi văn bản tốt nhất trong vùng. */
+    private suspend fun regionText(bitmap: Bitmap, rect: Rect, scale: Float): String {
+        val crop = ScreenRegionCalibrator.crop(bitmap, rect) ?: return ""
+        val scaled = if (scale != 1f) {
+            Bitmap.createScaledBitmap(crop, (crop.width * scale).roundToInt(), (crop.height * scale).roundToInt(), true)
+        } else crop
+        val texts = try {
+            OcrEngine.recognize(scaled, 1f).map { it.text.trim() }.filter { it.isNotEmpty() }
+        } finally {
+            crop.recycle()
+            if (scaled != crop) scaled.recycle()
         }
-        return found
-    }
-
-    private fun Rect.centerInside(other: Rect): Boolean {
-        val cx = (left + right) / 2
-        val cy = (top + bottom) / 2
-        return cx in other.left..other.right && cy in other.top..other.bottom
+        return texts.joinToString(" ")
     }
 }

@@ -7,9 +7,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
+import android.graphics.ImageFormat
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
@@ -67,23 +69,40 @@ class ScreenCaptureService : LifecycleService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        if (projection != null) {
-            GameStateBus.setRunning(true)
-            return START_STICKY
-        }
+        return runCatching {
+            when (intent?.action) {
+                ACTION_STOP -> {
+                    stopSelf()
+                    START_NOT_STICKY
+                }
+                ACTION_QUICK_SCAN -> {
+                    GameStateBus.requestQuickScan()
+                    START_STICKY
+                }
+                else -> startCapture(intent)
+            }
+        }.getOrDefault(START_NOT_STICKY)
+    }
+
+    private fun startCapture(intent: Intent?): Int {
+        // Stop any previous capture first so we never keep a stale projection.
+        stopCaptureInner()
+
         val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         @Suppress("DEPRECATION")
         val data: Intent? = intent?.getParcelableExtra(EXTRA_RESULT_DATA)
-        if (data == null) {
+        if (data == null || resultCode == 0) {
             stopSelf()
             return START_NOT_STICKY
         }
 
-        startForegroundWithType(buildNotification())
+        try {
+            startForegroundWithType(buildNotification())
+        } catch (e: Exception) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = runCatching { manager.getMediaProjection(resultCode, data) }.getOrNull()
         if (projection == null) {
@@ -117,19 +136,34 @@ class ScreenCaptureService : LifecycleService() {
         return START_STICKY
     }
 
+    private fun stopCaptureInner() {
+        jobs?.cancel()
+        virtualDisplay?.release()
+        imageReader?.close()
+        projection?.stop()
+        handlerThread?.quitSafely()
+        jobs = null
+        virtualDisplay = null
+        imageReader = null
+        projection = null
+        handlerThread = null
+        regions = null
+        GameStateBus.setRunning(false)
+    }
+
     private fun startScanLoop() {
         jobs?.cancel()
         jobs = scope.launch(Dispatchers.Default + SupervisorJob() + errorHandler) {
             while (isActive) {
-                delay(SCAN_INTERVAL_MS)
-                performScan()
+                try { delay(SCAN_INTERVAL_MS) } catch (_: Exception) { break }
+                try { performScan() } catch (e: Exception) { /* keep the scan loop alive */ }
             }
         }
         scope.launch(Dispatchers.Default + errorHandler) {
             GameStateBus.quickScanRequested.collect { token ->
                 if (token != 0L && token != lastQuickScan) {
                     lastQuickScan = token
-                    performScan()
+                    try { performScan() } catch (e: Exception) { /* keep alive */ }
                 }
             }
         }
@@ -140,17 +174,51 @@ class ScreenCaptureService : LifecycleService() {
         val currentRegions = regions ?: return@withLock
         val image = reader.acquireLatestImage() ?: return@withLock
         val bitmap = try {
-            Bitmap.createBitmap(image.width, image.height, Bitmap.Config.ARGB_8888).also { out ->
-                val plane = image.planes[0]
-                plane.buffer.rewind()
-                out.copyPixelsFromBuffer(plane.buffer)
-            }
+            imageToBitmap(image)
         } finally {
             image.close()
         }
-        val snapshot = GameStateAnalyzer.analyze(bitmap, currentRegions)
-        bitmap.recycle()
+        if (bitmap == null) return@withLock
+        val snapshot = try {
+            GameStateAnalyzer.analyze(bitmap, currentRegions)
+        } catch (e: Exception) {
+            GameSnapshot(capturedAt = System.currentTimeMillis())
+        } finally {
+            bitmap.recycle()
+        }
         GameStateBus.post(snapshot)
+    }
+
+    /**
+     * Converts an RGBA_8888 ImageReader frame into a Bitmap, honoring rowStride so
+     * devices with padded rows don't crash or produce skewed images.
+     */
+    private fun imageToBitmap(image: Image): Bitmap? {
+        if (image.format != ImageFormat.RGBA_8888) return null
+        val plane = image.planes[0] ?: return null
+        val buffer = plane.buffer.duplicate()
+        buffer.rewind()
+        val width = image.width
+        val height = image.height
+        val rowStride = plane.rowStride
+        val pixelStride = plane.pixelStride.coerceAtLeast(1)
+        val pixels = IntArray(width * height)
+        var idx = 0
+        try {
+            for (y in 0 until height) {
+                buffer.position(y * rowStride)
+                for (x in 0 until width) {
+                    val r = buffer.get().toInt() and 0xFF
+                    val g = buffer.get().toInt() and 0xFF
+                    val b = buffer.get().toInt() and 0xFF
+                    val a = buffer.get().toInt() and 0xFF
+                    pixels[idx++] = (a shl 24) or (r shl 16) or (g shl 8) or b
+                }
+            }
+        } catch (e: Exception) {
+            return null
+        }
+        return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
     }
 
     private fun createChannel() {
@@ -178,14 +246,7 @@ class ScreenCaptureService : LifecycleService() {
     }
 
     override fun onDestroy() {
-        jobs?.cancel()
-        scope.cancel()
-        virtualDisplay?.release()
-        imageReader?.close()
-        projection?.stop()
-        handlerThread?.quitSafely()
-        GameStateBus.setRunning(false)
-        GameStateBus.post(GameSnapshot())
+        stopCaptureInner()
         super.onDestroy()
     }
 }

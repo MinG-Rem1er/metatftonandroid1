@@ -85,7 +85,8 @@ class ScreenCaptureService : LifecycleService() {
                 }
                 else -> startCapture(intent)
             }
-        }.getOrDefault(START_NOT_STICKY)
+        }.onFailure { Log.e(TAG, "onStartCommand lỗi: ${it.stackTraceToString().take(1200)}") }
+            .getOrDefault(START_NOT_STICKY)
     }
 
     private fun startCapture(intent: Intent?): Int {
@@ -96,6 +97,7 @@ class ScreenCaptureService : LifecycleService() {
         @Suppress("DEPRECATION")
         val data: Intent? = intent?.getParcelableExtra(EXTRA_RESULT_DATA)
         if (data == null || resultCode == 0) {
+            Log.w(TAG, "startCapture thiếu dữ liệu MediaProjection (code=$resultCode data=${data != null})")
             stopSelf()
             return START_NOT_STICKY
         }
@@ -120,6 +122,7 @@ class ScreenCaptureService : LifecycleService() {
         wm.defaultDisplay.getSize(point)
         val width = point.x.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val height = point.y.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        Log.i(TAG, "Bắt đầu capture ${width}x${height} @${resources.displayMetrics.densityDpi}dpi")
         regions = ScreenRegionCalibrator.calibrate(width, height)
         handlerThread = HandlerThread("tft-ocr").also { it.start() }
         val handler = Handler(handlerThread!!.looper)
@@ -133,6 +136,7 @@ class ScreenCaptureService : LifecycleService() {
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             imageReader!!.surface, null, handler
         )
+        Log.i(TAG, "Virtual display: $virtualDisplay")
         projection!!.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() {
                 stopSelf()
@@ -141,6 +145,7 @@ class ScreenCaptureService : LifecycleService() {
 
         GameStateBus.setRunning(true)
         startScanLoop()
+        Log.i(TAG, "Vòng quét đã chạy")
         return START_STICKY
     }
 
@@ -162,10 +167,12 @@ class ScreenCaptureService : LifecycleService() {
     private fun startScanLoop() {
         jobs?.cancel()
         jobs = scope.launch(Dispatchers.Default + SupervisorJob() + errorHandler) {
+            Log.i(TAG, "Scan loop bắt đầu")
             while (isActive) {
                 try { delay(SCAN_INTERVAL_MS) } catch (_: Exception) { break }
-                try { performScan() } catch (e: Exception) { /* keep the scan loop alive */ }
+                try { performScan() } catch (e: Exception) { Log.w(TAG, "performScan lỗi: ${e.message}") }
             }
+            Log.i(TAG, "Scan loop kết thúc")
         }
         scope.launch(Dispatchers.Default + errorHandler) {
             GameStateBus.quickScanRequested.collect { token ->

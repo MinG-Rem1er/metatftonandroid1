@@ -81,7 +81,7 @@ object GameStateAnalyzer {
     private suspend fun regionText(bitmap: Bitmap, rect: Rect, @Suppress("UNUSED_PARAMETER") scale: Float): String {
         val crop = ScreenRegionCalibrator.crop(bitmap, rect) ?: return ""
         return try {
-            OcrEngine.recognize(crop, 1f).map { it.text.trim() }.filter { it.isNotEmpty() }
+            OcrEngine.recognize(crop).map { it.text.trim() }.filter { it.isNotEmpty() }
                 .joinToString(" ")
         } finally {
             crop.recycle()

@@ -50,7 +50,7 @@ class ScreenCaptureService : LifecycleService() {
         const val EXTRA_RESULT_DATA = "extra_result_data"
         private const val CHANNEL_ID = "tft_capture_channel"
         private const val NOTIF_ID = 1002
-        private const val SCAN_INTERVAL_MS = 1800L
+        private const val SCAN_INTERVAL_MS = 2400L
         const val ACTION_QUICK_SCAN = "com.ming.tftmeta.ocr.QUICK_SCAN"
     }
 

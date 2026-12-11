@@ -38,6 +38,7 @@ import com.ming.tftmeta.model.CompTier
 import com.ming.tftmeta.model.ScreenKind
 import com.ming.tftmeta.model.TeamComp
 import com.ming.tftmeta.ocr.GameStateBus
+import com.ming.tftmeta.util.OcrTextParsers
 import com.ming.tftmeta.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -169,6 +170,17 @@ class OverlayService : LifecycleService() {
             }.getOrDefault(emptyList())
         } else emptyList()
 
+        // Shop pair suggestions (text only, nothing drawn over the shop) + economy line.
+        val shopHints = snapshot.shopPairHints.map { hint ->
+            val name = MetaRepository.champion(hint.championId)?.nameVi ?: hint.championId
+            val tail = if (hint.remainingToTwoStar == 0) "đủ lên 2★" else "còn ${hint.remainingToTwoStar} lên 2★"
+            "Mua $name (shop ×${hint.shopCount}, đang có ×${hint.ownedCount}) — $tail"
+        }
+        val economy = OcrTextParsers.economyHint(
+            snapshot.gold, snapshot.level, snapshot.stage,
+            core.pinned?.carouselPriority ?: emptyList()
+        )
+
         return OverlayUiState(
             pinned = core.pinned,
             screenKind = snapshot.kind,
@@ -178,6 +190,8 @@ class OverlayService : LifecycleService() {
             augmentRead = core.augmentOn,
             captureRunning = core.captureOn,
             lastScan = snapshot.capturedAt,
+            shopHints = shopHints,
+            economy = economy,
             status = when (snapshot.kind) {
                 ScreenKind.AUGMENT_SELECTION -> "Màn hình chọn lõi"
                 ScreenKind.BOARD_OR_SHOP -> "Đang trong trận"
@@ -195,6 +209,7 @@ class OverlayService : LifecycleService() {
             append(state.tab).append('|').append(state.pinned?.id).append('|')
             append(state.badges).append('|').append(state.pivots.map { it.comp.id }).append('|')
             append(state.screenKind).append('|')
+            append(state.shopHints).append('|').append(state.economy).append('|')
             append(state.augmentRead).append('|').append(state.captureRunning).append('|')
             append(state.status)
             if (state.tab == QuickTab.SETTINGS) append('|').append(state.lastScan)
@@ -312,6 +327,18 @@ class OverlayService : LifecycleService() {
                     WHITE, size = 11f
                 ))
             }
+        }
+
+        // Live shop pair hints + economy/carousel advice (from the latest OCR scan).
+        if (state.shopHints.isNotEmpty()) {
+            SpacerVer(content, 6)
+            content.addView(sectionLabel("Ghép cặp trong shop"))
+            state.shopHints.forEach { hint ->
+                content.addView(line("• $hint", CYAN, size = 11f, bold = true))
+            }
+        }
+        if (state.economy.isNotBlank()) {
+            content.addView(line(state.economy, GOLD_BTN, size = 10.5f, bold = true))
         }
 
         if (comp.augments.isNotEmpty()) {

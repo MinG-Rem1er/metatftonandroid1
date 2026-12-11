@@ -84,7 +84,7 @@ class ScreenCaptureService : LifecycleService() {
                 }
                 ACTION_QUICK_SCAN -> {
                     GameStateBus.requestQuickScan()
-                    START_STICKY
+                    START_NOT_STICKY
                 }
                 else -> startCapture(intent)
             }

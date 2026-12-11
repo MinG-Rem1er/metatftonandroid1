@@ -37,6 +37,7 @@ fun AdvisorScreen(vm: AppViewModel) {
     val catalog by vm.catalog.collectAsStateWithLifecycle()
     val locale by vm.locale.collectAsStateWithLifecycle()
     val snapshot by GameStateBus.snapshot.collectAsStateWithLifecycle()
+    val history by GameStateBus.matchHistory.collectAsStateWithLifecycle()
     val captureRunning by GameStateBus.captureRunning.collectAsStateWithLifecycle()
 
     var manualChamps by remember { mutableStateOf(emptySet<String>()) }
@@ -228,6 +229,40 @@ fun AdvisorScreen(vm: AppViewModel) {
                     )
                     result.itemHolder?.let {
                         Text("Cầm đồ hộ: ${it.name(locale)}", color = GoldAccent, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+
+        item(key = "history_title") {
+            SectionTitle("4. Lịch sử trận gần đây")
+        }
+        if (history.isEmpty()) {
+            item(key = "history_empty") {
+                Text(
+                    "Chưa có trận nào được ghi. Kết quả sẽ tự lưu khi màn hình kết thúc trận hiện ra lúc đang bật đọc màn hình.",
+                    color = TextSecondary, fontSize = 11.sp
+                )
+            }
+        } else {
+            items(history.take(10), key = { "hist_" + it.atMillis }) { rec ->
+                val whenText = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US)
+                    .format(java.util.Date(rec.atMillis))
+                val label = if (rec.placement == 1) "Thắng #1" else "#${rec.placement}" +
+                    if (rec.placement <= 4) " (Top 4)" else " (Top 8)"
+                Box(
+                    modifier = Modifier.fillMaxWidth().glassPanel(14)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            label,
+                            color = if (rec.placement <= 4) GreenPositive else TextPrimary,
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
+                        )
+                        Text(whenText, color = TextSecondary, fontSize = 11.sp)
                     }
                 }
             }

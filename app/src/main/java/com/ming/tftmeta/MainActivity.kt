@@ -98,6 +98,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         vm.initialize(this)
+        GameStateBus.initHistory(this)
         if (isDebuggable()) {
             intent?.getStringExtra(EXTRA_DEBUG_IMAGE)?.let { runDebugImage(it) }
         }
@@ -182,7 +183,7 @@ class MainActivity : ComponentActivity() {
             putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
-        Toast.makeText(this, "Đang đọc màn hình mỗi 1.8 giây", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Đang đọc màn hình, quét mỗi 3.5 giây", Toast.LENGTH_SHORT).show()
     }
 
     private fun showPermissionPrompt(kind: PermissionPrompt) {

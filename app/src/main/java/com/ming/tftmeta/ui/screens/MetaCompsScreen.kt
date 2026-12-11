@@ -201,6 +201,9 @@ fun MetaCompsScreen(vm: AppViewModel) {
                     Toast.makeText(context, "Đã ghim '${comp.name}' lên Overlay", Toast.LENGTH_SHORT).show()
                 }, onCopyCode = {
                     copyTeamCode(context, MetaRepository.teamCodeFor(comp))
+                }, onShare = {
+                    runCatching { com.ming.tftmeta.util.ShareCard.shareCompCard(context, comp, locale) }
+                        .onFailure { Toast.makeText(context, "Không tạo được ảnh chia sẻ", Toast.LENGTH_SHORT).show() }
                 })
             }
         }
@@ -269,7 +272,8 @@ fun TeamCompCard(
     patch: String,
     locale: AppLocale,
     onPin: () -> Unit,
-    onCopyCode: () -> Unit = {}
+    onCopyCode: () -> Unit = {},
+    onShare: () -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
     val pinned by MetaRepository.pinnedComp.collectAsStateWithLifecycle()
@@ -298,6 +302,12 @@ fun TeamCompCard(
                     Icon(
                         Icons.Default.ContentCopy, "Copy code đội hình",
                         tint = CyanAccent, modifier = Modifier.size(19.dp)
+                    )
+                }
+                IconButton(onClick = onShare) {
+                    Icon(
+                        Icons.Default.Share, "Chia sẻ ảnh đội hình",
+                        tint = TextSecondary, modifier = Modifier.size(19.dp)
                     )
                 }
                 IconButton(onClick = onPin) {

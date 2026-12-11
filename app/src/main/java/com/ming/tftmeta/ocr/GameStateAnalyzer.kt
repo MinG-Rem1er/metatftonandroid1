@@ -6,6 +6,8 @@ import android.util.Log
 import com.ming.tftmeta.data.MetaRepository
 import kotlin.math.roundToInt
 import com.ming.tftmeta.model.ScreenKind
+import com.ming.tftmeta.util.OcrTextParsers
+import com.ming.tftmeta.util.ShopPairCalculator
 import com.ming.tftmeta.util.VietnameseText
 
 /** Turns one OCR pass into a structured, UI-agnostic game snapshot. */
@@ -20,6 +22,20 @@ object GameStateAnalyzer {
             return GameSnapshot(capturedAt = System.currentTimeMillis())
         }
         Log.d(TAG, "OCR ${fullTexts.size} dòng: " + fullTexts.joinToString(" | ") { it.text }.take(600))
+
+        // HUD facts used by the economy assistant and the match history, parsed from
+        // the same OCR pass (no extra ML Kit calls).
+        val allLineTexts = fullTexts.map { it.text }
+        val stage = OcrTextParsers.stage(fullTexts.filter {
+            it.bounds.centerY() < bitmap.height * 0.18f
+        }.map { it.text }) ?: OcrTextParsers.stage(allLineTexts)
+        val level = OcrTextParsers.level(allLineTexts)
+        val gold = OcrTextParsers.gold(fullTexts.filter {
+            val cx = it.bounds.centerX() / bitmap.width.toFloat()
+            val cy = it.bounds.centerY() / bitmap.height.toFloat()
+            cx in 0.80f..0.995f && cy in 0.70f..0.92f
+        }.map { t -> t.text })
+        val endPlacement = OcrTextParsers.endPlacement(allLineTexts)
 
         // Augment choice: three centred cards. First the cheap full-screen pass: match
         // augment names and assign each hit to the card column it sits in.
@@ -64,6 +80,10 @@ object GameStateAnalyzer {
             return GameSnapshot(
                 kind = ScreenKind.AUGMENT_SELECTION,
                 augments = fromCards,
+                gold = gold,
+                level = level,
+                stage = stage,
+                endPlacement = endPlacement,
                 capturedAt = System.currentTimeMillis()
             )
         }
@@ -79,10 +99,14 @@ object GameStateAnalyzer {
                 bounds = rect
             )
         }
-        val owned = (fullTexts.filter { it.bounds.centerInside(regions.board) } +
+        val ownedCounts = (fullTexts.filter { it.bounds.centerInside(regions.board) } +
             fullTexts.filter { it.bounds.centerInside(regions.bench) })
             .mapNotNull { MetaRepository.championFromOcr(it.text)?.id }
-            .distinct()
+            .groupingBy { it }.eachCount()
+        val owned = ownedCounts.keys.toList()
+        val shopPairHints = ShopPairCalculator.hints(
+            shop.mapNotNull { it.championId }, ownedCounts
+        )
         val ownedItems = fullTexts.filter { it.bounds.centerInside(regions.itemPanel) }
             .mapNotNull { text ->
                 val key = VietnameseText.normalize(text.text)
@@ -95,7 +119,13 @@ object GameStateAnalyzer {
             kind = ScreenKind.BOARD_OR_SHOP,
             shop = shop,
             ownedChampionIds = owned,
+            ownedCounts = ownedCounts,
             ownedItems = ownedItems,
+            shopPairHints = shopPairHints,
+            gold = gold,
+            level = level,
+            stage = stage,
+            endPlacement = endPlacement,
             capturedAt = System.currentTimeMillis()
         )
     }

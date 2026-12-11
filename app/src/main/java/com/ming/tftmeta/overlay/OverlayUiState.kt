@@ -28,5 +28,7 @@ data class OverlayUiState(
     val augmentRead: Boolean = true,
     val captureRunning: Boolean = false,
     val lastScan: Long = 0L,
+    val shopHints: List<String> = emptyList(),
+    val economy: String = "",
     val status: String = ""
 )

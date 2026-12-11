@@ -2,6 +2,7 @@ package com.ming.tftmeta.data
 
 import android.content.Context
 import com.ming.tftmeta.model.*
+import com.ming.tftmeta.util.MetaDiffCalculator
 import com.ming.tftmeta.util.TeamCode
 import com.ming.tftmeta.util.TierCalculator
 import com.ming.tftmeta.util.VietnameseText
@@ -165,25 +166,7 @@ object MetaRepository {
         val patchChanged = newPatch.isNotBlank() && newPatch != oldPatch
         val setChanged = newSet > 0 && oldSet > 0 && newSet != oldSet
         if (oldComps.isNotEmpty() && comps.isNotEmpty() && (patchChanged || setChanged)) {
-            _metaDiff.value = MetaDiff(oldPatch, newPatch, diffComps(oldComps, comps))
-        }
-    }
-
-    /** Human-readable tier moves between two data snapshots. */
-    private fun diffComps(old: List<TeamComp>, new: List<TeamComp>): List<String> {
-        val oldById = old.associateBy { it.id }
-        val newById = new.associateBy { it.id }
-        val tierMoves = new.mapNotNull { comp ->
-            val prev = oldById[comp.id] ?: return@mapNotNull null
-            if (prev.tier == comp.tier) null
-            else "${comp.name}: ${prev.tier.label} → ${comp.tier.label}"
-        }
-        val added = new.count { it.id !in oldById }
-        val removed = old.count { it.id !in newById }
-        return buildList {
-            addAll(tierMoves.take(8))
-            if (added > 0) add("+$added đội hình mới")
-            if (removed > 0) add("-$removed đội hình cũ")
+            _metaDiff.value = MetaDiff(oldPatch, newPatch, MetaDiffCalculator.changes(oldComps, comps))
         }
     }
 

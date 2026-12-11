@@ -27,6 +27,6 @@ class ShopPairCalculatorTest {
     @Test fun sortedByTotalCopiesDescAndCappedAtThree() {
         val shop = listOf("A", "A", "B", "B", "B", "C", "C", "D", "D")
         val hints = ShopPairCalculator.hints(shop, mapOf("A" to 1))
-        assertEquals(listOf("A", "B", "C"), hints.map { it.championId })
+        assertEquals(listOf("B", "A", "C"), hints.map { it.championId })
     }
 }

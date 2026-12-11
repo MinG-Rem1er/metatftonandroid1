@@ -33,7 +33,7 @@ enum class AugmentRank(val label: String) {
     SILVER("Bạc"), GOLD("Vàng"), PRISMATIC("Kim Cương")
 }
 
-enum class ScreenKind { UNKNOWN, BOARD_OR_SHOP, AUGMENT_SELECTION, LOBBY }
+enum class ScreenKind { UNKNOWN, BOARD_OR_SHOP, AUGMENT_SELECTION }
 
 data class Champion(
     val id: String,

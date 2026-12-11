@@ -2,6 +2,7 @@ package com.ming.tftmeta.data
 
 import android.content.Context
 import com.ming.tftmeta.model.*
+import com.ming.tftmeta.util.TeamCode
 import com.ming.tftmeta.util.TierCalculator
 import com.ming.tftmeta.util.VietnameseText
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,11 +11,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** What changed between two meta data snapshots (shown as a banner in the app). */
+data class MetaDiff(val oldPatch: String, val newPatch: String, val changes: List<String>)
+
 /**
  * Single source of truth for the UI and the overlay. Parses both schema v2 and the legacy
  * schema, keeps immutable snapshots in StateFlows, and never loses the user's pinned comp.
  */
 object MetaRepository {
+
+    private const val PREFS_NAME = "tft_meta_user"
+    private const val KEY_PIN = "pinned_comp_id"
+    private const val KEY_LOCALE = "locale"
+
+    private var prefs: android.content.SharedPreferences? = null
 
     private val _catalog = MutableStateFlow(MetaCatalog())
     val catalog: StateFlow<MetaCatalog> = _catalog.asStateFlow()
@@ -31,11 +41,17 @@ object MetaRepository {
     private val _syncInfo = MutableStateFlow(SyncInfo())
     val syncInfo: StateFlow<SyncInfo> = _syncInfo.asStateFlow()
 
+    private val _metaDiff = MutableStateFlow<MetaDiff?>(null)
+    val metaDiff: StateFlow<MetaDiff?> = _metaDiff.asStateFlow()
+
+    fun clearMetaDiff() { _metaDiff.value = null }
+
     private val _locale = MutableStateFlow(AppLocale.VI)
     val locale: StateFlow<AppLocale> = _locale.asStateFlow()
 
     fun setLocale(locale: AppLocale) {
         _locale.value = locale
+        prefs?.edit()?.putString(KEY_LOCALE, locale.code)?.apply()
     }
 
     fun setSyncing(syncing: Boolean) {
@@ -44,6 +60,10 @@ object MetaRepository {
 
     /** Loads local data first so the app is never blank while the network is working. */
     suspend fun initialize(context: Context): Result<SyncResult> {
+        prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs?.getString(KEY_LOCALE, null)?.let { code ->
+            AppLocale.values().firstOrNull { it.code == code }?.let { _locale.value = it }
+        }
         val local = MetaSyncManager.loadCached(context) ?: MetaSyncManager.loadBootstrap(context)
         if (local != null) runCatching { hydrate(local) }
         return MetaSyncManager.sync(context).also { result ->
@@ -88,7 +108,10 @@ object MetaRepository {
 
     fun hydrate(rawJson: String) {
         val root = JSONObject(rawJson)
-        val previousPinId = _pinnedComp.value?.id
+        val previousPinId = _pinnedComp.value?.id ?: prefs?.getString(KEY_PIN, null)
+        val oldComps = _comps.value
+        val oldPatch = _catalog.value.patch
+        val oldSet = _catalog.value.setNumber
 
         val champions = parseChampions(root)
         val traits = parseTraits(root)
@@ -129,11 +152,39 @@ object MetaRepository {
 
         val comps = parseComps(root, champions)
         val profiles = parseProfiles(root, champions)
-        _comps.value = comps
-        _profiles.value = profiles
+        // Never wipe a good in-memory list because a payload was partial.
+        if (comps.isNotEmpty() || _comps.value.isEmpty()) _comps.value = comps
+        if (profiles.isNotEmpty() || _profiles.value.isEmpty()) _profiles.value = profiles
         _pinnedComp.value = comps.firstOrNull { it.id == previousPinId }
             ?: comps.firstOrNull()
             ?: _pinnedComp.value
+
+        // Tell the user what changed when a new patch/set arrives.
+        val newPatch = root.optString("patch", "")
+        val newSet = root.optInt("setNumber", 0)
+        val patchChanged = newPatch.isNotBlank() && newPatch != oldPatch
+        val setChanged = newSet > 0 && oldSet > 0 && newSet != oldSet
+        if (oldComps.isNotEmpty() && comps.isNotEmpty() && (patchChanged || setChanged)) {
+            _metaDiff.value = MetaDiff(oldPatch, newPatch, diffComps(oldComps, comps))
+        }
+    }
+
+    /** Human-readable tier moves between two data snapshots. */
+    private fun diffComps(old: List<TeamComp>, new: List<TeamComp>): List<String> {
+        val oldById = old.associateBy { it.id }
+        val newById = new.associateBy { it.id }
+        val tierMoves = new.mapNotNull { comp ->
+            val prev = oldById[comp.id] ?: return@mapNotNull null
+            if (prev.tier == comp.tier) null
+            else "${comp.name}: ${prev.tier.label} → ${comp.tier.label}"
+        }
+        val added = new.count { it.id !in oldById }
+        val removed = old.count { it.id !in newById }
+        return buildList {
+            addAll(tierMoves.take(8))
+            if (added > 0) add("+$added đội hình mới")
+            if (removed > 0) add("-$removed đội hình cũ")
+        }
     }
 
     // ---------------------------------------------------------------- parsing
@@ -411,45 +462,14 @@ object MetaRepository {
     fun augmentMatchFromOcr(name: String): Pair<AugmentInfo, Double>? {
         val raw = name.trim()
         if (raw.length < 3) return null
-        val key = VietnameseText.normalizeOcr(raw)
-        val norm = VietnameseText.normalize(raw)
-        if (key.isEmpty()) return null
-        var best: AugmentInfo? = null
-        var bestScore = 0.0
-        for (aug in catalog.value.augments) {
-            var score = if (aug.id.equals(raw, ignoreCase = true)) 1.0 else 0.0
-            for (candidate in listOf(aug.nameVi, aug.nameEn)) {
-                val n = VietnameseText.normalize(candidate)
-                if (n.isEmpty()) continue
-                // Prefer the exact variant ("Silver Destiny" vs "Silver Destiny++").
-                if (raw.contains(candidate, ignoreCase = true)) score = maxOf(score, 0.95)
-                score = maxOf(score, when {
-                    VietnameseText.normalizeOcr(candidate) == key -> 1.0
-                    n == norm -> 1.0
-                    // Full augment name found inside the OCR text (name + description).
-                    n.length >= 4 && norm.contains(n) -> 0.92
-                    // OCR fragment covering most of the name (never a short word like "Wait").
-                    n.length >= 10 && n.contains(norm) && norm.length >= n.length * 0.6 -> 0.85
-                    else -> {
-                        val coverage = VietnameseText.tokenCoverage(candidate, raw)
-                        val similarity = VietnameseText.similarity(candidate, raw)
-                        maxOf(
-                            if (coverage >= 0.7) 0.65 + coverage * 0.25 else 0.0,
-                            if (similarity >= 0.7) similarity * 0.9 else 0.0
-                        )
-                    }
-                })
-            }
-            // Longer names win ties: "Mô Hình Đa Cấp Độ, Cấp 2" beats a generic prefix.
-            if (score > bestScore + 0.001 ||
-                (kotlin.math.abs(score - bestScore) <= 0.001 && best != null &&
-                    maxOf(aug.nameVi.length, aug.nameEn.length) > maxOf(best.nameVi.length, best.nameEn.length))
-            ) {
-                bestScore = score
-                best = aug
-            }
-        }
-        return best?.takeIf { bestScore >= 0.8 }?.let { it to bestScore }
+        val augments = catalog.value.augments
+        if (augments.isEmpty()) return null
+        augments.firstOrNull { it.id.equals(raw, ignoreCase = true) }?.let { return it to 1.0 }
+        val match = com.ming.tftmeta.util.AugmentMatcher.bestMatch(
+            raw,
+            augments.map { listOf(it.nameVi, it.nameEn) }
+        ) ?: return null
+        return augments[match.index] to match.score
     }
 
     // ---------------------------------------------------------------- actions
@@ -470,6 +490,18 @@ object MetaRepository {
 
     fun pin(comp: TeamComp) {
         _pinnedComp.value = comp
+        prefs?.edit()?.putString(KEY_PIN, comp.id)?.apply()
+    }
+
+    /** Finds the comp that best matches a Team Planner code pasted from the game. */
+    fun compForTeamCode(raw: String): TeamComp? {
+        val parsed = TeamCode.parse(raw) ?: return null
+        val wanted = parsed.championCodes.mapNotNull { code ->
+            catalog.value.champions.firstOrNull { it.plannerCode == code }?.id
+        }.toSet()
+        if (wanted.isEmpty()) return null
+        return comps.value.maxByOrNull { comp -> comp.board.count { it.champion.id in wanted } }
+            ?.takeIf { comp -> comp.board.any { it.champion.id in wanted } }
     }
 
     fun cyclePinnedComp(delta: Int): TeamComp? {
@@ -477,7 +509,7 @@ object MetaRepository {
         if (list.isEmpty()) return null
         val current = list.indexOfFirst { it.id == _pinnedComp.value?.id }.coerceAtLeast(0)
         val next = list[(current + delta + list.size) % list.size]
-        _pinnedComp.value = next
+        pin(next)
         return next
     }
 

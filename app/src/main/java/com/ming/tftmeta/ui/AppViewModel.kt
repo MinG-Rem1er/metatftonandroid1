@@ -17,6 +17,7 @@ class AppViewModel : ViewModel() {
     val profiles: StateFlow<List<com.ming.tftmeta.model.ChampionProfile>> = MetaRepository.profiles
     val pinnedComp: StateFlow<TeamComp?> = MetaRepository.pinnedComp
     val syncInfo: StateFlow<com.ming.tftmeta.model.SyncInfo> = MetaRepository.syncInfo
+    val metaDiff: StateFlow<com.ming.tftmeta.data.MetaDiff?> = MetaRepository.metaDiff
     val locale: StateFlow<AppLocale> = MetaRepository.locale
 
     fun initialize(context: Context) {
@@ -28,6 +29,8 @@ class AppViewModel : ViewModel() {
     }
 
     fun setLocale(value: AppLocale) = MetaRepository.setLocale(value)
+
+    fun clearMetaDiff() = MetaRepository.clearMetaDiff()
 
     fun pin(comp: TeamComp) = MetaRepository.pin(comp)
 }

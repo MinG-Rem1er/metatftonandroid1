@@ -13,9 +13,6 @@ object GameStateBus {
     private val _captureRunning = MutableStateFlow(false)
     val captureRunning: StateFlow<Boolean> = _captureRunning.asStateFlow()
 
-    private val _shopReadEnabled = MutableStateFlow(true)
-    val shopReadEnabled: StateFlow<Boolean> = _shopReadEnabled.asStateFlow()
-
     private val _augmentReadEnabled = MutableStateFlow(true)
     val augmentReadEnabled: StateFlow<Boolean> = _augmentReadEnabled.asStateFlow()
 
@@ -28,10 +25,6 @@ object GameStateBus {
 
     fun setRunning(running: Boolean) {
         _captureRunning.value = running
-    }
-
-    fun setShopRead(enabled: Boolean) {
-        _shopReadEnabled.value = enabled
     }
 
     fun setAugmentRead(enabled: Boolean) {

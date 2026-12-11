@@ -7,7 +7,7 @@
 - Danh sách đội hình theo tier, lối chơi, chỉ số Top 4 / win rate / avg place, bàn cờ 4 hàng x 7 ô.
 - Hồ sơ trang bị theo tướng: BIS items, item linh hoạt, tổ hợp trang bị có số liệu.
 - Danh mục tướng / tộc / trang bị / lõi theo bản vá mới nhất, tên tiếng Việt, kèm tên tiếng Anh.
-- Đồng bộ `data/meta_data.json` từ GitHub; dữ liệu dự phòng trong `TFTMetaCompanion/data/`.
+- Đồng bộ `data/meta_data.json` từ GitHub; dữ liệu dự phòng nằm trong `app/src/main/assets/meta_data_bootstrap.json`.
 - Payload **schema v2** (vẫn giữ `teamComps` và `championItemProfiles` để tương thích phiên bản cũ).
 
 ## Build
@@ -25,8 +25,8 @@ Có thể mở toàn bộ project bằng Android Studio rồi chạy **Run > Run
 
 ## CI
 
-- `.github/workflows/build-debug-apk.yml`: build APK trên push, PR và workflow_dispatch; upload artifact tên `TFTMetaCompanion-debug`.
-- `.github/workflows/update-meta-data.yml`: chạy pipeline Python hàng ngày, validate JSON, copy sang `TFTMetaCompanion/data/`, chỉ commit khi có thay đổi.
+- `.github/workflows/build-debug-apk.yml`: chạy unit test (`testDebugUnitTest`), build APK trên push, PR và workflow_dispatch; upload artifact tên `TFTMetaCompanion-debug`.
+- `.github/workflows/update-meta-data.yml`: chạy pipeline Python hàng ngày, validate JSON, cập nhật bootstrap asset, chỉ commit khi có thay đổi.
 
 Chạy pipeline locally:
 
@@ -34,7 +34,7 @@ Chạy pipeline locally:
 python3 -m pip install requests
 python3 backend/fetch_tft_meta.py
 python3 -m json.tool data/meta_data.json > /dev/null
-cp -f data/meta_data.json TFTMetaCompanion/data/meta_data.json
+cp -f data/meta_data.json app/src/main/assets/meta_data_bootstrap.json
 ```
 
 ## Nguồn dữ liệu và nhãn heuristic
@@ -96,10 +96,12 @@ score = 0.5 * normalizedWin + 0.3 * normalizedTop4 + 0.2 * normalizedPick
 
 ## Overlay trong trận
 
-- Bong bóng vàng kéo thả được, bắn vào mép màn hình; bảng điều khiển 3 tab: **Đội hình đã ghim**, **Gợi ý xoay bài**, **Cài đặt** (bật/tắt đọc Shop, đọc Lõi, quét ngay).
-- `ScreenCaptureService` dùng `MediaProjection` + `ImageReader`, OCR ML Kit (Latin, hỗ trợ tiếng Việt) mỗi 1.8 giây; `ScreenRegionCalibrator` tính vùng cửa hàng/bàn cờ/lõi theo độ phân giải máy. Không gửi ảnh ra ngoài.
-- `OverlayDrawView` vẽ khung phát sáng lên 5 ô cửa hàng (`FLAG_NOT_TOUCHABLE`, không cản chạm) và badge `S/A/B/C/D` kèm AVP/Win lên 3 thẻ lõi. Tự ẩn khi rời màn hình chọn lõi.
+- Bong bóng vàng kéo thả được, bắn vào mép màn hình; bảng điều khiển 3 tab: **Đội hình đã ghim**, **Gợi ý xoay bài**, **Cài đặt** (bật/tắt đọc Lõi, quét ngay).
+- `ScreenCaptureService` dùng `MediaProjection` + `ImageReader`, OCR ML Kit (Latin, hỗ trợ tiếng Việt) mỗi 3.5 giây; `ScreenRegionCalibrator` tính vùng cửa hàng/bàn cờ/lõi theo độ phân giải máy. Không gửi ảnh ra ngoài.
+- `OverlayDrawView` chỉ vẽ badge `S/A/B/C/D` kèm AVP/Win lên 3 thẻ lõi (không còn đánh dấu ô cửa hàng). Badge tự ẩn khi rời màn hình chọn lõi; rung nhẹ khi có lõi hạng S.
+- Quét tự tạm dừng khi đang ở trong app, khi khóa máy hoặc tắt màn hình.
 - Khi chưa có `RIOT_API_KEY`/`META_STATS_URL`, số liệu là heuristic (`sampleSize = 0`) nên UI hiện `—` thay vì `0.0%` và badge lõi hiện `?`.
+- Tab **Đội hình**: nhập team code từ game (Team Planner) để mở đúng đội hình; banner "Meta cập nhật" tóm tắt comp lên/xuống tier sau mỗi bản dữ liệu mới.
 
 ## Quyền cần thiết
 

@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PushPin
@@ -50,8 +51,11 @@ fun MetaCompsScreen(vm: AppViewModel) {
     val sync by vm.syncInfo.collectAsStateWithLifecycle()
     val catalog by vm.catalog.collectAsStateWithLifecycle()
     val locale by vm.locale.collectAsStateWithLifecycle()
+    val metaDiff by vm.metaDiff.collectAsStateWithLifecycle()
     var tierFilter by remember { mutableStateOf<CompTier?>(null) }
     var query by remember { mutableStateOf("") }
+    var showImport by remember { mutableStateOf(false) }
+    var importText by remember { mutableStateOf("") }
 
     val shown = remember(comps, tierFilter, query) {
         comps.filter { comp ->
@@ -117,6 +121,42 @@ fun MetaCompsScreen(vm: AppViewModel) {
                     fontWeight = FontWeight.Bold
                 )
             }
+            Spacer(Modifier.width(6.dp))
+            Row(
+                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(SurfaceElevated)
+                    .clickable { showImport = true }
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.ContentPaste, null, tint = CyanAccent, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Code", color = CyanAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        metaDiff?.let { diff ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = SurfaceElevated),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) {
+                Column(Modifier.padding(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Meta cập nhật ${diff.oldPatch.ifBlank { "?" }} → ${diff.newPatch.ifBlank { "?" }}",
+                            color = GoldAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            "Đóng", color = TextSecondary, fontSize = 11.sp,
+                            modifier = Modifier.clickable { vm.clearMetaDiff() }.padding(4.dp)
+                        )
+                    }
+                    diff.changes.take(6).forEach { change ->
+                        Text("• $change", color = TextPrimary, fontSize = 11.sp)
+                    }
+                }
+            }
         }
 
         OutlinedTextField(
@@ -164,6 +204,45 @@ fun MetaCompsScreen(vm: AppViewModel) {
                 })
             }
         }
+    }
+
+    if (showImport) {
+        AlertDialog(
+            onDismissRequest = { showImport = false },
+            title = { Text("Nhập team code") },
+            text = {
+                Column {
+                    Text(
+                        "Dán code từ TFT → Team Planner để mở đúng đội hình.",
+                        color = TextSecondary, fontSize = 12.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = importText,
+                        onValueChange = { importText = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("02...TFTSet19", color = TextSecondary, fontSize = 12.sp) }
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val comp = MetaRepository.compForTeamCode(importText)
+                    if (comp != null) {
+                        vm.pin(comp)
+                        query = comp.name
+                        Toast.makeText(context, "Đã mở '${comp.name}'", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(context, "Code không khớp đội hình nào", Toast.LENGTH_SHORT).show()
+                    }
+                    showImport = false
+                }) { Text("Mở") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImport = false }) { Text("Hủy") }
+            }
+        )
     }
 }
 

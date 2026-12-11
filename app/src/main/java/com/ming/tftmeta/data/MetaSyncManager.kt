@@ -107,7 +107,8 @@ object MetaSyncManager {
         val hasCatalog = (root.optJSONArray("champions")?.length() ?: 0) > 0
         val hasComps = (root.optJSONArray("teamComps")?.length() ?: 0) > 0
         val hasProfiles = (root.optJSONArray("championItemProfiles")?.length() ?: 0) > 0
-        hasCatalog || hasComps || hasProfiles
+        // A payload missing any section would wipe comps/profiles on hydrate.
+        hasCatalog && hasComps && hasProfiles
     }.getOrDefault(false)
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -118,7 +119,11 @@ object MetaSyncManager {
             val tmp = File(context.filesDir, "$CACHE_FILE.tmp")
             tmp.writeText(body, Charsets.UTF_8)
             if (file.exists()) file.delete()
-            tmp.renameTo(file)
+            if (!tmp.renameTo(file)) {
+                tmp.copyTo(file, overwrite = true)
+                tmp.delete()
+            }
+            // Only mark the cache as fresh once it really is on disk.
             prefs(context).edit().putLong(KEY_LAST_SYNC, System.currentTimeMillis()).apply()
         }
     }

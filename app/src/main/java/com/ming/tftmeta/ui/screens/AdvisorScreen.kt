@@ -57,7 +57,7 @@ fun AdvisorScreen(vm: AppViewModel) {
     }
     val champRows = remember(catalog.champions) { catalog.champions.distinctBy { it.id }.chunked(4) }
     val itemRows = remember(catalog.items) {
-        catalog.items.filter { !it.isAugment }.distinctBy { it.id }.take(30).chunked(3)
+        catalog.items.filter { !it.isAugment }.distinctBy { it.id }.chunked(3)
     }
 
     LazyColumn(

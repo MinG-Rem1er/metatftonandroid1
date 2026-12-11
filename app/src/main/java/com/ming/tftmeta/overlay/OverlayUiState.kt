@@ -25,7 +25,6 @@ data class OverlayUiState(
     val badges: List<AugmentBadge> = emptyList(),
     val pivots: List<CompMatchResult> = emptyList(),
     val tab: QuickTab = QuickTab.PINNED,
-    val shopRead: Boolean = true,
     val augmentRead: Boolean = true,
     val captureRunning: Boolean = false,
     val lastScan: Long = 0L,

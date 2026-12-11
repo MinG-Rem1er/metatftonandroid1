@@ -64,11 +64,33 @@ def latest_patch():
 
 
 def detect_set():
-    """Probe set endpoints from newest to oldest; first populated one wins."""
+    """Probe set endpoints from newest to oldest; first populated one wins.
+
+    A 404 is cheap and expected for future sets, so only real network errors
+    stop the probe (after three in a row) instead of waiting 20s for each of
+    the 21 endpoints.
+    """
+    network_errors = 0
     for number in range(30, 9, -1):
-        data = http_json(f"{BLITZ_BASE}/set{number}/en_us/units", timeout=20, attempts=1)
+        url = f"{BLITZ_BASE}/set{number}/en_us/units"
+        try:
+            r = requests.get(url, timeout=20, headers={"User-Agent": "TFTMetaCompanion/0.4"})
+            if r.status_code == 404:
+                data, failed = {}, False
+            else:
+                r.raise_for_status()
+                data, failed = r.json(), False
+        except Exception:
+            data, failed = None, True
         if isinstance(data, dict) and len(data) >= 40:
             return number
+        if failed:
+            network_errors += 1
+            if network_errors >= 3:
+                print("  ! Blitz không phản hồi, dừng dò set sớm")
+                break
+        else:
+            network_errors = 0
     return 0
 
 
@@ -404,12 +426,16 @@ def build_profiles(champions, items):
 
 
 BLITZ_DATA = "https://data.v2.iesdev.com/api/v1/query_objects/prod/tft"
+_PATCH_CACHE = {"value": ""}
 
 
 def blitz_patch():
+    if _PATCH_CACHE["value"]:
+        return _PATCH_CACHE["value"]
     data = http_json(f"{BLITZ_DATA}/patch_info?patch_type=latest", timeout=20, attempts=2) or {}
     rows = data.get("data") or []
-    return str(rows[0].get("patch", "")) if rows else ""
+    _PATCH_CACHE["value"] = str(rows[0].get("patch", "")) if rows else ""
+    return _PATCH_CACHE["value"]
 
 
 def blitz_query(name):
@@ -652,9 +678,16 @@ def apply_optional_stats(payload):
         if target is None:
             continue
         for key in ("winRate", "top4Rate", "pickRate", "avgPlace"):
-            if isinstance(rec.get(key), (int, float)):
-                target[key] = float(rec[key])
-                target["isHeuristic"] = False
+            if not isinstance(rec.get(key), (int, float)):
+                continue
+            value = float(rec[key])
+            if key == "avgPlace":
+                if not (1.0 <= value <= 8.0):
+                    continue
+                target[key] = round(value, 2)
+            else:
+                target[key] = round(max(0.0, min(100.0, value)), 2)
+            target["isHeuristic"] = False
         changed += 1
     note("META_STATS_URL", "ok" if changed else "failed", f"{changed} bản ghi áp dụng")
 

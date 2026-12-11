@@ -83,6 +83,17 @@ class OverlayService : LifecycleService() {
     private lateinit var panelParams: WindowManager.LayoutParams
     private val tab = MutableStateFlow(QuickTab.PINNED)
     private var lastRenderKey: String? = null
+    private var lastSTiers: Set<String> = emptySet()
+
+    /** One short vibration when an S-tier augment appears on the choice screen. */
+    private fun maybeVibrateForS(badges: List<AugmentBadge>) {
+        val sNames = badges.filter { it.tier == "S" }.map { it.name }.toSet()
+        val fresh = sNames - lastSTiers
+        lastSTiers = sNames
+        if (fresh.isEmpty()) return
+        val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator ?: return
+        vibrator.vibrate(android.os.VibrationEffect.createOneShot(220, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -108,9 +119,8 @@ class OverlayService : LifecycleService() {
             val core = combine(
                 MetaRepository.pinnedComp,
                 GameStateBus.snapshot,
-                GameStateBus.shopReadEnabled,
                 GameStateBus.augmentReadEnabled
-            ) { pinned, snapshot, shopOn, augmentOn -> CoreState(pinned, snapshot, shopOn, augmentOn) }
+            ) { pinned, snapshot, augmentOn -> CoreState(pinned, snapshot, augmentOn) }
 
             core.combine(GameStateBus.captureRunning) { state, running -> state.copy(captureOn = running) }
                 .combine(tab) { state, currentTab -> buildState(state, currentTab) }
@@ -123,7 +133,6 @@ class OverlayService : LifecycleService() {
     private data class CoreState(
         val pinned: TeamComp?,
         val snapshot: com.ming.tftmeta.ocr.GameSnapshot,
-        val shopOn: Boolean,
         val augmentOn: Boolean,
         val captureOn: Boolean = false
     )
@@ -166,7 +175,6 @@ class OverlayService : LifecycleService() {
             badges = badges,
             pivots = pivots,
             tab = currentTab,
-            shopRead = core.shopOn,
             augmentRead = core.augmentOn,
             captureRunning = core.captureOn,
             lastScan = snapshot.capturedAt,
@@ -180,12 +188,13 @@ class OverlayService : LifecycleService() {
 
     private fun applyState(state: OverlayUiState) {
         drawer?.update(state.badges)
+        maybeVibrateForS(state.badges)
         // Rebuilding the whole panel every scan is expensive; only re-render when the
         // visible content actually changed (the settings tab shows the scan time).
         val key = buildString {
             append(state.tab).append('|').append(state.pinned?.id).append('|')
             append(state.badges).append('|').append(state.pivots.map { it.comp.id }).append('|')
-            append(state.screenKind).append('|').append(state.shopRead).append('|')
+            append(state.screenKind).append('|')
             append(state.augmentRead).append('|').append(state.captureRunning).append('|')
             append(state.status)
             if (state.tab == QuickTab.SETTINGS) append('|').append(state.lastScan)
@@ -385,7 +394,7 @@ class OverlayService : LifecycleService() {
         content.addView(actionLine("⚡ Quét ngay", iconRes = R.drawable.ic_overlay_scan) {
             GameStateBus.requestQuickScan()
         })
-        content.addView(line("Quét tự động mỗi 1.8s • ${state.status}", MUTED, size = 10.5f))
+        content.addView(line("Quét tự động mỗi 3.5s • ${state.status}", MUTED, size = 10.5f))
         content.addView(line("Đã bỏ đánh dấu cửa hàng theo yêu cầu.", MUTED, size = 10.5f))
         content.addView(line("Bong bóng kéo thả, bắn vào mép màn hình.", MUTED, size = 10.5f))
     }

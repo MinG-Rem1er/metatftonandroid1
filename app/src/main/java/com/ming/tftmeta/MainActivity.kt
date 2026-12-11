@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import com.ming.tftmeta.data.MetaRepository
 import com.ming.tftmeta.ocr.GameStateAnalyzer
 import com.ming.tftmeta.ocr.ScreenRegionCalibrator
+import com.ming.tftmeta.util.AppVisibility
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -97,8 +98,23 @@ class MainActivity : ComponentActivity() {
             }
         }
         vm.initialize(this)
-        intent?.getStringExtra(EXTRA_DEBUG_IMAGE)?.let { runDebugImage(it) }
+        if (isDebuggable()) {
+            intent?.getStringExtra(EXTRA_DEBUG_IMAGE)?.let { runDebugImage(it) }
+        }
     }
+
+    override fun onResume() {
+        super.onResume()
+        AppVisibility.activityResumed = true
+    }
+
+    override fun onPause() {
+        AppVisibility.activityResumed = false
+        super.onPause()
+    }
+
+    private fun isDebuggable(): Boolean =
+        applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
 
     /** Dev helper: analyze a screenshot file with the same OCR pipeline as the live capture. */
     private fun runDebugImage(path: String) {

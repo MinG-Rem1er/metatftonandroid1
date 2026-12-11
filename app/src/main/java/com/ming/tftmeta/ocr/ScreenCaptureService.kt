@@ -3,6 +3,7 @@ package com.ming.tftmeta.ocr
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -20,12 +21,14 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import android.view.WindowManager
 import androidx.core.app.ServiceCompat
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
 import com.ming.tftmeta.R
+import com.ming.tftmeta.util.AppVisibility
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
@@ -147,7 +150,7 @@ class ScreenCaptureService : LifecycleService() {
         GameStateBus.setRunning(true)
         startScanLoop()
         Log.i(TAG, "Vòng quét đã chạy")
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     private fun stopCaptureInner() {
@@ -165,12 +168,22 @@ class ScreenCaptureService : LifecycleService() {
         GameStateBus.setRunning(false)
     }
 
+    /** Skip OCR while our own UI is open, the screen is off, or the device is locked. */
+    private fun shouldSkipScan(): Boolean {
+        if (AppVisibility.activityResumed) return true
+        val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (!power.isInteractive) return true
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        return keyguard.isKeyguardLocked
+    }
+
     private fun startScanLoop() {
         jobs?.cancel()
         jobs = scope.launch(Dispatchers.Default + SupervisorJob() + errorHandler) {
             Log.i(TAG, "Scan loop bắt đầu")
             while (isActive) {
                 try { delay(SCAN_INTERVAL_MS) } catch (_: Exception) { break }
+                if (shouldSkipScan()) continue
                 try { performScan() } catch (e: Exception) { Log.w(TAG, "performScan lỗi: ${e.message}") }
             }
             Log.i(TAG, "Scan loop kết thúc")
@@ -284,6 +297,7 @@ class ScreenCaptureService : LifecycleService() {
 
     override fun onDestroy() {
         stopCaptureInner()
+        scope.cancel()
         super.onDestroy()
     }
 }

@@ -41,14 +41,13 @@ object GameStateAnalyzer {
         val hasAugmentTitle = fullTexts.any { t ->
             val n = VietnameseText.normalize(t.text)
             n.contains("choose one") || n.contains("chon mot") || n.contains("chon loi") ||
-                n.contains("chon 1") || n.contains("nang cap") || n.contains("augment") ||
-                n.contains("hexcore")
+                n.contains("chon 1") || n.contains("chon nang cap")
         }
 
         // Only on the augment-choice screen, run per-card crop OCR as a fallback for
         // cards the full-screen pass could not match (saves three ML Kit calls per scan
         // during normal gameplay).
-        if (hasAugmentTitle || matches.count { it != null } >= 2) {
+        if (hasAugmentTitle || matches.count { it != null } >= 3) {
             regions.augmentCards.forEachIndexed { index, rect ->
                 if (matches[index] != null) return@forEachIndexed
                 val cropText = regionText(bitmap, rect, 1f)
@@ -61,7 +60,7 @@ object GameStateAnalyzer {
         val fromCards = matches.filterNotNull()
 
         Log.i(TAG, "augment title=$hasAugmentTitle cards=${fromCards.map { "${it.augmentId}@${it.bounds.left}" }}")
-        if (fromCards.size >= 2 || (hasAugmentTitle && fromCards.isNotEmpty())) {
+        if ((hasAugmentTitle && fromCards.isNotEmpty()) || fromCards.size >= 3) {
             return GameSnapshot(
                 kind = ScreenKind.AUGMENT_SELECTION,
                 augments = fromCards,

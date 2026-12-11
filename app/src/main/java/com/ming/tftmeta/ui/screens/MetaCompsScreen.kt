@@ -306,7 +306,7 @@ fun TeamCompCard(
                 }
                 IconButton(onClick = onShare) {
                     Icon(
-                        Icons.Default.Share, "Chia sẻ ảnh đội hình",
+                        Icons.Default.Send, "Chia sẻ ảnh đội hình",
                         tint = TextSecondary, modifier = Modifier.size(19.dp)
                     )
                 }
